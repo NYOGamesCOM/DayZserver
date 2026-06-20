@@ -7,19 +7,21 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 include_directories(${CMAKE_SOURCE_DIR}/include)
 
 set(SOURCES
-    src/main.c
+    src/gui.c
+    src/app_core.c
     src/config.c
     src/util.c
     src/mods.c
     src/steamcmd.c
+    src/steam_local.c
     src/loot.c
     src/server.c
 )
 
-add_executable(dayz_server ${SOURCES})
+add_executable(DayZServerManager WIN32 ${SOURCES})
 
 if(WIN32)
-    target_link_libraries(dayz_server wininet)
+    target_link_libraries(DayZServerManager wininet shell32 comctl32 user32 gdi32)
 endif()
 
-install(TARGETS dayz_server RUNTIME DESTINATION bin)
+install(TARGETS DayZServerManager RUNTIME DESTINATION bin)

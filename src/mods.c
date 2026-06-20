@@ -14,8 +14,6 @@
 #include <unistd.h>
 #endif
 
-extern int run_command(const char *cmd);
-
 static void add_mod(ModList *list, const char *folder, const char *workshop_id, const char *description, bool required)
 {
     if (list->count >= DAYZ_MAX_MODS) {
@@ -26,6 +24,7 @@ static void add_mod(ModList *list, const char *folder, const char *workshop_id, 
     strncpy(entry->workshop_id, workshop_id, sizeof(entry->workshop_id) - 1);
     strncpy(entry->description, description, sizeof(entry->description) - 1);
     entry->required = required;
+    entry->installed = false;
 }
 
 int mods_load_defaults(ModList *list)
@@ -54,10 +53,33 @@ int mods_load_defaults(ModList *list)
     return list->count;
 }
 
+int mods_detect_installed(const ServerConfig *cfg, ModList *list)
+{
+    int count = 0;
+    for (int i = 0; i < list->count; i++) {
+        char mod_path[DAYZ_MAX_PATH];
+        char mod_folder[160];
+        snprintf(mod_folder, sizeof(mod_folder), "@%s", list->entries[i].folder);
+        path_join(mod_path, sizeof(mod_path), cfg->root, mod_folder);
+#ifdef _WIN32
+        list->entries[i].installed = GetFileAttributesA(mod_path) != INVALID_FILE_ATTRIBUTES;
+#else
+        list->entries[i].installed = access(mod_path, F_OK) == 0;
+#endif
+        if (list->entries[i].installed) {
+            count++;
+        }
+    }
+    return count;
+}
+
 int mods_build_launch_string(const ModList *list, char *out, size_t out_size)
 {
     out[0] = '\0';
     for (int i = 0; i < list->count; i++) {
+        if (!list->entries[i].installed) {
+            continue;
+        }
         char token[160];
         snprintf(token, sizeof(token), "@%s", list->entries[i].folder);
         if (out[0] != '\0') {
@@ -177,6 +199,9 @@ int mods_copy_keys(const ServerConfig *cfg, const ModList *list)
     ensure_directory(keys_dir);
 
     for (int i = 0; i < list->count; i++) {
+        if (!list->entries[i].installed) {
+            continue;
+        }
         char mod_path[DAYZ_MAX_PATH];
         char mod_folder[160];
         snprintf(mod_folder, sizeof(mod_folder), "@%s", list->entries[i].folder);
@@ -190,64 +215,56 @@ int mods_copy_keys(const ServerConfig *cfg, const ModList *list)
     return 0;
 }
 
-int steamcmd_download_workshop_item(
-    const ServerConfig *cfg,
-    const char *workshop_id,
-    const char *mod_folder)
+int mods_download(const ServerConfig *cfg, ModList *list)
 {
-    char steamcmd[DAYZ_MAX_PATH];
-    char workshop_dir[DAYZ_MAX_PATH];
-    char mod_dest[DAYZ_MAX_PATH];
-    char cmd[DAYZ_MAX_PATH * 4];
+    log_info("Installing %d workshop mods from Steam library...", list->count);
 
-    path_join(steamcmd, sizeof(steamcmd), cfg->root, "steamcmd\\steamcmd.exe");
-    path_join(workshop_dir, sizeof(workshop_dir), cfg->root, "steamcmd\\steamapps\\workshop\\content\\221100");
-    ensure_directory(workshop_dir);
-
-    snprintf(
-        cmd,
-        sizeof(cmd),
-        "\"%s\" +force_install_dir \"%s\" +login %s %s +workshop_download_item %d %s validate +quit",
-        steamcmd,
-        cfg->root,
-        cfg->steam_username[0] ? cfg->steam_username : "anonymous",
-        cfg->steam_password[0] ? cfg->steam_password : "",
-        DAYZ_WORKSHOP_APP,
-        workshop_id);
-
-    if (run_command(cmd) != 0) {
-        log_error("Failed to download workshop item %s", workshop_id);
-        return -1;
-    }
-
-    char src[DAYZ_MAX_PATH];
-    path_join(src, sizeof(src), workshop_dir, workshop_id);
-
-    snprintf(mod_dest, sizeof(mod_dest), "@%s", mod_folder);
-    char dest[DAYZ_MAX_PATH];
-    path_join(dest, sizeof(dest), cfg->root, mod_dest);
-
-    char link_cmd[DAYZ_MAX_PATH * 3];
-#ifdef _WIN32
-    snprintf(link_cmd, sizeof(link_cmd), "mklink /J \"%s\" \"%s\"", dest, src);
-#else
-    snprintf(link_cmd, sizeof(link_cmd), "ln -sfn \"%s\" \"%s\"", src, dest);
-#endif
-    run_command(link_cmd);
-    return 0;
-}
-
-int mods_download(const ServerConfig *cfg, const ModList *list)
-{
-    log_info("Downloading %d workshop mods...", list->count);
     for (int i = 0; i < list->count; i++) {
-        const ModEntry *m = &list->entries[i];
-        log_info("[%d/%d] %s (%s) — %s", i + 1, list->count, m->folder, m->workshop_id, m->description);
-        if (steamcmd_download_workshop_item(cfg, m->workshop_id, m->folder) != 0 && m->required) {
-            log_error("Required mod failed: %s", m->folder);
+        ModEntry *m = &list->entries[i];
+        log_info("[%d/%d] @%-24s (%s)", i + 1, list->count, m->folder, m->workshop_id);
+
+        if (steam_workshop_link_mod(cfg, m->workshop_id, m->folder) == 0) {
+            m->installed = true;
+            continue;
+        }
+
+        log_info("  Not in Steam cache — requesting subscribe...");
+        steam_workshop_subscribe(m->workshop_id);
+        if (m->required) {
+            Sleep(10000);
+        } else {
+            Sleep(2000);
+        }
+
+        if (steam_workshop_link_mod(cfg, m->workshop_id, m->folder) == 0) {
+            m->installed = true;
+            continue;
+        }
+
+        if (cfg->steam_username[0] != '\0') {
+            log_info("  Trying SteamCMD download...");
+            if (steamcmd_download_workshop_item(cfg, m->workshop_id, m->folder) == 0) {
+                m->installed = true;
+                continue;
+            }
+        }
+
+        if (m->required) {
+            log_error("Required mod failed: @%s (%s)", m->folder, m->workshop_id);
+            log_info("Subscribe in Steam/DayZ Launcher, then re-run install");
             return -1;
         }
+        log_info("  Skipping optional mod @%s", m->folder);
     }
+
     mods_copy_keys(cfg, list);
-    return 0;
+
+    int installed = 0;
+    for (int i = 0; i < list->count; i++) {
+        if (list->entries[i].installed) {
+            installed++;
+        }
+    }
+    log_info("Mods ready: %d / %d", installed, list->count);
+    return installed > 0 ? 0 : -1;
 }

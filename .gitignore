@@ -1,0 +1,16 @@
+# Build output
+*.obj
+*.exe
+*.manifest
+build/
+
+# Local server install (large, machine-specific)
+server/
+steamcmd/
+
+# Logs
+*.log
+
+# IDE
+.vs/
+.vscode/

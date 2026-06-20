@@ -12,9 +12,11 @@ if errorlevel 1 (
     if exist "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat" (
         call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
     )
-    cl /nologo /O2 /I include src\main.c src\config.c src\util.c src\mods.c src\steamcmd.c src\loot.c src\server.c /Fe:dayz_server.exe wininet.lib
+    cl /nologo /O2 /I include src\gui.c src\app_core.c src\config.c src\util.c src\mods.c src\steamcmd.c src\steam_local.c src\loot.c src\server.c /Fe:DayZServerManager.exe /link /SUBSYSTEM:WINDOWS user32.lib gdi32.lib comctl32.lib shell32.lib wininet.lib
     if errorlevel 1 exit /b 1
-    echo Built: dayz_server.exe
+    copy /Y DayZServerManager.exe ..\DayZServerManager.exe >nul
+    copy /Y DayZServerManager.exe ..\dayz_server.exe >nul
+    echo Built: DayZServerManager.exe
     exit /b 0
 )
 
@@ -22,12 +24,11 @@ cmake .. -G "Visual Studio 17 2022" -A x64 2>nul
 if errorlevel 1 cmake .. -G "MinGW Makefiles"
 cmake --build . --config Release
 
-if exist Release\dayz_server.exe (
-    copy /Y Release\dayz_server.exe ..\dayz_server.exe
-    echo Built: dayz_server.exe
-) else if exist dayz_server.exe (
-    copy /Y dayz_server.exe ..\dayz_server.exe
-    echo Built: dayz_server.exe
-) else (
-    echo Build finished — check build\ for output
+if exist Release\DayZServerManager.exe (
+    copy /Y Release\DayZServerManager.exe ..\DayZServerManager.exe
+    copy /Y Release\DayZServerManager.exe ..\dayz_server.exe
+    echo Built: DayZServerManager.exe
+) else if exist DayZServerManager.exe (
+    copy /Y DayZServerManager.exe ..\DayZServerManager.exe
+    copy /Y DayZServerManager.exe ..\dayz_server.exe
 )

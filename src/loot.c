@@ -20,65 +20,58 @@ static int scale_value(int value, float multiplier)
     return scaled;
 }
 
-static int patch_tag_value(char **content, const char *tag, float multiplier, int *count, bool scale_restock_down)
+static int patch_line_tag(char *line, const char *tag, float multiplier, bool scale_restock_down, int *count)
 {
     char open[64];
     char close[64];
     snprintf(open, sizeof(open), "<%s>", tag);
     snprintf(close, sizeof(close), "</%s>", tag);
 
-    char *cursor = *content;
-    while ((cursor = strstr(cursor, open)) != NULL) {
-        char *val_start = cursor + strlen(open);
-        char *val_end = strstr(val_start, close);
-        if (!val_end) {
-            break;
-        }
-
-        int old_val = atoi(val_start);
-        if (old_val <= 0) {
-            cursor = val_end;
-            continue;
-        }
-
-        int new_val;
-        if (scale_restock_down) {
-            new_val = (int)(old_val / multiplier);
-            if (new_val < 0) {
-                new_val = 0;
-            }
-        } else {
-            new_val = scale_value(old_val, multiplier);
-        }
-
-        char new_str[32];
-        int new_len = snprintf(new_str, sizeof(new_str), "%d", new_val);
-        int old_len = (int)(val_end - val_start);
-
-        if (new_len != old_len) {
-            size_t tail_len = strlen(val_end);
-            size_t new_size = strlen(*content) + (size_t)(new_len - old_len) + 1;
-            char *resized = (char *)realloc(*content, new_size);
-            if (!resized) {
-                return -1;
-            }
-            *content = resized;
-            cursor = strstr(resized, open);
-            if (!cursor) {
-                break;
-            }
-            val_start = cursor + strlen(open);
-            val_end = strstr(val_start, close);
-            if (!val_end) {
-                break;
-            }
-            old_len = (int)(val_end - val_start);
-        }
-
-        memcpy(val_start, new_str, (size_t)new_len);
-        (*count)++;
-        cursor = val_end + strlen(close);
+    char *start = strstr(line, open);
+    if (!start) {
+        return 0;
     }
+    char *val_start = start + strlen(open);
+    char *val_end = strstr(val_start, close);
+    if (!val_end) {
+        return 0;
+    }
+
+    int old_val = atoi(val_start);
+    if (old_val <= 0) {
+        return 0;
+    }
+
+    int new_val;
+    if (scale_restock_down) {
+        new_val = (int)(old_val / multiplier);
+        if (new_val < 0) {
+            new_val = 0;
+        }
+    } else {
+        new_val = scale_value(old_val, multiplier);
+    }
+
+    char replacement[128];
+    int new_len = snprintf(replacement, sizeof(replacement), "%s%d%s", open, new_val, close);
+    if (new_len <= 0 || new_len >= (int)sizeof(replacement)) {
+        return -1;
+    }
+
+    size_t prefix_len = (size_t)(start - line);
+    size_t suffix_len = strlen(val_end + strlen(close));
+    size_t needed = prefix_len + (size_t)new_len + suffix_len + 1;
+    if (needed > DAYZ_MAX_LINE) {
+        return -1;
+    }
+
+    char new_line[DAYZ_MAX_LINE];
+    memcpy(new_line, line, prefix_len);
+    new_line[prefix_len] = '\0';
+    strncat(new_line, replacement, sizeof(new_line) - strlen(new_line) - 1);
+    strncat(new_line, val_end + strlen(close), sizeof(new_line) - strlen(new_line) - 1);
+    strcpy(line, new_line);
+    (*count)++;
     return 0;
 }
 
@@ -98,51 +91,49 @@ int loot_apply_multiplier(const ServerConfig *cfg, float multiplier)
         return -1;
     }
 
-    fseek(fp, 0, SEEK_END);
-    long size = ftell(fp);
-    fseek(fp, 0, SEEK_SET);
-
-    if (size <= 0 || size > 50 * 1024 * 1024) {
-        fclose(fp);
-        log_error("types.xml size invalid");
-        return -1;
-    }
-
-    char *content = (char *)malloc((size_t)size + 1);
-    if (!content) {
-        fclose(fp);
-        return -1;
-    }
-    fread(content, 1, (size_t)size, fp);
-    content[size] = '\0';
-    fclose(fp);
-
     char backup_path[DAYZ_MAX_PATH];
     snprintf(backup_path, sizeof(backup_path), "%s.bak", types_path);
+
+    char temp_path[DAYZ_MAX_PATH];
+    snprintf(temp_path, sizeof(temp_path), "%s.tmp", types_path);
+
     FILE *bak = fopen(backup_path, "w");
-    if (bak) {
-        fwrite(content, 1, (size_t)size, bak);
-        fclose(bak);
-        log_info("Backup saved: %s", backup_path);
+    FILE *out = fopen(temp_path, "w");
+    if (!out) {
+        fclose(fp);
+        if (bak) {
+            fclose(bak);
+        }
+        return -1;
     }
 
     int nominal_count = 0;
     int min_count = 0;
     int restock_count = 0;
+    char line[DAYZ_MAX_LINE];
 
-    patch_tag_value(&content, "nominal", multiplier, &nominal_count, false);
-    patch_tag_value(&content, "min", multiplier, &min_count, false);
-    patch_tag_value(&content, "restock", multiplier, &restock_count, true);
+    while (fgets(line, sizeof(line), fp)) {
+        if (bak) {
+            fputs(line, bak);
+        }
+        patch_line_tag(line, "nominal", multiplier, false, &nominal_count);
+        patch_line_tag(line, "min", multiplier, false, &min_count);
+        patch_line_tag(line, "restock", multiplier, true, &restock_count);
+        fputs(line, out);
+    }
 
-    fp = fopen(types_path, "w");
-    if (!fp) {
-        free(content);
-        log_error("Could not write patched types.xml");
+    fclose(fp);
+    fclose(out);
+    if (bak) {
+        fclose(bak);
+        log_info("Backup saved: %s", backup_path);
+    }
+
+    remove(types_path);
+    if (rename(temp_path, types_path) != 0) {
+        log_error("Could not replace types.xml");
         return -1;
     }
-    fwrite(content, 1, strlen(content), fp);
-    fclose(fp);
-    free(content);
 
     log_info(
         "Loot x%.1f: nominal=%d, min=%d, restock=%d tags updated",
@@ -168,45 +159,31 @@ int loot_patch_globals(const ServerConfig *cfg, float multiplier)
         return 0;
     }
 
-    fseek(fp, 0, SEEK_END);
-    long size = ftell(fp);
-    fseek(fp, 0, SEEK_SET);
+    char temp_path[DAYZ_MAX_PATH];
+    snprintf(temp_path, sizeof(temp_path), "%s.tmp", globals_path);
 
-    char *content = (char *)malloc((size_t)size + 1);
-    if (!content) {
+    FILE *out = fopen(temp_path, "w");
+    if (!out) {
         fclose(fp);
         return -1;
     }
-    fread(content, 1, (size_t)size, fp);
-    content[size] = '\0';
-    fclose(fp);
 
-    const char *replacements[][2] = {
-        {"<var name=\"CleanupLifetimeDefault\" val=\"45\"", "<var name=\"CleanupLifetimeDefault\" val=\"90\""},
-        {"<var name=\"CleanupLifetimeLimit\" val=\"3600\"", "<var name=\"CleanupLifetimeLimit\" val=\"7200\""},
-    };
-
-    for (size_t i = 0; i < sizeof(replacements) / sizeof(replacements[0]); i++) {
-        char *pos = strstr(content, replacements[i][0]);
-        if (pos) {
-            size_t old_len = strlen(replacements[i][0]);
-            size_t new_len = strlen(replacements[i][1]);
-            if (new_len <= old_len) {
-                memcpy(pos, replacements[i][1], new_len);
-                if (new_len < old_len) {
-                    memmove(pos + new_len, pos + old_len, strlen(pos + old_len) + 1);
-                }
-            }
+    char line[DAYZ_MAX_LINE];
+    while (fgets(line, sizeof(line), fp)) {
+        if (strstr(line, "CleanupLifetimeDefault") && strstr(line, "val=\"45\"")) {
+            fputs("    <var name=\"CleanupLifetimeDefault\" val=\"90\"/>\n", out);
+        } else if (strstr(line, "CleanupLifetimeLimit") && strstr(line, "val=\"3600\"")) {
+            fputs("    <var name=\"CleanupLifetimeLimit\" val=\"7200\"/>\n", out);
+        } else {
+            fputs(line, out);
         }
     }
 
-    fp = fopen(globals_path, "w");
-    if (fp) {
-        fwrite(content, 1, strlen(content), fp);
-        fclose(fp);
-        log_info("globals.xml patched for longer item persistence");
-    }
-    free(content);
+    fclose(fp);
+    fclose(out);
+    remove(globals_path);
+    rename(temp_path, globals_path);
+    log_info("globals.xml patched for longer item persistence");
     (void)multiplier;
     return 0;
 }

@@ -6,14 +6,13 @@ Install location: `C:\workplace\dayz\server`
 
 ## Quick Start
 
-```bat
-build.bat
-dayz_server.exe init
-dayz_server.exe install
-dayz_server.exe start
-```
+Double-click **`DayZServerManager.exe`** (or `dayz_server.exe`) — no command line needed.
 
-Edit `config\server.conf` before install to set hostname, password, and loot multiplier.
+1. Click **Install / Update** (first time only)
+2. Click **Start Server**
+3. Join in DayZ Launcher: Direct Connect → `127.0.0.1:2302`
+
+Use **Settings** to edit hostname, port, and loot multiplier in `config\server.conf`.
 
 ## Commands
 
@@ -85,9 +84,21 @@ Get your Steam64 ID at https://steamid.io/
 ## Requirements
 
 - Windows 10/11 x64
+- **Steam account that owns DayZ** (for downloading server files via SteamCMD)
 - ~30 GB free disk space
 - Visual Studio Build Tools, CMake, or MinGW to compile
 - Internet connection for SteamCMD downloads
+
+### Steam login for install
+
+Edit `config\server.conf`:
+
+```
+steam_username=your_steam_login
+steam_password=your_steam_password
+```
+
+If Steam Guard is enabled, use a [Steam game server login token](https://steamcommunity.com/dev/managegameservers) as the password, or run SteamCMD once manually to complete the guard prompt.
 
 ## Project Layout
 
@@ -98,6 +109,7 @@ dayz/
 ├── config/server.conf      # Server settings
 ├── build.bat               # Build script
 ├── dayz_server.exe         # Built manager (after build.bat)
+├── steamcmd/               # SteamCMD (separate from server files)
 └── server/                 # DayZ server files (created by install)
     ├── DayZServer_x64.exe
     ├── @CF/ @BaseBuildingPlus/ ... (mods)

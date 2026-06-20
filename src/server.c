@@ -6,10 +6,58 @@
 
 #ifdef _WIN32
 #include <windows.h>
-static HANDLE g_server_process = NULL;
+#include <shellapi.h>
+#ifndef CREATE_NO_WINDOW
+#define CREATE_NO_WINDOW 0x08000000
+#endif
 #endif
 
 extern int run_command(const char *cmd);
+
+#ifdef _WIN32
+static bool file_exists(const char *path)
+{
+    return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
+}
+#else
+static bool file_exists(const char *path)
+{
+    FILE *fp = fopen(path, "r");
+    if (fp) {
+        fclose(fp);
+        return true;
+    }
+    return false;
+}
+#endif
+
+bool server_is_installed(const ServerConfig *cfg)
+{
+    char exe_path[DAYZ_MAX_PATH];
+    path_join(exe_path, sizeof(exe_path), cfg->root, "DayZServer_x64.exe");
+    return file_exists(exe_path);
+}
+
+int server_prepare(const ServerConfig *cfg, const ModList *list)
+{
+    char bat_path[DAYZ_MAX_PATH];
+    char cfg_path[DAYZ_MAX_PATH];
+
+    path_join(bat_path, sizeof(bat_path), cfg->root, "start_server.bat");
+    path_join(cfg_path, sizeof(cfg_path), cfg->root, "serverDZ.cfg");
+
+    if (!file_exists(cfg_path)) {
+        if (server_write_cfg(cfg, list) != 0) {
+            return -1;
+        }
+    }
+    if (!file_exists(bat_path)) {
+        if (server_write_start_script(cfg, list) != 0) {
+            return -1;
+        }
+    }
+    return 0;
+}
 
 int server_write_cfg(const ServerConfig *cfg, const ModList *list)
 {
@@ -102,41 +150,55 @@ int server_write_start_script(const ServerConfig *cfg, const ModList *list)
     return 0;
 }
 
-int server_start(const ServerConfig *cfg)
+int server_start(const ServerConfig *cfg, const ModList *list)
 {
 #ifdef _WIN32
-    if (g_server_process != NULL) {
-        DWORD exit_code = 0;
-        if (GetExitCodeProcess(g_server_process, &exit_code) && exit_code == STILL_ACTIVE) {
-            log_info("Server is already running");
-            return 0;
-        }
-        CloseHandle(g_server_process);
-        g_server_process = NULL;
+    char exe_path[DAYZ_MAX_PATH];
+    char mod_string[DAYZ_MAX_LINE];
+    char cmdline[DAYZ_MAX_PATH * 4];
+
+    path_join(exe_path, sizeof(exe_path), cfg->root, "DayZServer_x64.exe");
+
+    if (!file_exists(exe_path)) {
+        log_error("DayZ server not installed");
+        return -1;
     }
 
-    char bat_path[DAYZ_MAX_PATH];
-    path_join(bat_path, sizeof(bat_path), cfg->root, "start_server.bat");
+    if (server_is_running()) {
+        log_info("Server is already running");
+        return 0;
+    }
+
+    mods_build_launch_string(list, mod_string, sizeof(mod_string));
+
+    snprintf(
+        cmdline,
+        sizeof(cmdline),
+        "\"%s\" -config=serverDZ.cfg -port=%d -profiles=profiles -mod=%s -cpuCount=4 -dologs -adminlog -netlog -freezecheck",
+        exe_path,
+        cfg->port,
+        mod_string);
 
     STARTUPINFOA si;
     PROCESS_INFORMATION pi;
     ZeroMemory(&si, sizeof(si));
-    si.cb = sizeof(si);
     ZeroMemory(&pi, sizeof(pi));
+    si.cb = sizeof(si);
 
-    char cmd[DAYZ_MAX_PATH + 32];
-    snprintf(cmd, sizeof(cmd), "cmd /c start \"DayZ Server\" \"%s\"", bat_path);
+    si.dwFlags = STARTF_USESHOWWINDOW;
+    si.wShowWindow = SW_HIDE;
 
-    if (!CreateProcessA(NULL, cmd, NULL, NULL, FALSE, CREATE_NEW_CONSOLE, NULL, cfg->root, &si, &pi)) {
+    if (!CreateProcessA(NULL, cmdline, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, cfg->root, &si, &pi)) {
         log_error("Failed to start server (error %lu)", GetLastError());
         return -1;
     }
 
-    g_server_process = pi.hProcess;
+    CloseHandle(pi.hProcess);
     CloseHandle(pi.hThread);
-    log_info("DayZ server started in a new window");
+    log_info("DayZ server started");
     return 0;
 #else
+    (void)list;
     char bat_path[DAYZ_MAX_PATH];
     path_join(bat_path, sizeof(bat_path), cfg->root, "start_server.sh");
     return run_command(bat_path);
@@ -148,10 +210,6 @@ int server_stop(void)
 #ifdef _WIN32
     if (run_command("taskkill /IM DayZServer_x64.exe /F") == 0) {
         log_info("Server stopped");
-        if (g_server_process) {
-            CloseHandle(g_server_process);
-            g_server_process = NULL;
-        }
         return 0;
     }
     log_info("No running DayZServer_x64.exe process found");
@@ -163,22 +221,5 @@ int server_stop(void)
 
 bool server_is_running(void)
 {
-#ifdef _WIN32
-    FILE *fp = _popen("tasklist /FI \"IMAGENAME eq DayZServer_x64.exe\" /NH", "r");
-    if (!fp) {
-        return false;
-    }
-    char line[256];
-    bool running = false;
-    while (fgets(line, sizeof(line), fp)) {
-        if (strstr(line, "DayZServer_x64.exe")) {
-            running = true;
-            break;
-        }
-    }
-    _pclose(fp);
-    return running;
-#else
-    return system("pgrep -f DayZServer > /dev/null 2>&1") == 0;
-#endif
+    return win_process_running("DayZServer_x64.exe");
 }

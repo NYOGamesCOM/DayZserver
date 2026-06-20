@@ -40,9 +40,33 @@ static int parse_key_value(const char *line, char *key, size_t key_size, char *v
     return 0;
 }
 
+void config_resolve_paths(ServerConfig *cfg)
+{
+    path_normalize(cfg->root);
+
+    if (cfg->steamcmd_root[0] == '\0') {
+        char parent[DAYZ_MAX_PATH];
+        strncpy(parent, cfg->root, sizeof(parent) - 1);
+        parent[sizeof(parent) - 1] = '\0';
+
+        char *slash = strrchr(parent, '\\');
+        if (!slash) {
+            slash = strrchr(parent, '/');
+        }
+        if (slash) {
+            *slash = '\0';
+        }
+        path_join(cfg->steamcmd_root, sizeof(cfg->steamcmd_root), parent, "steamcmd");
+    } else {
+        path_normalize(cfg->steamcmd_root);
+    }
+}
+
 void config_apply_defaults(ServerConfig *cfg, const char *root)
 {
     strncpy(cfg->root, root, sizeof(cfg->root) - 1);
+    cfg->steamcmd_root[0] = '\0';
+    config_resolve_paths(cfg);
     strncpy(cfg->hostname, "MarkSoft DayZ Modded Server", sizeof(cfg->hostname) - 1);
     cfg->password[0] = '\0';
     strncpy(cfg->admin_password, "changeme", sizeof(cfg->admin_password) - 1);
@@ -76,6 +100,8 @@ int config_load(ServerConfig *cfg, const char *path)
 
         if (strcmp(key, "root") == 0) {
             strncpy(cfg->root, value, sizeof(cfg->root) - 1);
+        } else if (strcmp(key, "steamcmd_root") == 0) {
+            strncpy(cfg->steamcmd_root, value, sizeof(cfg->steamcmd_root) - 1);
         } else if (strcmp(key, "hostname") == 0) {
             strncpy(cfg->hostname, value, sizeof(cfg->hostname) - 1);
         } else if (strcmp(key, "password") == 0) {
@@ -98,7 +124,7 @@ int config_load(ServerConfig *cfg, const char *path)
     }
 
     fclose(fp);
-    path_normalize(cfg->root);
+    config_resolve_paths(cfg);
     return 0;
 }
 
@@ -111,6 +137,7 @@ int config_save(const ServerConfig *cfg, const char *path)
 
     fprintf(fp, "# DayZ Server Manager configuration\n");
     fprintf(fp, "root=%s\n", cfg->root);
+    fprintf(fp, "steamcmd_root=%s\n", cfg->steamcmd_root);
     fprintf(fp, "hostname=%s\n", cfg->hostname);
     fprintf(fp, "password=%s\n", cfg->password);
     fprintf(fp, "admin_password=%s\n", cfg->admin_password);
