@@ -5,6 +5,70 @@
 #include <stdlib.h>
 #include <string.h>
 
+static void types_xml_path(const ServerConfig *cfg, char *out, size_t out_size)
+{
+    path_join(
+        out,
+        out_size,
+        cfg->root,
+        "mpmissions\\dayzOffline.chernarusplus\\db\\types.xml");
+}
+
+static void globals_xml_path(const ServerConfig *cfg, char *out, size_t out_size)
+{
+    path_join(
+        out,
+        out_size,
+        cfg->root,
+        "mpmissions\\dayzOffline.chernarusplus\\db\\globals.xml");
+}
+
+static int copy_file_path(const char *src, const char *dst)
+{
+    FILE *in = fopen(src, "rb");
+    if (!in) {
+        return -1;
+    }
+    FILE *out = fopen(dst, "wb");
+    if (!out) {
+        fclose(in);
+        return -1;
+    }
+    char buf[4096];
+    size_t n;
+    while ((n = fread(buf, 1, sizeof(buf), in)) > 0) {
+        if (fwrite(buf, 1, n, out) != n) {
+            fclose(in);
+            fclose(out);
+            return -1;
+        }
+    }
+    fclose(in);
+    fclose(out);
+    return 0;
+}
+
+int loot_restore_types(const ServerConfig *cfg)
+{
+    char types_path[DAYZ_MAX_PATH];
+    char backup_path[DAYZ_MAX_PATH];
+    types_xml_path(cfg, types_path, sizeof(types_path));
+    snprintf(backup_path, sizeof(backup_path), "%s.bak", types_path);
+
+    FILE *bak = fopen(backup_path, "r");
+    if (!bak) {
+        return 0;
+    }
+    fclose(bak);
+
+    if (copy_file_path(backup_path, types_path) != 0) {
+        log_error("Could not restore types.xml from backup");
+        return -1;
+    }
+    log_info("Restored types.xml from backup before applying loot multiplier");
+    return 0;
+}
+
 static int scale_value(int value, float multiplier)
 {
     if (value <= 0) {
@@ -78,11 +142,7 @@ static int patch_line_tag(char *line, const char *tag, float multiplier, bool sc
 int loot_apply_multiplier(const ServerConfig *cfg, float multiplier)
 {
     char types_path[DAYZ_MAX_PATH];
-    path_join(
-        types_path,
-        DAYZ_MAX_PATH,
-        cfg->root,
-        "mpmissions\\dayzOffline.chernarusplus\\db\\types.xml");
+    types_xml_path(cfg, types_path, sizeof(types_path));
 
     FILE *fp = fopen(types_path, "r");
     if (!fp) {
@@ -144,19 +204,25 @@ int loot_apply_multiplier(const ServerConfig *cfg, float multiplier)
     return 0;
 }
 
-int loot_patch_globals(const ServerConfig *cfg, float multiplier)
+int loot_patch_globals(const ServerConfig *cfg)
 {
     char globals_path[DAYZ_MAX_PATH];
-    path_join(
-        globals_path,
-        DAYZ_MAX_PATH,
-        cfg->root,
-        "mpmissions\\dayzOffline.chernarusplus\\db\\globals.xml");
+    char backup_path[DAYZ_MAX_PATH];
+    globals_xml_path(cfg, globals_path, sizeof(globals_path));
+    snprintf(backup_path, sizeof(backup_path), "%s.bak", globals_path);
 
     FILE *fp = fopen(globals_path, "r");
     if (!fp) {
         log_info("globals.xml not found — skipping (server may not be installed yet)");
         return 0;
+    }
+
+    FILE *bak_fp = fopen(backup_path, "r");
+    if (bak_fp == NULL) {
+        copy_file_path(globals_path, backup_path);
+        log_info("Backup saved: %s", backup_path);
+    } else {
+        fclose(bak_fp);
     }
 
     char temp_path[DAYZ_MAX_PATH];
@@ -169,11 +235,16 @@ int loot_patch_globals(const ServerConfig *cfg, float multiplier)
     }
 
     char line[DAYZ_MAX_LINE];
+    char cleanup_default[64];
+    char cleanup_limit[64];
+    snprintf(cleanup_default, sizeof(cleanup_default), "CleanupLifetimeDefault");
+    snprintf(cleanup_limit, sizeof(cleanup_limit), "CleanupLifetimeLimit");
+
     while (fgets(line, sizeof(line), fp)) {
-        if (strstr(line, "CleanupLifetimeDefault") && strstr(line, "val=\"45\"")) {
-            fputs("    <var name=\"CleanupLifetimeDefault\" val=\"90\"/>\n", out);
-        } else if (strstr(line, "CleanupLifetimeLimit") && strstr(line, "val=\"3600\"")) {
-            fputs("    <var name=\"CleanupLifetimeLimit\" val=\"7200\"/>\n", out);
+        if (strstr(line, cleanup_default) && strstr(line, "<var")) {
+            fprintf(out, "    <var name=\"CleanupLifetimeDefault\" type=\"0\" value=\"%d\"/>\n", cfg->cleanup_lifetime_default);
+        } else if (strstr(line, cleanup_limit) && strstr(line, "<var")) {
+            fprintf(out, "    <var name=\"CleanupLifetimeLimit\" type=\"0\" value=\"%d\"/>\n", cfg->cleanup_lifetime_limit);
         } else {
             fputs(line, out);
         }
@@ -183,7 +254,18 @@ int loot_patch_globals(const ServerConfig *cfg, float multiplier)
     fclose(out);
     remove(globals_path);
     rename(temp_path, globals_path);
-    log_info("globals.xml patched for longer item persistence");
-    (void)multiplier;
+    log_info(
+        "globals.xml updated (cleanup default=%d, limit=%d)",
+        cfg->cleanup_lifetime_default,
+        cfg->cleanup_lifetime_limit);
     return 0;
+}
+
+int loot_reapply(const ServerConfig *cfg)
+{
+    loot_restore_types(cfg);
+    if (loot_apply_multiplier(cfg, cfg->loot_multiplier) != 0) {
+        return -1;
+    }
+    return loot_patch_globals(cfg);
 }

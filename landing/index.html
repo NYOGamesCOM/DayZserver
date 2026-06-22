@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-repo="https://github.com/NYOGamesCOM/DayZserver">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="DayZ Server Manager — free Windows app to install, mod, and run your own DayZ dedicated server. One-click workshop sync, loot tuning, live dashboard." />
+  <title>DayZ Server Manager — Free by MarkSoft</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <canvas id="particles" aria-hidden="true"></canvas>
+
+  <header class="nav" id="nav">
+    <a href="#hero" class="logo">
+      <span class="logo-mark"></span>
+      <span class="logo-text">DayZ Server Manager</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-menu" id="nav-menu">
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#workflow">How it works</a>
+        <a href="#download">Download</a>
+      </nav>
+      <a href="#download" class="nav-cta nav-cta--mobile">Get it free</a>
+    </div>
+    <a href="#download" class="nav-cta nav-cta--desktop">Get it free</a>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="hero-bg">
+        <div class="hero-orb hero-orb--1"></div>
+        <div class="hero-orb hero-orb--2"></div>
+        <div class="hero-grid"></div>
+      </div>
+
+      <div class="hero-content">
+        <p class="hero-eyebrow reveal">MarkSoft presents</p>
+        <h1 class="hero-title reveal">
+          <span class="line">Host Chernarus.</span>
+          <span class="line accent">Your rules.</span>
+        </h1>
+        <p class="hero-sub reveal">
+          The free all-in-one Windows manager for DayZ dedicated servers —
+          install, sync workshop mods, tune loot, and go live without touching batch files.
+        </p>
+        <div class="hero-actions reveal">
+          <a href="#download" class="btn btn-primary">
+            <span>Download free</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          </a>
+          <a href="https://github.com/NYOGamesCOM/DayZserver" class="btn btn-ghost" id="github-link">View on GitHub</a>
+        </div>
+        <div class="hero-stats reveal">
+          <div class="stat">
+            <span class="stat-value">$0</span>
+            <span class="stat-label">Forever free</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-value">1-click</span>
+            <span class="stat-label">Server start</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-value">20+</span>
+            <span class="stat-label">Mods supported</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal">
+        <div class="mockup-frame">
+          <div class="mockup-bar">
+            <span></span><span></span><span></span>
+            <span class="mockup-title">DayZ Server Manager</span>
+          </div>
+          <div class="mockup-body">
+            <div class="mockup-tabs">
+              <span class="active">Dashboard</span>
+              <span>Workshop</span>
+              <span>Activity Log</span>
+            </div>
+            <div class="mockup-dash">
+              <div class="mockup-status online">
+                <span class="pulse"></span>
+                Server: ONLINE
+              </div>
+              <div class="mockup-row"><label>Players</label><span>12 / 60</span></div>
+              <div class="mockup-row"><label>Mods</label><span>21 ready</span></div>
+              <div class="mockup-row"><label>Loot</label><span>x20.0</span></div>
+              <div class="mockup-row accent"><label>Connect</label><span>127.0.0.1:2302</span></div>
+              <div class="mockup-btns">
+                <span class="mock-btn primary">Start Server</span>
+                <span class="mock-btn">Stop</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mockup-glow"></div>
+      </div>
+
+      <a href="#features" class="scroll-hint" aria-label="Scroll down">
+        <span>Scroll</span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      </a>
+    </section>
+
+    <section class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Workshop sync</span><span>·</span>
+        <span>Loot multiplier</span><span>·</span>
+        <span>Live player count</span><span>·</span>
+        <span>SteamCMD install</span><span>·</span>
+        <span>Mod validation</span><span>·</span>
+        <span>World storage heal</span><span>·</span>
+        <span>Direct connect helper</span><span>·</span>
+        <span>Workshop sync</span><span>·</span>
+        <span>Loot multiplier</span><span>·</span>
+        <span>Live player count</span><span>·</span>
+        <span>SteamCMD install</span><span>·</span>
+        <span>Mod validation</span><span>·</span>
+        <span>World storage heal</span><span>·</span>
+        <span>Direct connect helper</span><span>·</span>
+      </div>
+    </section>
+
+    <section class="section features" id="features">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="section-eyebrow">Built for server owners</p>
+          <h2>Everything between<br /><span class="accent">you and Chernarus</span></h2>
+          <p class="section-desc">No more broken batch files, mystery crashes, or hunting workshop folders. One native app handles the full pipeline.</p>
+        </header>
+
+        <div class="feature-grid">
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+            </div>
+            <h3>Install &amp; update</h3>
+            <p>Pulls the official DayZ server via SteamCMD and links mods from your existing Steam library — no duplicate downloads.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </div>
+            <h3>Workshop control</h3>
+            <p>Enable, disable, browse, and link mods from a visual list. Validates load order and catches missing dependencies before launch.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <h3>Live dashboard</h3>
+            <p>See ONLINE / LOADING / OFFLINE status, player count, connect addresses for local, LAN, and public IP — copy in one click.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <h3>Loot tuning</h3>
+            <p>Scale economy across Chernarus with a loot multiplier — patch types.xml automatically on install and re-apply when you change settings.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <h3>Smart start / stop</h3>
+            <p>Launches with correct quoted mod strings, detects crashes during load, and can auto-heal corrupted world storage.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+            </div>
+            <h3>Activity log</h3>
+            <p>Timestamped log of every install, sync, and server event — so when something breaks, you know exactly where to look.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section workflow" id="workflow">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="section-eyebrow">Three steps to live</p>
+          <h2>From zero to<br /><span class="accent">survivors connecting</span></h2>
+        </header>
+
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step-num">01</span>
+            <div class="step-body">
+              <h3>Install / Update</h3>
+              <p>One button downloads the dedicated server and links your subscribed workshop mods into the server folder.</p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-num">02</span>
+            <div class="step-body">
+              <h3>Configure</h3>
+              <p>Set hostname, ports, loot multiplier, and mod list. Save settings — serverDZ.cfg and launch scripts are generated for you.</p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-num">03</span>
+            <div class="step-body">
+              <h3>Start &amp; join</h3>
+              <p>Hit Start Server, wait for ONLINE, then Direct Connect with <code>127.0.0.1:2302</code> in the DayZ Launcher.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section cta" id="download">
+      <div class="cta-bg"></div>
+      <div class="container cta-inner reveal">
+        <p class="section-eyebrow">Free download</p>
+        <h2>Your server.<br /><span class="accent">No paywall.</span></h2>
+        <p class="cta-desc">Windows 10/11 · Native C app · No account required · Open source friendly</p>
+
+        <div class="cta-actions">
+          <a href="https://github.com/NYOGamesCOM/DayZserver/releases/latest" class="btn btn-primary btn-lg" id="download-link">
+            <span>Download — free for Windows</span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          </a>
+          <p class="cta-note">Or clone the repo and run <code>build.bat</code> with Visual Studio 2022.</p>
+        </div>
+
+        <ul class="cta-checklist">
+          <li>Steam + DayZ server license required to host</li>
+          <li>Mods must be subscribed in Steam Workshop</li>
+          <li>LAN tab won&apos;t list local servers — use Direct Connect</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="logo-mark sm"></span>
+        <span>MarkSoft · DayZ Server Manager</span>
+      </div>
+      <p class="footer-copy">Free forever. Not affiliated with Bohemia Interactive.</p>
+      <p class="footer-tag">Made for the community. Survive together.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

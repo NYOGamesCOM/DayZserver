@@ -12,7 +12,7 @@ if errorlevel 1 (
     if exist "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat" (
         call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
     )
-    cl /nologo /O2 /I include src\gui.c src\app_core.c src\config.c src\util.c src\mods.c src\steamcmd.c src\steam_local.c src\loot.c src\server.c /Fe:DayZServerManager.exe /link /SUBSYSTEM:WINDOWS user32.lib gdi32.lib comctl32.lib shell32.lib wininet.lib
+    cl /nologo /O2 /utf-8 /I include src\gui.c src\app_core.c src\config.c src\util.c src\mods.c src\steamcmd.c src\steam_local.c src\steam_workshop.c src\loot.c src\server.c src\netinfo.c src\query.c /Fe:DayZServerManager.exe /link /SUBSYSTEM:WINDOWS user32.lib gdi32.lib comctl32.lib shell32.lib wininet.lib ws2_32.lib iphlpapi.lib uxtheme.lib dwmapi.lib
     if errorlevel 1 exit /b 1
     copy /Y DayZServerManager.exe ..\DayZServerManager.exe >nul
     copy /Y DayZServerManager.exe ..\dayz_server.exe >nul

@@ -14,14 +14,17 @@ set(SOURCES
     src/mods.c
     src/steamcmd.c
     src/steam_local.c
+    src/steam_workshop.c
     src/loot.c
     src/server.c
+    src/netinfo.c
+    src/query.c
 )
 
 add_executable(DayZServerManager WIN32 ${SOURCES})
 
 if(WIN32)
-    target_link_libraries(DayZServerManager wininet shell32 comctl32 user32 gdi32)
+    target_link_libraries(DayZServerManager wininet shell32 comctl32 user32 gdi32 ws2_32 iphlpapi uxtheme dwmapi)
 endif()
 
 install(TARGETS DayZServerManager RUNTIME DESTINATION bin)

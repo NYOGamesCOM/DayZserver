@@ -7,6 +7,7 @@ build/
 # Local server install (large, machine-specific)
 server/
 steamcmd/
+server_clean_test/
 
 # Logs
 *.log

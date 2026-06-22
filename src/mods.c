@@ -16,8 +16,31 @@
 
 static void add_mod(ModList *list, const char *folder, const char *workshop_id, const char *description, bool required)
 {
+    mods_add_entry(list, folder, workshop_id, description, required);
+}
+
+static void mods_sync_folder_name(ModEntry *entry)
+{
+    char name[128];
+    if (mods_read_workshop_name(entry->workshop_id, name, sizeof(name)) == 0) {
+        strncpy(entry->folder, name, sizeof(entry->folder) - 1);
+        entry->folder[sizeof(entry->folder) - 1] = '\0';
+    }
+}
+
+void mods_sync_enabled_folder_names(ModList *list)
+{
+    for (int i = 0; i < list->count; i++) {
+        if (list->entries[i].enabled) {
+            mods_sync_folder_name(&list->entries[i]);
+        }
+    }
+}
+
+int mods_add_entry(ModList *list, const char *folder, const char *workshop_id, const char *description, bool required)
+{
     if (list->count >= DAYZ_MAX_MODS) {
-        return;
+        return -1;
     }
     ModEntry *entry = &list->entries[list->count++];
     strncpy(entry->folder, folder, sizeof(entry->folder) - 1);
@@ -25,6 +48,9 @@ static void add_mod(ModList *list, const char *folder, const char *workshop_id, 
     strncpy(entry->description, description, sizeof(entry->description) - 1);
     entry->required = required;
     entry->installed = false;
+    entry->enabled = true;
+    entry->custom = false;
+    return 0;
 }
 
 int mods_load_defaults(ModList *list)
@@ -53,6 +79,369 @@ int mods_load_defaults(ModList *list)
     return list->count;
 }
 
+static void mods_trim(char *s)
+{
+    if (!s) {
+        return;
+    }
+    char *start = s;
+    while (*start == ' ' || *start == '\t' || *start == '\r' || *start == '\n') {
+        start++;
+    }
+    if (start != s) {
+        memmove(s, start, strlen(start) + 1);
+    }
+    size_t len = strlen(s);
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == '\t' || s[len - 1] == '\r' || s[len - 1] == '\n')) {
+        s[--len] = '\0';
+    }
+}
+
+static int mods_copy_digit_run(const char *src, char *out, size_t out_size)
+{
+    if (!src || !out || out_size == 0) {
+        return -1;
+    }
+    size_t j = 0;
+    while (src[j] >= '0' && src[j] <= '9') {
+        if (j + 1 >= out_size) {
+            return -1;
+        }
+        out[j] = src[j];
+        j++;
+    }
+    out[j] = '\0';
+    return j > 0 ? 0 : -1;
+}
+
+int mods_parse_workshop_input(const char *input, char *out_id, size_t out_size)
+{
+    if (!input || !out_id || out_size < 2) {
+        return -1;
+    }
+
+    char buf[512];
+    strncpy(buf, input, sizeof(buf) - 1);
+    buf[sizeof(buf) - 1] = '\0';
+    mods_trim(buf);
+    if (buf[0] == '\0') {
+        return -1;
+    }
+
+    const char *keys[] = { "id=", "ID=", "publishedfileid=", "PublishedFileId=" };
+    for (size_t k = 0; k < sizeof(keys) / sizeof(keys[0]); k++) {
+        const char *hit = strstr(buf, keys[k]);
+        if (hit) {
+            return mods_copy_digit_run(hit + strlen(keys[k]), out_id, out_size);
+        }
+    }
+
+    if (strstr(buf, "steam://") != NULL) {
+        const char *slash = strrchr(buf, '/');
+        if (slash && slash[1] != '\0') {
+            return mods_copy_digit_run(slash + 1, out_id, out_size);
+        }
+    }
+
+    for (size_t i = 0; buf[i] != '\0'; i++) {
+        if (buf[i] < '0' || buf[i] > '9') {
+            return -1;
+        }
+    }
+
+    if (buf[0] == '\0') {
+        return -1;
+    }
+    strncpy(out_id, buf, out_size - 1);
+    out_id[out_size - 1] = '\0';
+    return 0;
+}
+
+int mods_load_extra(const char *path, ModList *list)
+{
+    FILE *fp = fopen(path, "r");
+    if (!fp) {
+        return 0;
+    }
+
+    char line[DAYZ_MAX_LINE];
+    while (fgets(line, sizeof(line), fp)) {
+        if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') {
+            continue;
+        }
+        char *nl = strchr(line, '\n');
+        if (nl) {
+            *nl = '\0';
+        }
+
+        char wid[32] = "";
+        char folder[128] = "";
+        char desc[256] = "Custom workshop mod";
+        char req[8] = "0";
+
+        if (sscanf(line, "%31[^|]|%127[^|]|%255[^|]|%7s", wid, folder, desc, req) < 2) {
+            continue;
+        }
+
+        bool exists = false;
+        for (int i = 0; i < list->count; i++) {
+            if (strcmp(list->entries[i].workshop_id, wid) == 0) {
+                exists = true;
+                break;
+            }
+        }
+        if (!exists) {
+            mods_add_entry(list, folder, wid, desc, req[0] == '1');
+            list->entries[list->count - 1].custom = true;
+        }
+    }
+    fclose(fp);
+    return 0;
+}
+
+int mods_load_disabled(const char *path, ModList *list)
+{
+    FILE *fp = fopen(path, "r");
+    if (!fp) {
+        return 0;
+    }
+
+    char line[64];
+    while (fgets(line, sizeof(line), fp)) {
+        if (line[0] == '#' || line[0] == '\n') {
+            continue;
+        }
+        char *nl = strchr(line, '\n');
+        if (nl) {
+            *nl = '\0';
+        }
+
+        for (int i = 0; i < list->count; i++) {
+            if (strcmp(list->entries[i].workshop_id, line) == 0) {
+                list->entries[i].enabled = false;
+            }
+        }
+    }
+    fclose(fp);
+    return 0;
+}
+
+int mods_save_disabled(const char *path, const ModList *list)
+{
+    FILE *fp = fopen(path, "w");
+    if (!fp) {
+        return -1;
+    }
+    fprintf(fp, "# Disabled workshop mod IDs (one per line)\n");
+    for (int i = 0; i < list->count; i++) {
+        if (!list->entries[i].enabled) {
+            fprintf(fp, "%s\n", list->entries[i].workshop_id);
+        }
+    }
+    fclose(fp);
+    return 0;
+}
+
+int mods_save_extra(const char *path, const ModList *list)
+{
+    FILE *fp = fopen(path, "w");
+    if (!fp) {
+        return -1;
+    }
+    fprintf(fp, "# Custom workshop mods: workshop_id|folder|description|required(0/1)\n");
+    for (int i = 0; i < list->count; i++) {
+        const ModEntry *m = &list->entries[i];
+        if (!m->custom) {
+            continue;
+        }
+        fprintf(fp, "%s|%s|%s|%d\n", m->workshop_id, m->folder, m->description, m->required ? 1 : 0);
+    }
+    fclose(fp);
+    return 0;
+}
+
+int mods_remove_entry(ModList *list, int index)
+{
+    if (index < 0 || index >= list->count) {
+        return -1;
+    }
+    for (int i = index; i < list->count - 1; i++) {
+        list->entries[i] = list->entries[i + 1];
+    }
+    list->count--;
+    return 0;
+}
+
+int mods_load_hidden(const char *path, ModList *list)
+{
+    FILE *fp = fopen(path, "r");
+    if (!fp) {
+        return 0;
+    }
+
+    char line[64];
+    while (fgets(line, sizeof(line), fp)) {
+        if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') {
+            continue;
+        }
+        char *nl = strchr(line, '\n');
+        if (nl) {
+            *nl = '\0';
+        }
+        nl = strchr(line, '\r');
+        if (nl) {
+            *nl = '\0';
+        }
+
+        for (int i = 0; i < list->count; i++) {
+            if (strcmp(list->entries[i].workshop_id, line) == 0) {
+                mods_remove_entry(list, i);
+                break;
+            }
+        }
+    }
+    fclose(fp);
+    return 0;
+}
+
+int mods_add_hidden(const char *path, const char *workshop_id)
+{
+    FILE *fp = fopen(path, "r");
+    if (fp) {
+        char line[64];
+        while (fgets(line, sizeof(line), fp)) {
+            if (line[0] == '#' || line[0] == '\n') {
+                continue;
+            }
+            char *nl = strchr(line, '\n');
+            if (nl) {
+                *nl = '\0';
+            }
+            if (strcmp(line, workshop_id) == 0) {
+                fclose(fp);
+                return 0;
+            }
+        }
+        fclose(fp);
+    }
+
+    fp = fopen(path, "a");
+    if (!fp) {
+        fp = fopen(path, "w");
+        if (!fp) {
+            return -1;
+        }
+        fprintf(fp, "# Hidden built-in mods (removed from manager list)\n");
+    }
+    fprintf(fp, "%s\n", workshop_id);
+    fclose(fp);
+    return 0;
+}
+
+int mods_unlink_one(const ServerConfig *cfg, const ModEntry *entry)
+{
+    char mod_folder[160];
+    char mod_path[DAYZ_MAX_PATH];
+    snprintf(mod_folder, sizeof(mod_folder), "@%s", entry->folder);
+    path_join(mod_path, sizeof(mod_path), cfg->root, mod_folder);
+#ifdef _WIN32
+    if (GetFileAttributesA(mod_path) != INVALID_FILE_ATTRIBUTES) {
+        if (win_remove_junction(mod_path) != 0) {
+            log_error("Could not remove @%s", entry->folder);
+            return -1;
+        }
+        log_info("Removed server link @%s", entry->folder);
+    }
+#else
+    (void)mod_path;
+#endif
+    (void)entry;
+    return 0;
+}
+
+int mods_read_workshop_name(const char *workshop_id, char *name, size_t name_size)
+{
+    char found[DAYZ_MAX_PATH];
+    if (!steam_workshop_find_mod(workshop_id, found, sizeof(found))) {
+        return -1;
+    }
+
+    char meta[DAYZ_MAX_PATH];
+    path_join(meta, sizeof(meta), found, "meta.cpp");
+    FILE *fp = fopen(meta, "r");
+    if (!fp) {
+        return -1;
+    }
+
+    char line[256];
+    name[0] = '\0';
+    while (fgets(line, sizeof(line), fp)) {
+        char *eq = strstr(line, "name");
+        if (!eq) {
+            continue;
+        }
+        char *q1 = strchr(eq, '"');
+        if (!q1) {
+            continue;
+        }
+        q1++;
+        char *q2 = strchr(q1, '"');
+        if (!q2) {
+            continue;
+        }
+        size_t len = (size_t)(q2 - q1);
+        if (len >= name_size) {
+            len = name_size - 1;
+        }
+        memcpy(name, q1, len);
+        name[len] = '\0';
+        break;
+    }
+    fclose(fp);
+    return name[0] ? 0 : -1;
+}
+
+int mods_sync_one(const ServerConfig *cfg, ModList *list, int index)
+{
+    if (index < 0 || index >= list->count) {
+        return -1;
+    }
+    ModEntry *m = &list->entries[index];
+    if (!m->enabled) {
+        return 0;
+    }
+
+    mods_sync_folder_name(m);
+
+    if (steam_workshop_link_mod(cfg, m->workshop_id, m->folder) == 0) {
+        m->installed = true;
+        return 0;
+    }
+
+    steam_workshop_subscribe(m->workshop_id);
+    Sleep(8000);
+    if (steam_workshop_link_mod(cfg, m->workshop_id, m->folder) == 0) {
+        m->installed = true;
+        return 0;
+    }
+    return -1;
+}
+
+int mods_apply_config(const ServerConfig *cfg, ModList *list)
+{
+    for (int i = 0; i < list->count; i++) {
+        if (list->entries[i].enabled) {
+            mods_sync_folder_name(&list->entries[i]);
+        }
+    }
+    mods_detect_installed(cfg, list);
+    mods_copy_keys(cfg, list);
+    server_write_cfg(cfg, list);
+    server_write_start_script(cfg, list);
+    server_write_join_reference(cfg, list);
+    return 0;
+}
+
 int mods_detect_installed(const ServerConfig *cfg, ModList *list)
 {
     int count = 0;
@@ -73,21 +462,212 @@ int mods_detect_installed(const ServerConfig *cfg, ModList *list)
     return count;
 }
 
-int mods_build_launch_string(const ModList *list, char *out, size_t out_size)
+static int mods_launch_priority(const ModEntry *entry)
 {
-    out[0] = '\0';
+    if (strcmp(entry->folder, "CF") == 0) {
+        return 10;
+    }
+    if (strcmp(entry->folder, "Dabs Framework") == 0) {
+        return 20;
+    }
+    if (strcmp(entry->folder, "Community-Online-Tools") == 0) {
+        return 30;
+    }
+    if (strcmp(entry->folder, "VPPAdminTools") == 0) {
+        return 40;
+    }
+    if (strcmp(entry->folder, "DayZ-Expansion-Licensed") == 0) {
+        return 50;
+    }
+    if (strcmp(entry->folder, "DayZ-Expansion-Core") == 0) {
+        return 60;
+    }
+    if (strcmp(entry->folder, "DayZ-Expansion") == 0) {
+        return 70;
+    }
+    if (strncmp(entry->folder, "DayZ-Expansion-", 15) == 0) {
+        return 80;
+    }
+    if (strcmp(entry->folder, "AgricultureCore") == 0) {
+        return 90;
+    }
+    if (strcmp(entry->folder, "CannabisPlus") == 0) {
+        return 91;
+    }
+    return 500;
+}
+
+int mods_count_launch_ready(const ModList *list)
+{
+    int count = 0;
     for (int i = 0; i < list->count; i++) {
-        if (!list->entries[i].installed) {
+        if (list->entries[i].enabled && list->entries[i].installed) {
+            count++;
+        }
+    }
+    return count;
+}
+
+int mods_count_missing_enabled(const ModList *list)
+{
+    int count = 0;
+    for (int i = 0; i < list->count; i++) {
+        if (list->entries[i].enabled && !list->entries[i].installed) {
+            count++;
+        }
+    }
+    return count;
+}
+
+int mods_validate_launch(const ModList *list)
+{
+    bool has_expansion_core = false;
+    bool has_expansion_submod = false;
+
+    for (int i = 0; i < list->count; i++) {
+        if (!list->entries[i].enabled || !list->entries[i].installed) {
             continue;
         }
+        const char *folder = list->entries[i].folder;
+        if (strcmp(folder, "DayZ-Expansion-Core") == 0 || strcmp(folder, "DayZ-Expansion-Licensed") == 0) {
+            has_expansion_core = true;
+        }
+        if (strncmp(folder, "DayZ-Expansion-", 15) == 0 &&
+            strcmp(folder, "DayZ-Expansion-Core") != 0 &&
+            strcmp(folder, "DayZ-Expansion-Licensed") != 0) {
+            has_expansion_submod = true;
+        }
+    }
+
+    if (has_expansion_submod && !has_expansion_core) {
+        log_error(
+            "DayZ Expansion sub-mods are enabled without DayZ-Expansion-Core "
+            "(server will crash on startup)");
+        log_info("Add DayZ-Expansion-Core to your mod list, or disable all @DayZ-Expansion-* mods");
+        return -1;
+    }
+
+    int missing = mods_count_missing_enabled(list);
+    if (missing > 0) {
+        log_error("%d enabled mod(s) are not linked in the server folder", missing);
+        log_info("Workshop tab -> Link All Missing, then try Start again");
+        return -1;
+    }
+
+    return 0;
+}
+
+int mods_build_launch_string(const ModList *list, char *out, size_t out_size)
+{
+    int order[DAYZ_MAX_MODS];
+    int order_count = 0;
+
+    for (int i = 0; i < list->count; i++) {
+        if (!list->entries[i].enabled || !list->entries[i].installed) {
+            continue;
+        }
+        order[order_count++] = i;
+    }
+
+    for (int a = 0; a < order_count; a++) {
+        for (int b = a + 1; b < order_count; b++) {
+            const ModEntry *ea = &list->entries[order[a]];
+            const ModEntry *eb = &list->entries[order[b]];
+            int pa = mods_launch_priority(ea);
+            int pb = mods_launch_priority(eb);
+            if (pb < pa || (pb == pa && strcmp(ea->folder, eb->folder) > 0)) {
+                int tmp = order[a];
+                order[a] = order[b];
+                order[b] = tmp;
+            }
+        }
+    }
+
+    out[0] = '\0';
+    for (int n = 0; n < order_count; n++) {
+        const ModEntry *entry = &list->entries[order[n]];
         char token[160];
-        snprintf(token, sizeof(token), "@%s", list->entries[i].folder);
+        snprintf(token, sizeof(token), "@%s", entry->folder);
+        size_t cur = strlen(out);
+        size_t add = strlen(token) + (cur > 0 ? 1 : 0);
+        if (cur + add >= out_size) {
+            log_error(
+                "Mod -mod= string too long (%d mods). Disable some mods and try again.",
+                order_count);
+            out[0] = '\0';
+            return -1;
+        }
         if (out[0] != '\0') {
-            strncat(out, ";", out_size - strlen(out) - 1);
+            strncat(out, ";", out_size - cur - 1);
+            cur++;
         }
         strncat(out, token, out_size - strlen(out) - 1);
     }
     return 0;
+}
+
+bool mods_has_animation_conflict(const ModList *list)
+{
+    bool survivor = false;
+    bool expansion_anim = false;
+
+    for (int i = 0; i < list->count; i++) {
+        if (!list->entries[i].enabled) {
+            continue;
+        }
+        if (strcmp(list->entries[i].folder, "Survivor Animations") == 0) {
+            survivor = true;
+        }
+        if (strcmp(list->entries[i].folder, "DayZ-Expansion-Animations") == 0) {
+            expansion_anim = true;
+        }
+    }
+    return survivor && expansion_anim;
+}
+
+int mods_resolve_conflicts(ModList *list)
+{
+    int fixes = 0;
+
+    if (mods_has_animation_conflict(list)) {
+        for (int i = 0; i < list->count; i++) {
+            if (!list->entries[i].enabled) {
+                continue;
+            }
+            if (strcmp(list->entries[i].folder, "DayZ-Expansion-Animations") == 0) {
+                list->entries[i].enabled = false;
+                log_error(
+                    "Disabled @DayZ-Expansion-Animations: cannot run with Survivor Animations "
+                    "(pick one animation mod)");
+                fixes++;
+                break;
+            }
+        }
+    }
+
+    bool survivor = false;
+    for (int i = 0; i < list->count; i++) {
+        if (list->entries[i].enabled && strcmp(list->entries[i].folder, "Survivor Animations") == 0) {
+            survivor = true;
+            break;
+        }
+    }
+    if (survivor) {
+        for (int i = 0; i < list->count; i++) {
+            if (!list->entries[i].enabled) {
+                continue;
+            }
+            if (strcmp(list->entries[i].folder, "ViewInventoryAnimation") == 0) {
+                list->entries[i].enabled = false;
+                log_error(
+                    "Disabled @ViewInventoryAnimation: conflicts with Survivor Animations");
+                fixes++;
+                break;
+            }
+        }
+    }
+
+    return fixes;
 }
 
 #ifdef _WIN32
@@ -122,7 +702,7 @@ static void copy_keys_recursive(const char *dir, const char *keys_dir)
             if (len > 6 && _stricmp(fd.cFileName + len - 6, ".bikey") == 0) {
                 char dst[DAYZ_MAX_PATH];
                 path_join(dst, sizeof(dst), keys_dir, fd.cFileName);
-                if (copy_file(full, dst) == 0) {
+                if (CopyFileA(full, dst, TRUE)) {
                     log_info("Copied key: %s", fd.cFileName);
                 }
             }
@@ -199,7 +779,7 @@ int mods_copy_keys(const ServerConfig *cfg, const ModList *list)
     ensure_directory(keys_dir);
 
     for (int i = 0; i < list->count; i++) {
-        if (!list->entries[i].installed) {
+        if (!list->entries[i].enabled || !list->entries[i].installed) {
             continue;
         }
         char mod_path[DAYZ_MAX_PATH];
@@ -221,6 +801,10 @@ int mods_download(const ServerConfig *cfg, ModList *list)
 
     for (int i = 0; i < list->count; i++) {
         ModEntry *m = &list->entries[i];
+        if (!m->enabled) {
+            continue;
+        }
+        mods_sync_folder_name(m);
         log_info("[%d/%d] @%-24s (%s)", i + 1, list->count, m->folder, m->workshop_id);
 
         if (steam_workshop_link_mod(cfg, m->workshop_id, m->folder) == 0) {

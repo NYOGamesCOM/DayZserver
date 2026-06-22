@@ -15,6 +15,26 @@
 extern int run_command(const char *cmd);
 
 #ifdef _WIN32
+static DWORD g_managed_server_pid = 0;
+static FILETIME g_server_launch_time;
+
+static bool server_pid_alive(DWORD pid)
+{
+    if (pid == 0) {
+        return false;
+    }
+    HANDLE proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (!proc) {
+        return false;
+    }
+    DWORD exit_code = 0;
+    bool alive = GetExitCodeProcess(proc, &exit_code) && exit_code == STILL_ACTIVE;
+    CloseHandle(proc);
+    return alive;
+}
+#endif
+
+#ifdef _WIN32
 static bool file_exists(const char *path)
 {
     return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
@@ -40,22 +60,57 @@ bool server_is_installed(const ServerConfig *cfg)
 
 int server_prepare(const ServerConfig *cfg, const ModList *list)
 {
-    char bat_path[DAYZ_MAX_PATH];
-    char cfg_path[DAYZ_MAX_PATH];
-
-    path_join(bat_path, sizeof(bat_path), cfg->root, "start_server.bat");
-    path_join(cfg_path, sizeof(cfg_path), cfg->root, "serverDZ.cfg");
-
-    if (!file_exists(cfg_path)) {
-        if (server_write_cfg(cfg, list) != 0) {
-            return -1;
-        }
+    if (server_write_cfg(cfg, list) != 0) {
+        return -1;
     }
-    if (!file_exists(bat_path)) {
-        if (server_write_start_script(cfg, list) != 0) {
-            return -1;
-        }
+    if (server_write_start_script(cfg, list) != 0) {
+        return -1;
     }
+    if (server_write_join_reference(cfg, list) != 0) {
+        return -1;
+    }
+    return 0;
+}
+
+int server_write_join_reference(const ServerConfig *cfg, const ModList *list)
+{
+    char path[DAYZ_MAX_PATH];
+    path_join(path, sizeof(path), cfg->root, "JOIN_INFO.txt");
+
+    FILE *fp = fopen(path, "w");
+    if (!fp) {
+        return -1;
+    }
+
+    char mod_string[DAYZ_MAX_LINE];
+    mods_build_launch_string(list, mod_string, sizeof(mod_string));
+
+    fprintf(fp, "DayZ Server — how to join\n");
+    fprintf(fp, "========================\n\n");
+    fprintf(fp, "Direct Connect (recommended for local play):\n");
+    fprintf(fp, "  127.0.0.1:%d\n\n", cfg->port);
+    fprintf(fp, "Firewall: allow UDP %d through %d and query port %d\n\n",
+        cfg->port, cfg->port + 3, cfg->steam_query_port);
+    fprintf(fp, "Launcher tip: if mod list shows empty, use Direct Connect above\n");
+    fprintf(fp, "after subscribing to the same mods in Steam Workshop.\n");
+    fprintf(fp, "With many mods the launcher may show \"can't transmit all data\".\n\n");
+    fprintf(fp, "Server -mod= string:\n%s\n\n", mod_string[0] ? mod_string : "(none)");
+    fprintf(fp, "Workshop IDs (enabled + linked):\n");
+
+    int count = 0;
+    for (int i = 0; i < list->count; i++) {
+        if (!list->entries[i].enabled || !list->entries[i].installed) {
+            continue;
+        }
+        fprintf(fp, "  %s  (%s)\n", list->entries[i].workshop_id, list->entries[i].folder);
+        count++;
+    }
+    if (count == 0) {
+        fprintf(fp, "  (no linked mods)\n");
+    }
+
+    fclose(fp);
+    log_info("Wrote %s", path);
     return 0;
 }
 
@@ -78,30 +133,38 @@ int server_write_cfg(const ServerConfig *cfg, const ModList *list)
     fprintf(fp, "password = \"%s\";\n", cfg->password);
     fprintf(fp, "passwordAdmin = \"%s\";\n", cfg->admin_password);
     fprintf(fp, "maxPlayers = %d;\n", cfg->max_players);
-    fprintf(fp, "verifySignatures = 2;\n");
-    fprintf(fp, "forceSameBuild = 1;\n");
-    fprintf(fp, "disableVoN = 0;\n");
-    fprintf(fp, "vonCodecQuality = 20;\n");
-    fprintf(fp, "disable3rdPerson = 0;\n");
-    fprintf(fp, "disableCrosshair = 0;\n");
-    fprintf(fp, "disablePersonalLight = 0;\n");
-    fprintf(fp, "lightingConfig = 0;\n");
-    fprintf(fp, "serverTime=\"SystemTime\";\n");
-    fprintf(fp, "serverTimeAcceleration=6;\n");
-    fprintf(fp, "serverNightTimeAcceleration=4;\n");
-    fprintf(fp, "serverTimePersistent=0;\n");
+    fprintf(fp, "verifySignatures = %d;\n", cfg->verify_signatures);
+    fprintf(fp, "forceSameBuild = %d;\n", cfg->force_same_build);
+    fprintf(fp, "disableVoN = %d;\n", cfg->disable_von);
+    fprintf(fp, "vonCodecQuality = %d;\n", cfg->von_codec_quality);
+    fprintf(fp, "disable3rdPerson = %d;\n", cfg->disable_3rd_person);
+    fprintf(fp, "disableCrosshair = %d;\n", cfg->disable_crosshair);
+    fprintf(fp, "disablePersonalLight = %d;\n", cfg->disable_personal_light);
+    fprintf(fp, "lightingConfig = %d;\n", cfg->lighting_config);
+    fprintf(fp, "serverTime=\"%s\";\n", cfg->server_time);
+    fprintf(fp, "serverTimeAcceleration=%.1f;\n", cfg->time_acceleration);
+    fprintf(fp, "serverNightTimeAcceleration=%.1f;\n", cfg->night_time_acceleration);
+    fprintf(fp, "serverTimePersistent=%d;\n", cfg->time_persistent);
     fprintf(fp, "guaranteedUpdates=1;\n");
     fprintf(fp, "loginQueueConcurrentPlayers=5;\n");
     fprintf(fp, "loginQueueMaxPlayers=500;\n");
-    fprintf(fp, "storageAutoFix=1;\n");
+    fprintf(fp, "instanceId = 1;\n");
+    fprintf(fp, "storageAutoFix = %d;\n", cfg->storage_autofix);
     fprintf(fp, "steamQueryPort=%d;\n", cfg->steam_query_port);
-    fprintf(fp, "template=\"dayzOffline.chernarusplus\";\n");
     fprintf(fp, "motd[] = {\n");
-    fprintf(fp, "  \"Welcome to %s\",\n", cfg->hostname);
-    fprintf(fp, "  \"Modded server — subscribe to all workshop mods to join\",\n");
-    fprintf(fp, "  \"Extra loot enabled across Chernarus\"\n");
+    fprintf(fp, "  \"%s\",\n", cfg->motd_line1);
+    fprintf(fp, "  \"%s\",\n", cfg->motd_line2);
+    fprintf(fp, "  \"%s\"\n", cfg->motd_line3);
     fprintf(fp, "};\n");
-    fprintf(fp, "motdInterval=1;\n");
+    fprintf(fp, "motdInterval=%d;\n", cfg->motd_interval);
+    fprintf(fp, "\n");
+    fprintf(fp, "class Missions\n");
+    fprintf(fp, "{\n");
+    fprintf(fp, "    class DayZ\n");
+    fprintf(fp, "    {\n");
+    fprintf(fp, "        template=\"%s\";\n", cfg->mission_template);
+    fprintf(fp, "    };\n");
+    fprintf(fp, "};\n");
 
     fclose(fp);
     log_info("Wrote serverDZ.cfg");
@@ -112,11 +175,13 @@ int server_write_cfg(const ServerConfig *cfg, const ModList *list)
 int server_write_start_script(const ServerConfig *cfg, const ModList *list)
 {
     char bat_path[DAYZ_MAX_PATH];
+    char mgr_bat_path[DAYZ_MAX_PATH];
     char exe_path[DAYZ_MAX_PATH];
     char profiles[DAYZ_MAX_PATH];
     char mod_string[DAYZ_MAX_LINE];
 
     path_join(bat_path, sizeof(bat_path), cfg->root, "start_server.bat");
+    path_join(mgr_bat_path, sizeof(mgr_bat_path), cfg->root, "start_server_manager.bat");
     path_join(exe_path, sizeof(exe_path), cfg->root, "DayZServer_x64.exe");
     path_join(profiles, sizeof(profiles), cfg->root, "profiles");
     ensure_directory(profiles);
@@ -136,66 +201,718 @@ int server_write_start_script(const ServerConfig *cfg, const ModList *list)
     fprintf(fp, "\"%s\" ^\n", exe_path);
     fprintf(fp, "  -config=serverDZ.cfg ^\n");
     fprintf(fp, "  -port=%d ^\n", cfg->port);
+    fprintf(fp, "  -steamQueryPort=%d ^\n", cfg->steam_query_port);
     fprintf(fp, "  -profiles=profiles ^\n");
-    fprintf(fp, "  -mod=%s ^\n", mod_string);
-    fprintf(fp, "  -cpuCount=4 ^\n");
+    fprintf(fp, "  \"-mod=%s\" ^\n", mod_string);
+    fprintf(fp, "  -cpuCount=%d ^\n", cfg->cpu_count);
     fprintf(fp, "  -dologs ^\n");
     fprintf(fp, "  -adminlog ^\n");
     fprintf(fp, "  -netlog ^\n");
+    fprintf(fp, "  -noPause ^\n");
     fprintf(fp, "  -freezecheck\n");
     fprintf(fp, "pause\n");
-
     fclose(fp);
-    log_info("Wrote start_server.bat");
+
+    fp = fopen(mgr_bat_path, "w");
+    if (!fp) {
+        log_error("Could not write %s", mgr_bat_path);
+        return -1;
+    }
+    fprintf(fp, "@echo off\r\n");
+    fprintf(fp, "cd /d \"%%~dp0\"\r\n");
+    fprintf(fp, "start \"DayZServer\" /B \"%s\" \"-mod=%s\" -config=serverDZ.cfg -port=%d -steamQueryPort=%d -profiles=profiles -cpuCount=%d -dologs -adminlog -netlog -noPause -freezecheck\r\n",
+        exe_path, mod_string, cfg->port, cfg->steam_query_port, cfg->cpu_count);
+    fclose(fp);
+
+    log_info("Wrote start_server.bat and start_server_manager.bat");
     return 0;
 }
 
-int server_start(const ServerConfig *cfg, const ModList *list)
-{
 #ifdef _WIN32
-    char exe_path[DAYZ_MAX_PATH];
-    char mod_string[DAYZ_MAX_LINE];
-    char cmdline[DAYZ_MAX_PATH * 4];
+static bool server_wait_running(DWORD timeout_ms)
+{
+    DWORD start = GetTickCount();
+    while (GetTickCount() - start < timeout_ms) {
+        if (win_process_running("DayZServer_x64.exe")) {
+            return true;
+        }
+        Sleep(300);
+    }
+    return false;
+}
 
-    path_join(exe_path, sizeof(exe_path), cfg->root, "DayZServer_x64.exe");
+static void server_log_latest_crash(const ServerConfig *cfg)
+{
+    char profiles[DAYZ_MAX_PATH];
+    char search[DAYZ_MAX_PATH];
+    path_join(profiles, sizeof(profiles), cfg->root, "profiles");
+    path_join(search, sizeof(search), profiles, "crash_*.log");
 
-    if (!file_exists(exe_path)) {
-        log_error("DayZ server not installed");
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(search, &fd);
+    if (h == INVALID_HANDLE_VALUE) {
+        return;
+    }
+
+    FILETIME newest = fd.ftLastWriteTime;
+    char newest_path[DAYZ_MAX_PATH];
+    path_join(newest_path, sizeof(newest_path), profiles, fd.cFileName);
+
+    while (FindNextFileA(h, &fd)) {
+        if (CompareFileTime(&fd.ftLastWriteTime, &newest) > 0) {
+            newest = fd.ftLastWriteTime;
+            path_join(newest_path, sizeof(newest_path), profiles, fd.cFileName);
+        }
+    }
+    FindClose(h);
+
+    FILE *fp = fopen(newest_path, "r");
+    if (!fp) {
+        return;
+    }
+
+    char line[DAYZ_MAX_LINE];
+    char summary[DAYZ_MAX_LINE];
+    summary[0] = '\0';
+    while (fgets(line, sizeof(line), fp)) {
+        size_t len = strlen(line);
+        while (len > 0 && (line[len - 1] == '\r' || line[len - 1] == '\n' || line[len - 1] == ' ')) {
+            line[--len] = '\0';
+        }
+        if (line[0] == '\0') {
+            continue;
+        }
+        if (strstr(line, "Can't compile") != NULL ||
+            strstr(line, "Unknown type") != NULL ||
+            strstr(line, "ERROR") != NULL) {
+            strncpy(summary, line, sizeof(summary) - 1);
+            summary[sizeof(summary) - 1] = '\0';
+            break;
+        }
+    }
+    fclose(fp);
+
+    if (summary[0] != '\0') {
+        log_error("Latest crash log: %s", summary);
+        log_info("Full log: %s", newest_path);
+    }
+}
+
+static int server_wait_for_stable(DWORD min_alive_ms, DWORD timeout_ms)
+{
+    if (!server_wait_running(20000)) {
+        log_error("Server process did not appear within 20 seconds");
         return -1;
     }
 
-    if (server_is_running()) {
-        log_info("Server is already running");
-        return 0;
+    DWORD start = GetTickCount();
+    while (GetTickCount() - start < timeout_ms) {
+        if (!win_process_running("DayZServer_x64.exe")) {
+            log_error("Server exited during startup - check profiles\\DayZServer_x64_*.RPT");
+            log_info("Tip: close DayZ Launcher before starting, or wait longer after Stop");
+            return -1;
+        }
+        if (GetTickCount() - start >= min_alive_ms) {
+            return 0;
+        }
+        Sleep(500);
     }
 
-    mods_build_launch_string(list, mod_string, sizeof(mod_string));
+    return win_process_running("DayZServer_x64.exe") ? 0 : -1;
+}
 
-    snprintf(
+static int server_launch_process(const ServerConfig *cfg, const char *mod_string)
+{
+    char exe_path[DAYZ_MAX_PATH];
+    char cmdline[DAYZ_MAX_LINE * 2];
+
+    path_join(exe_path, sizeof(exe_path), cfg->root, "DayZServer_x64.exe");
+    int n = snprintf(
         cmdline,
         sizeof(cmdline),
-        "\"%s\" -config=serverDZ.cfg -port=%d -profiles=profiles -mod=%s -cpuCount=4 -dologs -adminlog -netlog -freezecheck",
+        "\"%s\" \"-mod=%s\" -config=serverDZ.cfg -port=%d -steamQueryPort=%d -profiles=profiles "
+        "-cpuCount=%d -dologs -adminlog -netlog -noPause -freezecheck",
         exe_path,
+        mod_string,
         cfg->port,
-        mod_string);
+        cfg->steam_query_port,
+        cfg->cpu_count);
+    if (n < 0 || n >= (int)sizeof(cmdline)) {
+        log_error("Launch command too long");
+        return -1;
+    }
+
+    log_info("Mod load order: %s", mod_string);
+    log_info("Launch cmd: %s", cmdline);
+    if (cfg->show_server_console) {
+        log_info("Launching DayZServer_x64.exe with console window (minimized in taskbar)");
+    } else {
+        log_info("Launching DayZServer_x64.exe hidden (enable show_server_console=1 in config to show console)");
+    }
 
     STARTUPINFOA si;
     PROCESS_INFORMATION pi;
     ZeroMemory(&si, sizeof(si));
     ZeroMemory(&pi, sizeof(pi));
     si.cb = sizeof(si);
-
     si.dwFlags = STARTF_USESHOWWINDOW;
-    si.wShowWindow = SW_HIDE;
 
-    if (!CreateProcessA(NULL, cmdline, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, cfg->root, &si, &pi)) {
+    DWORD create_flags = CREATE_NEW_PROCESS_GROUP;
+    if (cfg->show_server_console) {
+        si.wShowWindow = SW_SHOWMINNOACTIVE;
+    } else {
+        si.wShowWindow = SW_HIDE;
+        create_flags |= CREATE_NO_WINDOW;
+    }
+
+    if (!CreateProcessA(
+            NULL,
+            cmdline,
+            NULL,
+            NULL,
+            FALSE,
+            create_flags,
+            NULL,
+            cfg->root,
+            &si,
+            &pi)) {
         log_error("Failed to start server (error %lu)", GetLastError());
         return -1;
     }
 
+    DWORD wait = WaitForSingleObject(pi.hProcess, 8000);
+    if (wait == WAIT_OBJECT_0) {
+        DWORD exit_code = 1;
+        GetExitCodeProcess(pi.hProcess, &exit_code);
+        log_error("Server exited within 8 seconds (code %lu)", (unsigned long)exit_code);
+        server_log_latest_crash(cfg);
+        CloseHandle(pi.hProcess);
+        CloseHandle(pi.hThread);
+        return -1;
+    }
+
+    g_managed_server_pid = pi.dwProcessId;
+    GetSystemTimeAsFileTime(&g_server_launch_time);
+    log_info("Server process started (PID %lu)", (unsigned long)pi.dwProcessId);
     CloseHandle(pi.hProcess);
     CloseHandle(pi.hThread);
-    log_info("DayZ server started");
+    return 0;
+}
+#endif
+
+static bool server_tail_contains(const char *path, const char *needle)
+{
+    FILE *fp = fopen(path, "rb");
+    if (!fp) {
+        return false;
+    }
+    if (fseek(fp, 0, SEEK_END) != 0) {
+        fclose(fp);
+        return false;
+    }
+    long size = ftell(fp);
+    if (size <= 0) {
+        fclose(fp);
+        return false;
+    }
+    long read_at = size > 16384 ? size - 16384 : 0;
+    if (fseek(fp, read_at, SEEK_SET) != 0) {
+        fclose(fp);
+        return false;
+    }
+    char tail[16384 + 1];
+    size_t got = fread(tail, 1, sizeof(tail) - 1, fp);
+    fclose(fp);
+    tail[got] = '\0';
+    return strstr(tail, needle) != NULL;
+}
+
+static bool server_newest_profile_log_contains(
+    const char *profiles,
+    const char *pattern,
+    const char *needle,
+    const FILETIME *not_before,
+    bool scan_from_start)
+{
+    char search[DAYZ_MAX_PATH];
+    path_join(search, sizeof(search), profiles, pattern);
+
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(search, &fd);
+    if (h == INVALID_HANDLE_VALUE) {
+        return false;
+    }
+
+    bool have_best = false;
+    FILETIME best_time;
+    char newest_path[DAYZ_MAX_PATH];
+
+    do {
+        if (not_before && CompareFileTime(&fd.ftCreationTime, not_before) < 0) {
+            continue;
+        }
+        if (!have_best || CompareFileTime(&fd.ftCreationTime, &best_time) > 0) {
+            best_time = fd.ftCreationTime;
+            path_join(newest_path, sizeof(newest_path), profiles, fd.cFileName);
+            have_best = true;
+        }
+    } while (FindNextFileA(h, &fd));
+
+    FindClose(h);
+
+    if (!have_best) {
+        return false;
+    }
+
+    FILE *fp = fopen(newest_path, "rb");
+    if (!fp) {
+        return false;
+    }
+    if (fseek(fp, 0, SEEK_END) != 0) {
+        fclose(fp);
+        return false;
+    }
+    long size = ftell(fp);
+    if (size <= 0) {
+        fclose(fp);
+        return false;
+    }
+
+    char buf[524288 + 1];
+    long read_at = 0;
+    long read_len = size;
+    if (scan_from_start) {
+        if (size > (long)sizeof(buf) - 1) {
+            read_len = (long)sizeof(buf) - 1;
+        }
+    } else if (size > (long)sizeof(buf) - 1) {
+        read_at = size - (long)sizeof(buf) + 1;
+        read_len = (long)sizeof(buf) - 1;
+    }
+
+    if (fseek(fp, read_at, SEEK_SET) != 0) {
+        fclose(fp);
+        return false;
+    }
+    size_t got = fread(buf, 1, (size_t)read_len, fp);
+    fclose(fp);
+    buf[got] = '\0';
+    return strstr(buf, needle) != NULL;
+}
+
+static long server_newest_profile_log_size(const char *profiles, const char *pattern, const FILETIME *not_before)
+{
+    char search[DAYZ_MAX_PATH];
+    path_join(search, sizeof(search), profiles, pattern);
+
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(search, &fd);
+    if (h == INVALID_HANDLE_VALUE) {
+        return 0;
+    }
+
+    bool have_best = false;
+    FILETIME best_time;
+    char newest_path[DAYZ_MAX_PATH];
+
+    do {
+        if (not_before && CompareFileTime(&fd.ftCreationTime, not_before) < 0) {
+            continue;
+        }
+        if (!have_best || CompareFileTime(&fd.ftCreationTime, &best_time) > 0) {
+            best_time = fd.ftCreationTime;
+            path_join(newest_path, sizeof(newest_path), profiles, fd.cFileName);
+            have_best = true;
+        }
+    } while (FindNextFileA(h, &fd));
+
+    FindClose(h);
+
+    if (!have_best) {
+        return 0;
+    }
+
+    FILE *fp = fopen(newest_path, "rb");
+    if (!fp) {
+        return 0;
+    }
+    if (fseek(fp, 0, SEEK_END) != 0) {
+        fclose(fp);
+        return 0;
+    }
+    long size = ftell(fp);
+    fclose(fp);
+    return size > 0 ? size : 0;
+}
+
+bool server_save_load_stuck(const ServerConfig *cfg)
+{
+#ifdef _WIN32
+    if (!server_is_running()) {
+        return false;
+    }
+
+    char profiles[DAYZ_MAX_PATH];
+    path_join(profiles, sizeof(profiles), cfg->root, "profiles");
+    const FILETIME *since = (g_managed_server_pid != 0) ? &g_server_launch_time : NULL;
+
+    if (server_newest_profile_log_contains(profiles, "script_*.log", "OnMissionStart", since, true)) {
+        return false;
+    }
+
+    long script_size = server_newest_profile_log_size(profiles, "script_*.log", since);
+    if (script_size > 512000) {
+        return true;
+    }
+
+    if (server_newest_profile_log_contains(profiles, "script_*.log", "Virtual Machine Exception", since, false)) {
+        return true;
+    }
+
+    if (server_newest_profile_log_contains(profiles, "script_*.log", "OnStoreLoad", since, false)) {
+        return true;
+    }
+
+    return false;
+#else
+    (void)cfg;
+    return false;
+#endif
+}
+
+bool server_loading_slow(const ServerConfig *cfg)
+{
+#ifdef _WIN32
+    if (!server_is_running() || server_mission_ready(cfg) || server_save_load_stuck(cfg)) {
+        return false;
+    }
+
+    if (g_managed_server_pid == 0) {
+        return false;
+    }
+
+    FILETIME now;
+    GetSystemTimeAsFileTime(&now);
+    ULARGE_INTEGER start;
+    ULARGE_INTEGER current;
+    start.LowPart = g_server_launch_time.dwLowDateTime;
+    start.HighPart = g_server_launch_time.dwHighDateTime;
+    current.LowPart = now.dwLowDateTime;
+    current.HighPart = now.dwHighDateTime;
+    if (current.QuadPart <= start.QuadPart) {
+        return false;
+    }
+
+    unsigned long long elapsed_min = (current.QuadPart - start.QuadPart) / 600000000ULL;
+    if (elapsed_min >= 25) {
+        return true;
+    }
+    if (cfg->loot_multiplier >= 8.0f && elapsed_min >= 10) {
+        return true;
+    }
+
+    return false;
+#else
+    (void)cfg;
+    return false;
+#endif
+}
+
+bool server_fresh_world_loading(const ServerConfig *cfg)
+{
+#ifdef _WIN32
+    if (!server_is_running() || server_mission_ready(cfg) || server_save_load_stuck(cfg)) {
+        return false;
+    }
+
+    char profiles[DAYZ_MAX_PATH];
+    path_join(profiles, sizeof(profiles), cfg->root, "profiles");
+    const FILETIME *since = (g_managed_server_pid != 0) ? &g_server_launch_time : NULL;
+
+    return server_newest_profile_log_contains(
+        profiles,
+        "DayZServer_x64_*.RPT",
+        "Empty storage folder",
+        since,
+        true);
+#else
+    (void)cfg;
+    return false;
+#endif
+}
+
+int server_get_boot_phase(const ServerConfig *cfg, char *out, size_t out_size)
+{
+    if (!out || out_size == 0) {
+        return -1;
+    }
+    out[0] = '\0';
+
+#ifdef _WIN32
+    if (!server_is_running()) {
+        snprintf(out, out_size, "offline");
+        return 0;
+    }
+    if (server_save_load_stuck(cfg)) {
+        snprintf(out, out_size, "corrupt_save");
+        return 0;
+    }
+    if (server_mission_ready(cfg)) {
+        snprintf(out, out_size, "joinable");
+        return 0;
+    }
+
+    char profiles[DAYZ_MAX_PATH];
+    path_join(profiles, sizeof(profiles), cfg->root, "profiles");
+    const FILETIME *since = (g_managed_server_pid != 0) ? &g_server_launch_time : NULL;
+
+    if (server_newest_profile_log_contains(
+            profiles, "DayZServer_x64_*.RPT", "Network post simulation", since, false)) {
+        snprintf(out, out_size, "finalizing");
+        return 0;
+    }
+    if (server_newest_profile_log_contains(
+            profiles, "DayZServer_x64_*.RPT", "Init sequence finished", since, true)) {
+        if (server_newest_profile_log_contains(
+                profiles, "DayZServer_x64_*.RPT", "Empty storage folder", since, true)) {
+            snprintf(out, out_size, "loading_map_first_boot");
+        } else {
+            snprintf(out, out_size, "loading_map");
+        }
+        return 0;
+    }
+    if (server_newest_profile_log_contains(
+            profiles, "DayZServer_x64_*.RPT", "Empty storage folder", since, true)) {
+        snprintf(out, out_size, "building_world");
+        return 0;
+    }
+
+    snprintf(out, out_size, "starting");
+    return 0;
+#else
+    (void)cfg;
+    snprintf(out, out_size, "unknown");
+    return 0;
+#endif
+}
+
+int server_boot_elapsed_minutes(const ServerConfig *cfg)
+{
+#ifdef _WIN32
+    if (!server_is_running()) {
+        return 0;
+    }
+
+    FILETIME boot_time = { 0, 0 };
+    if (g_managed_server_pid != 0) {
+        boot_time = g_server_launch_time;
+    } else {
+        char profiles[DAYZ_MAX_PATH];
+        char search[DAYZ_MAX_PATH];
+        path_join(profiles, sizeof(profiles), cfg->root, "profiles");
+        path_join(search, sizeof(search), profiles, "DayZServer_x64_*.RPT");
+
+        WIN32_FIND_DATAA fd;
+        HANDLE h = FindFirstFileA(search, &fd);
+        if (h == INVALID_HANDLE_VALUE) {
+            return 0;
+        }
+
+        FILETIME best = fd.ftCreationTime;
+        do {
+            if (CompareFileTime(&fd.ftCreationTime, &best) > 0) {
+                best = fd.ftCreationTime;
+            }
+        } while (FindNextFileA(h, &fd));
+        FindClose(h);
+        boot_time = best;
+    }
+
+    FILETIME now;
+    GetSystemTimeAsFileTime(&now);
+    ULARGE_INTEGER start;
+    ULARGE_INTEGER current;
+    start.LowPart = boot_time.dwLowDateTime;
+    start.HighPart = boot_time.dwHighDateTime;
+    current.LowPart = now.dwLowDateTime;
+    current.HighPart = now.dwHighDateTime;
+    if (current.QuadPart <= start.QuadPart) {
+        return 0;
+    }
+
+    return (int)((current.QuadPart - start.QuadPart) / 600000000ULL);
+#else
+    (void)cfg;
+    return 0;
+#endif
+}
+
+bool server_mission_ready(const ServerConfig *cfg)
+{
+#ifdef _WIN32
+    if (!server_is_running() || server_save_load_stuck(cfg)) {
+        return false;
+    }
+
+    char profiles[DAYZ_MAX_PATH];
+    path_join(profiles, sizeof(profiles), cfg->root, "profiles");
+
+    const FILETIME *since = (g_managed_server_pid != 0) ? &g_server_launch_time : NULL;
+
+    if (server_newest_profile_log_contains(
+            profiles, "script_*.log", "[MissionServer] OnMissionStart", since, true)) {
+        return true;
+    }
+
+    if (server_newest_profile_log_contains(profiles, "script_*.log", "OnMissionStart", since, true)) {
+        return true;
+    }
+
+    return server_newest_profile_log_contains(profiles, "DayZServer_x64_*.RPT", "OnMissionStart", since, true);
+#else
+    (void)cfg;
+    return false;
+#endif
+}
+
+bool server_last_run_failed(const ServerConfig *cfg)
+{
+#ifdef _WIN32
+    char profiles[DAYZ_MAX_PATH];
+    char search[DAYZ_MAX_PATH];
+    path_join(profiles, sizeof(profiles), cfg->root, "profiles");
+    path_join(search, sizeof(search), profiles, "DayZServer_x64_*.RPT");
+
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(search, &fd);
+    if (h == INVALID_HANDLE_VALUE) {
+        return false;
+    }
+
+    FILETIME newest = fd.ftLastWriteTime;
+    char newest_path[DAYZ_MAX_PATH];
+    path_join(newest_path, sizeof(newest_path), profiles, fd.cFileName);
+
+    while (FindNextFileA(h, &fd)) {
+        if (CompareFileTime(&fd.ftLastWriteTime, &newest) > 0) {
+            newest = fd.ftLastWriteTime;
+            path_join(newest_path, sizeof(newest_path), profiles, fd.cFileName);
+        }
+    }
+    FindClose(h);
+
+    if (server_tail_contains(newest_path, "Fault address:")) {
+        return true;
+    }
+    if (server_tail_contains(newest_path, "Minidump has been generated")) {
+        return true;
+    }
+    if (server_tail_contains(newest_path, "Can't compile")) {
+        return true;
+    }
+
+    long script_size = server_newest_profile_log_size(profiles, "script_*.log", NULL);
+    if (script_size > 1048576) {
+        return true;
+    }
+    if (server_newest_profile_log_contains(profiles, "script_*.log", "Virtual Machine Exception", NULL, false) &&
+        !server_newest_profile_log_contains(profiles, "script_*.log", "OnMissionStart", NULL, true)) {
+        return true;
+    }
+
+    return false;
+#else
+    (void)cfg;
+    return false;
+#endif
+}
+
+static int server_heal_storage_if_needed(const ServerConfig *cfg)
+{
+#ifdef _WIN32
+    if (!cfg->storage_autofix) {
+        return 0;
+    }
+
+    char mission_rel[DAYZ_MAX_PATH];
+    char storage_path[DAYZ_MAX_PATH];
+    snprintf(mission_rel, sizeof(mission_rel), "mpmissions\\%s", cfg->mission_template);
+    path_join(mission_rel, sizeof(mission_rel), cfg->root, mission_rel);
+    path_join(storage_path, sizeof(storage_path), mission_rel, "storage_1");
+
+    if (GetFileAttributesA(storage_path) == INVALID_FILE_ATTRIBUTES) {
+        return 0;
+    }
+    if (!server_last_run_failed(cfg)) {
+        return 0;
+    }
+
+    log_info("Previous startup crashed while loading world save - resetting storage automatically");
+    return server_reset_mission_storage(cfg);
+#else
+    (void)cfg;
+    return 0;
+#endif
+}
+
+int server_start(const ServerConfig *cfg, const ModList *list)
+{
+#ifdef _WIN32
+    char mod_string[DAYZ_MAX_LINE];
+
+    if (!server_is_installed(cfg)) {
+        log_error("DayZ server not installed — click Install / Update first");
+        return -1;
+    }
+
+    if (server_is_running()) {
+        if (g_managed_server_pid != 0) {
+            log_info(
+                "Server is already running (PID %lu) - use Stop Server to restart",
+                (unsigned long)g_managed_server_pid);
+            return 0;
+        }
+        log_error(
+            "Another DayZServer_x64.exe is already running outside this manager - "
+            "close it in Task Manager before starting");
+        return -1;
+    }
+
+    if (mods_build_launch_string(list, mod_string, sizeof(mod_string)) != 0) {
+        return -1;
+    }
+    if (mod_string[0] == '\0') {
+        log_error("No mods linked — run Install / Update and link mods in Workshop tab");
+        return -1;
+    }
+
+    if (server_heal_storage_if_needed(cfg) != 0) {
+        log_error("Could not reset corrupted world storage - click Reset World Storage on Dashboard");
+        return -1;
+    }
+
+    if (cfg->loot_multiplier >= 8.0f) {
+        log_info(
+            "High loot x%.1f — first boot after a world wipe can take 30-90+ minutes. "
+            "Use x5 or lower in Settings for faster startup.",
+            cfg->loot_multiplier);
+    }
+
+    if (server_launch_process(cfg, mod_string) != 0) {
+        return -1;
+    }
+
+    if (server_wait_for_stable(2000, 12000) != 0) {
+        if (server_is_running()) {
+            log_info("Server is running but still loading mods - wait 5-10 minutes before joining");
+            return 0;
+        }
+        server_log_latest_crash(cfg);
+        g_managed_server_pid = 0;
+        return -1;
+    }
+
+    log_info("Server process running - mission still loading, wait 2-3 minutes before joining");
     return 0;
 #else
     (void)list;
@@ -208,18 +925,127 @@ int server_start(const ServerConfig *cfg, const ModList *list)
 int server_stop(void)
 {
 #ifdef _WIN32
-    if (run_command("taskkill /IM DayZServer_x64.exe /F") == 0) {
-        log_info("Server stopped");
+    if (!server_is_running()) {
+        g_managed_server_pid = 0;
+        log_info("No running DayZ server process found");
         return 0;
     }
-    log_info("No running DayZServer_x64.exe process found");
-    return 0;
+    run_command("taskkill /IM DayZServer_x64.exe /F");
+    for (int i = 0; i < 60; i++) {
+        if (!win_process_running("DayZServer_x64.exe")) {
+            g_managed_server_pid = 0;
+            log_info("Server stopped");
+            return 0;
+        }
+        Sleep(250);
+    }
+    log_error("Server process still running - wait a few seconds before starting again");
+    return -1;
 #else
     return run_command("pkill -f DayZServer");
 #endif
 }
 
+int server_reset_mission_storage(const ServerConfig *cfg)
+{
+#ifdef _WIN32
+    if (server_is_running()) {
+        log_error("Stop the server before resetting world storage");
+        return -1;
+    }
+
+    char mission_dir[DAYZ_MAX_PATH];
+    char storage_path[DAYZ_MAX_PATH];
+    char backup_path[DAYZ_MAX_PATH];
+
+    snprintf(mission_dir, sizeof(mission_dir), "mpmissions\\%s", cfg->mission_template);
+    path_join(mission_dir, sizeof(mission_dir), cfg->root, mission_dir);
+    path_join(storage_path, sizeof(storage_path), mission_dir, "storage_1");
+
+    if (GetFileAttributesA(storage_path) == INVALID_FILE_ATTRIBUTES) {
+        log_info("No mission storage folder to reset (fresh world on next start)");
+        return 0;
+    }
+
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    snprintf(
+        backup_path,
+        sizeof(backup_path),
+        "%s\\storage_1_backup_%04d%02d%02d_%02d%02d%02d",
+        mission_dir,
+        st.wYear,
+        st.wMonth,
+        st.wDay,
+        st.wHour,
+        st.wMinute,
+        st.wSecond);
+
+    if (!MoveFileA(storage_path, backup_path)) {
+        char cmd[DAYZ_MAX_PATH * 2];
+        snprintf(cmd, sizeof(cmd), "rd /s /q \"%s\"", storage_path);
+        log_info("Move failed (error %lu) - trying delete instead", GetLastError());
+        if (run_command(cmd) != 0 || GetFileAttributesA(storage_path) != INVALID_FILE_ATTRIBUTES) {
+            log_error("Could not reset world storage - stop server, close DayZ, then try again");
+            return -1;
+        }
+        log_info("World storage deleted (move was blocked by file locks)");
+        log_info("Next server start creates a fresh Chernarus world");
+        return 0;
+    }
+
+    log_info("World storage reset - backup saved to:");
+    log_info("%s", backup_path);
+    log_info("Next server start creates a fresh Chernarus world");
+    return 0;
+#else
+    (void)cfg;
+    return -1;
+#endif
+}
+
 bool server_is_running(void)
 {
+#ifdef _WIN32
+    if (g_managed_server_pid != 0) {
+        if (server_pid_alive(g_managed_server_pid)) {
+            return true;
+        }
+        g_managed_server_pid = 0;
+    }
     return win_process_running("DayZServer_x64.exe");
+#else
+    return false;
+#endif
+}
+
+bool server_get_start_blocker(char *reason, size_t reason_size)
+{
+    if (!reason || reason_size == 0) {
+        return false;
+    }
+    reason[0] = '\0';
+#ifdef _WIN32
+    if (win_process_running("DayZ_x64.exe")) {
+        snprintf(
+            reason,
+            reason_size,
+            "DayZ game client is running.\nStop the game before hosting on this PC.");
+        return true;
+    }
+    if (win_process_running("DayZLauncher.exe")) {
+        snprintf(
+            reason,
+            reason_size,
+            "DayZ Launcher is running.\nLauncher auto-connect can kill the server during load.");
+        return true;
+    }
+#endif
+    return false;
+}
+
+bool server_has_start_blockers(void)
+{
+    char reason[256];
+    return server_get_start_blocker(reason, sizeof(reason));
 }

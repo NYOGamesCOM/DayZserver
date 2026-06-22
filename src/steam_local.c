@@ -341,8 +341,14 @@ int steam_workshop_link_mod(const ServerConfig *cfg, const char *workshop_id, co
         return -1;
     }
 
+    char folder_name[128];
+    const char *use_folder = mod_folder;
+    if (mods_read_workshop_name(workshop_id, folder_name, sizeof(folder_name)) == 0) {
+        use_folder = folder_name;
+    }
+
     char dest_name[160];
-    snprintf(dest_name, sizeof(dest_name), "@%s", mod_folder);
+    snprintf(dest_name, sizeof(dest_name), "@%s", use_folder);
     char dest[DAYZ_MAX_PATH];
     path_join(dest, sizeof(dest), cfg->root, dest_name);
 
@@ -364,6 +370,6 @@ int steam_workshop_link_mod(const ServerConfig *cfg, const char *workshop_id, co
     }
 #endif
 
-    log_info("  Linked @%s", mod_folder);
+    log_info("  Linked @%s", use_folder);
     return 0;
 }
