@@ -1,0 +1,23 @@
+{
+  "GENERAL": {
+    "Mode": 0,
+    "Update_Frequency": 5.0,
+    "Show_Notifications": 1,
+    "Use_UI_Notifications": 1,
+    "Add_Zone_Name_To_Message": 1,
+    "Exit_Zone_Countdown": 10.0,
+    "Week_Starts_On_Sunday": 0
+  },
+  "DAMAGE": {
+    "Allow_Damage_Between_PVP_and_PVE": 0
+  },
+  "LAWBREAKERS_SYSTEM": {
+    "Enabled": 1
+  },
+  "AIRDROP_ZONES": {
+    "Radius": 150,
+    "Show_On_Map": 1,
+    "Show_Name_On_Map": 1,
+    "Zone_Name": "Airdrop"
+  }
+}

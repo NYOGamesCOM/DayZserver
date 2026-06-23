@@ -54,5 +54,6 @@ int app_apply_settings(const ServerConfig *cfg);
 int app_reapply_loot(void);
 int app_reset_world_storage(void);
 int app_fix_high_loot_boot(void);
+int app_repair_and_start(void);
 
 #endif

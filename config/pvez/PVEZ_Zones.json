@@ -1,0 +1,93 @@
+[
+  {
+    "Name": "NWAF",
+    "X": 4570.0,
+    "Z": 9590.0,
+    "Radius": 1400,
+    "ShowBorderOnMap": 1,
+    "ShowNameOnMap": 1,
+    "Activity_Schedule": {
+      "Days": "1 2 3 4 5 6 7",
+      "StartHour": 0,
+      "EndHour": 24
+    }
+  },
+  {
+    "Name": "Tisy",
+    "X": 1678.0,
+    "Z": 14225.0,
+    "Radius": 900,
+    "ShowBorderOnMap": 1,
+    "ShowNameOnMap": 1,
+    "Activity_Schedule": {
+      "Days": "1 2 3 4 5 6 7",
+      "StartHour": 0,
+      "EndHour": 24
+    }
+  },
+  {
+    "Name": "NEAF",
+    "X": 11871.0,
+    "Z": 12552.0,
+    "Radius": 700,
+    "ShowBorderOnMap": 1,
+    "ShowNameOnMap": 1,
+    "Activity_Schedule": {
+      "Days": "1 2 3 4 5 6 7",
+      "StartHour": 0,
+      "EndHour": 24
+    }
+  },
+  {
+    "Name": "Balota Airstrip",
+    "X": 4978.0,
+    "Z": 2464.0,
+    "Radius": 550,
+    "ShowBorderOnMap": 1,
+    "ShowNameOnMap": 1,
+    "Activity_Schedule": {
+      "Days": "1 2 3 4 5 6 7",
+      "StartHour": 0,
+      "EndHour": 24
+    }
+  },
+  {
+    "Name": "Zeleno Military",
+    "X": 2485.0,
+    "Z": 5095.0,
+    "Radius": 500,
+    "ShowBorderOnMap": 1,
+    "ShowNameOnMap": 1,
+    "Activity_Schedule": {
+      "Days": "1 2 3 4 5 6 7",
+      "StartHour": 0,
+      "EndHour": 24
+    }
+  },
+  {
+    "Name": "VMC",
+    "X": 4555.0,
+    "Z": 8295.0,
+    "Radius": 500,
+    "ShowBorderOnMap": 1,
+    "ShowNameOnMap": 1,
+    "Activity_Schedule": {
+      "Days": "1 2 3 4 5 6 7",
+      "StartHour": 0,
+      "EndHour": 24
+    }
+  },
+  {
+    "Name": "Kamensk Military",
+    "X": 7920.0,
+    "Z": 14640.0,
+    "Radius": 450,
+    "ShowBorderOnMap": 1,
+    "ShowNameOnMap": 1,
+    "Activity_Schedule": {
+      "Days": "1 2 3 4 5 6 7",
+      "StartHour": 0,
+      "EndHour": 24
+    }
+  }
+]

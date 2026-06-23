@@ -71,6 +71,7 @@
 #define IDC_COPY_PUBLIC  132
 #define IDC_RESET_WORLD  135
 #define IDC_JOIN_HELP    136
+#define IDC_PLAY_LOCAL   137
 
 #define IDC_SET_HOSTNAME     301
 #define IDC_SET_PASSWORD     302
@@ -251,6 +252,7 @@ static void gui_layout_settings_panel(int pw);
 static void gui_layout_mod_columns(int list_w);
 static void gui_run_reset_world(void);
 static void gui_show_join_help(void);
+static void gui_launch_play_local(void);
 static void gui_check_startup_crash(const AppStatus *st);
 static void gui_check_save_stuck(const AppStatus *st);
 static void gui_show_workshop_browser(void);
@@ -637,6 +639,10 @@ static void gui_layout_dash_panel(int pw, int ph)
     HWND btn_join = GetDlgItem(dash, IDC_JOIN_HELP);
     if (btn_join) {
         SetWindowPos(btn_join, NULL, ox + 172, y, 120, DASH_ACTION_BTN_H, SWP_NOZORDER);
+    }
+    HWND btn_play = GetDlgItem(dash, IDC_PLAY_LOCAL);
+    if (btn_play) {
+        SetWindowPos(btn_play, NULL, ox + 300, y, 100, DASH_ACTION_BTN_H, SWP_NOZORDER);
     }
     y += DASH_ACTION_BTN_H + DASH_ROW_GAP;
 
@@ -1215,7 +1221,7 @@ static unsigned __stdcall worker_stop(void *arg)
 static void gui_show_join_help(void)
 {
     AppStatus st;
-    char msg[768];
+    char msg[1024];
     const char *addr = "127.0.0.1:2302";
     if (app_get_status(&st) == 0) {
         addr = st.connect_local;
@@ -1223,15 +1229,49 @@ static void gui_show_join_help(void)
     snprintf(
         msg,
         sizeof(msg),
-        "The DayZ Launcher LAN tab does NOT list local servers (that error is normal).\n\n"
-        "1. Start the server in this manager and wait until Dashboard says ONLINE.\n"
-        "2. Open DayZ Launcher -> SERVERS tab.\n"
-        "3. Click the red DIRECT CONNECT button (bottom right).\n"
-        "4. Enter: %s\n"
-        "5. If mod list fails, click KEEP CURRENT SELECTION AND JOIN.\n\n"
-        "Close the launcher while the server is still loading mods.",
+        "The DayZ Launcher Direct Connect button often does NOTHING with many mods.\n"
+        "Your DayZ game folder also has no @mod folders — the launcher never loads them.\n\n"
+        "USE THIS INSTEAD:\n"
+        "  Double-click PLAY_LOCAL.bat next to DayZServerManager.exe\n"
+        "  (or click Play Local on the Dashboard)\n\n"
+        "It starts DayZ with the exact server mod paths and connects to %s.\n\n"
+        "Steps:\n"
+        "1. Wait until Dashboard says ONLINE / Player connect enabled.\n"
+        "2. Close DayZ completely (system tray too).\n"
+        "3. Run PLAY_LOCAL.bat.\n\n"
+        "Launcher fallback: PARAMETERS tab, IP 127.0.0.1, port 2302, enable all mods on MODS tab.",
         addr);
     MessageBoxA(g_ui.hwnd, msg, "How to Join Your Server", MB_OK | MB_ICONINFORMATION);
+}
+
+static void gui_launch_play_local(void)
+{
+    AppStatus st;
+    if (app_get_status(&st) != 0) {
+        return;
+    }
+
+    char play_path[DAYZ_MAX_PATH];
+    snprintf(play_path, sizeof(play_path), "%s%c..%cPLAY_LOCAL.bat", st.root, '\\', '\\');
+    path_normalize(play_path);
+
+    if (GetFileAttributesA(play_path) == INVALID_FILE_ATTRIBUTES) {
+        path_join(play_path, sizeof(play_path), st.root, "PLAY_LOCAL.bat");
+    }
+
+    if (GetFileAttributesA(play_path) == INVALID_FILE_ATTRIBUTES) {
+        MessageBoxA(
+            g_ui.hwnd,
+            "PLAY_LOCAL.bat not found.\nClick Start Server once to generate it.",
+            "Play Local",
+            MB_OK | MB_ICONWARNING);
+        return;
+    }
+
+    HINSTANCE rc = ShellExecuteA(NULL, "open", play_path, NULL, NULL, SW_SHOW);
+    if ((INT_PTR)rc <= 32) {
+        MessageBoxA(g_ui.hwnd, "Could not run PLAY_LOCAL.bat", "Play Local", MB_OK | MB_ICONERROR);
+    }
 }
 
 static void gui_check_save_stuck(const AppStatus *st)
@@ -2682,10 +2722,11 @@ static void gui_create_controls(HWND hwnd)
 
     track_dash(gui_make_btn(dash, "Reset World Storage", ox, oy + 290, 160, 28, IDC_RESET_WORLD));
     track_dash(gui_make_btn(dash, "How to Join", ox + 172, oy + 290, 120, 28, IDC_JOIN_HELP));
+    track_dash(gui_make_btn(dash, "Play Local", ox + 300, oy + 290, 100, 28, IDC_PLAY_LOCAL));
 
     g_ui.hint_label = gui_make_hint_label(
         dash,
-        "LAN tab never lists local servers. Use DIRECT CONNECT with 127.0.0.1:2302.",
+        "Do NOT use the DayZ Launcher LAN or Direct Connect tabs. Click Play Local or run PLAY_LOCAL.bat.",
         ox,
         oy + 324,
         content_w,
@@ -3163,10 +3204,12 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpar
                 gui_post_log("Server start failed - see Activity Log", 1);
                 MessageBoxA(
                     g_ui.hwnd,
-                    "Server did not stay running.\n\n"
-                    "Try Dashboard -> Reset World Storage, then Start again.\n"
-                    "Close DayZ Launcher auto-connect if enabled.\n"
-                    "Check Activity Log and server\\profiles\\DayZServer_x64_*.RPT.",
+                    "Server did not start or exited within a few seconds.\n\n"
+                    "Check the Activity Log on the Dashboard — common causes:\n"
+                    "  • A mod is enabled but not linked (Workshop -> Link All Missing)\n"
+                    "  • A mod compile error in server\\profiles\\crash_*.log\n"
+                    "  • DayZ Launcher auto-connect stealing the port\n\n"
+                    "Reset World Storage only helps corrupt saves, not mod errors.",
                     "Server Start Failed",
                     MB_OK | MB_ICONERROR);
             }
@@ -3206,6 +3249,9 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpar
             break;
         case IDC_JOIN_HELP:
             gui_show_join_help();
+            break;
+        case IDC_PLAY_LOCAL:
+            gui_launch_play_local();
             break;
         case IDC_OPENFOLDER: {
             AppStatus st;
@@ -3308,6 +3354,15 @@ int APIENTRY WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
             return 1;
         }
         return app_reapply_loot() == 0 ? 0 : 1;
+    }
+    if (cmdline && strstr(cmdline, "--repair-and-start") != NULL) {
+        AllocConsole();
+        freopen("CONOUT$", "w", stdout);
+        freopen("CONOUT$", "w", stderr);
+        if (app_init_config(NULL) != 0) {
+            return 1;
+        }
+        return app_repair_and_start() == 0 ? 0 : 1;
     }
     if (cmdline && (strstr(cmdline, "--fix-high-loot") != NULL || strstr(cmdline, "--fix-loot") != NULL)) {
         AllocConsole();

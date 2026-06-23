@@ -62,11 +62,12 @@ int mods_load_defaults(ModList *list)
     add_mod(list, "Dabs Framework", "2545327648", "Dabs modding framework", true);
     add_mod(list, "Community-Online-Tools", "1564026768", "Admin tools: teleport, weather, spawn", true);
     add_mod(list, "VPPAdminTools", "1828439124", "VPP admin suite", true);
+    add_mod(list, "VanillaPlusPlusMap", "1623711988", "In-game map with position & markers (M key)", false);
 
     /* Building & security */
     add_mod(list, "BuilderItems", "1566911165", "Extra building parts", false);
     add_mod(list, "BaseBuildingPlus", "1710977250", "Advanced base building", false);
-    add_mod(list, "BreachingchargeBaseBuildingPlus", "1920610398", "Breaching charges for BBP bases", false);
+    add_mod(list, "Breachingcharge", "1827241477", "C4 raiding for bases & BBP walls", false);
     add_mod(list, "Code Lock", "1646187754", "Combination locks for doors/gates", false);
 
     /* Gameplay & QoL */
@@ -212,6 +213,10 @@ int mods_load_disabled(const char *path, ModList *list)
             continue;
         }
         char *nl = strchr(line, '\n');
+        if (nl) {
+            *nl = '\0';
+        }
+        nl = strchr(line, '\r');
         if (nl) {
             *nl = '\0';
         }
@@ -467,6 +472,15 @@ static int mods_launch_priority(const ModEntry *entry)
     if (strcmp(entry->folder, "CF") == 0) {
         return 10;
     }
+    if (strcmp(entry->folder, "PVEZ Reloaded") == 0) {
+        return 14;
+    }
+    if (strcmp(entry->folder, "PVEZCarePackagePlugin") == 0) {
+        return 15;
+    }
+    if (strcmp(entry->folder, "Zens Core Mod") == 0) {
+        return 12;
+    }
     if (strcmp(entry->folder, "Dabs Framework") == 0) {
         return 20;
     }
@@ -475,6 +489,9 @@ static int mods_launch_priority(const ModEntry *entry)
     }
     if (strcmp(entry->folder, "VPPAdminTools") == 0) {
         return 40;
+    }
+    if (strcmp(entry->folder, "VanillaPlusPlusMap") == 0) {
+        return 45;
     }
     if (strcmp(entry->folder, "DayZ-Expansion-Licensed") == 0) {
         return 50;
@@ -487,6 +504,21 @@ static int mods_launch_priority(const ModEntry *entry)
     }
     if (strncmp(entry->folder, "DayZ-Expansion-", 15) == 0) {
         return 80;
+    }
+    if (strcmp(entry->folder, "RaG_Vehicle_Pack") == 0) {
+        return 82;
+    }
+    if (strcmp(entry->folder, "FlipTransport") == 0) {
+        return 83;
+    }
+    if (strcmp(entry->folder, "CarCover") == 0) {
+        return 84;
+    }
+    if (strcmp(entry->folder, "Building Fortifications") == 0) {
+        return 92;
+    }
+    if (strcmp(entry->folder, "BaseBuildingPlus") == 0) {
+        return 93;
     }
     if (strcmp(entry->folder, "AgricultureCore") == 0) {
         return 90;
@@ -547,9 +579,44 @@ int mods_validate_launch(const ModList *list)
         return -1;
     }
 
+    bool has_zen_core = false;
+    bool has_zen_notes = false;
+    for (int i = 0; i < list->count; i++) {
+        if (!list->entries[i].enabled) {
+            continue;
+        }
+        if (strcmp(list->entries[i].workshop_id, "3702420204") == 0) {
+            has_zen_core = true;
+        }
+        if (strcmp(list->entries[i].workshop_id, "2857994912") == 0) {
+            has_zen_notes = true;
+        }
+    }
+    if (has_zen_notes && !has_zen_core) {
+        log_error("Zens Notes requires Zens Core Mod (Steam workshop 3702420204)");
+        log_info("Subscribe in Steam, then Workshop tab -> Link All Missing");
+        return -1;
+    }
+    if (has_zen_notes && has_zen_core) {
+        for (int i = 0; i < list->count; i++) {
+            if (list->entries[i].enabled &&
+                strcmp(list->entries[i].workshop_id, "3702420204") == 0 &&
+                !list->entries[i].installed) {
+                log_error("Zens Core Mod is not linked in the server folder");
+                log_info("Workshop tab -> Link All Missing");
+                return -1;
+            }
+        }
+    }
+
     int missing = mods_count_missing_enabled(list);
     if (missing > 0) {
         log_error("%d enabled mod(s) are not linked in the server folder", missing);
+        for (int i = 0; i < list->count; i++) {
+            if (list->entries[i].enabled && !list->entries[i].installed) {
+                log_error("  Missing: @%s (Steam %s)", list->entries[i].folder, list->entries[i].workshop_id);
+            }
+        }
         log_info("Workshop tab -> Link All Missing, then try Start again");
         return -1;
     }
@@ -558,6 +625,15 @@ int mods_validate_launch(const ModList *list)
 }
 
 int mods_build_launch_string(const ModList *list, char *out, size_t out_size)
+{
+    return mods_build_launch_string_with_root(list, NULL, out, out_size);
+}
+
+int mods_build_launch_string_with_root(
+    const ModList *list,
+    const char *root,
+    char *out,
+    size_t out_size)
 {
     int order[DAYZ_MAX_MODS];
     int order_count = 0;
@@ -586,8 +662,14 @@ int mods_build_launch_string(const ModList *list, char *out, size_t out_size)
     out[0] = '\0';
     for (int n = 0; n < order_count; n++) {
         const ModEntry *entry = &list->entries[order[n]];
-        char token[160];
-        snprintf(token, sizeof(token), "@%s", entry->folder);
+        char token[DAYZ_MAX_PATH + 8];
+        if (root && root[0] != '\0') {
+            char folder_name[160];
+            snprintf(folder_name, sizeof(folder_name), "@%s", entry->folder);
+            path_join(token, sizeof(token), root, folder_name);
+        } else {
+            snprintf(token, sizeof(token), "@%s", entry->folder);
+        }
         size_t cur = strlen(out);
         size_t add = strlen(token) + (cur > 0 ? 1 : 0);
         if (cur + add >= out_size) {
@@ -665,6 +747,43 @@ int mods_resolve_conflicts(ModList *list)
                 break;
             }
         }
+    }
+
+    bool zen_core_ready = false;
+    for (int i = 0; i < list->count; i++) {
+        if (strcmp(list->entries[i].workshop_id, "3702420204") == 0 &&
+            list->entries[i].enabled &&
+            list->entries[i].installed) {
+            zen_core_ready = true;
+            break;
+        }
+    }
+    for (int i = 0; i < list->count; i++) {
+        if (strcmp(list->entries[i].workshop_id, "3702420204") != 0) {
+            continue;
+        }
+        if (list->entries[i].enabled && !list->entries[i].installed) {
+            list->entries[i].enabled = false;
+            log_info(
+                "Disabled Zens Core Mod — subscribe in Steam (3702420204) then Link All Missing");
+            fixes++;
+        }
+        break;
+    }
+    for (int i = 0; i < list->count; i++) {
+        if (!list->entries[i].enabled) {
+            continue;
+        }
+        if (strcmp(list->entries[i].workshop_id, "2857994912") != 0) {
+            continue;
+        }
+        if (!zen_core_ready) {
+            list->entries[i].enabled = false;
+            log_error(
+                "Disabled @Zens Notes: subscribe and link Zens Core Mod (Steam 3702420204) first");
+            fixes++;
+        }
+        break;
     }
 
     return fixes;

@@ -81,7 +81,83 @@ static void parse_libraryfolders_vdf(const char *vdf_path, char *found, size_t f
 }
 #endif
 
-bool steam_local_find_dayz_server(char *found, size_t found_size)
+static bool path_has_dayz_client(const char *dir, char *found, size_t found_size)
+{
+    char exe[DAYZ_MAX_PATH];
+    path_join(exe, sizeof(exe), dir, "DayZ_x64.exe");
+#ifdef _WIN32
+    if (GetFileAttributesA(exe) != INVALID_FILE_ATTRIBUTES) {
+        strncpy(found, dir, found_size - 1);
+        found[found_size - 1] = '\0';
+        path_normalize(found);
+        return true;
+    }
+#else
+    FILE *fp = fopen(exe, "r");
+    if (fp) {
+        fclose(fp);
+        strncpy(found, dir, found_size - 1);
+        found[found_size - 1] = '\0';
+        return true;
+    }
+#endif
+    return false;
+}
+
+static bool try_steam_library_client(const char *library_path, char *found, size_t found_size)
+{
+    char common[DAYZ_MAX_PATH];
+    path_join(common, sizeof(common), library_path, "steamapps\\common\\DayZ");
+    return path_has_dayz_client(common, found, found_size);
+}
+
+#ifdef _WIN32
+static void parse_libraryfolders_vdf_client(const char *vdf_path, char *found, size_t found_size)
+{
+    FILE *fp = fopen(vdf_path, "r");
+    if (!fp) {
+        return;
+    }
+
+    char line[DAYZ_MAX_LINE];
+    while (fgets(line, sizeof(line), fp)) {
+        char *path_key = strstr(line, "\"path\"");
+        if (!path_key) {
+            continue;
+        }
+        char *first_quote = strchr(path_key + 6, '"');
+        if (!first_quote) {
+            continue;
+        }
+        first_quote++;
+        char *second_quote = strchr(first_quote, '"');
+        if (!second_quote) {
+            continue;
+        }
+        size_t len = (size_t)(second_quote - first_quote);
+        if (len >= DAYZ_MAX_PATH) {
+            continue;
+        }
+
+        char library[DAYZ_MAX_PATH];
+        memcpy(library, first_quote, len);
+        library[len] = '\0';
+        path_normalize(library);
+
+        if (try_steam_library_client(library, found, found_size)) {
+            fclose(fp);
+            return;
+        }
+    }
+    fclose(fp);
+}
+#endif
+
+static bool steam_local_find_in_libraries(
+    bool (*try_library)(const char *, char *, size_t),
+    void (*parse_vdf)(const char *, char *, size_t),
+    char *found,
+    size_t found_size)
 {
     found[0] = '\0';
 
@@ -93,23 +169,39 @@ bool steam_local_find_dayz_server(char *found, size_t found_size)
     };
 
     for (size_t i = 0; i < sizeof(defaults) / sizeof(defaults[0]); i++) {
-        if (try_steam_library(defaults[i], found, found_size)) {
+        if (try_library(defaults[i], found, found_size)) {
             return true;
         }
     }
 
 #ifdef _WIN32
-    for (size_t i = 0; i < sizeof(defaults) / sizeof(defaults[0]); i++) {
-        char vdf[DAYZ_MAX_PATH];
-        path_join(vdf, sizeof(vdf), defaults[i], "steamapps\\libraryfolders.vdf");
-        parse_libraryfolders_vdf(vdf, found, found_size);
-        if (found[0] != '\0') {
-            return true;
+    if (parse_vdf) {
+        for (size_t i = 0; i < sizeof(defaults) / sizeof(defaults[0]); i++) {
+            char vdf[DAYZ_MAX_PATH];
+            path_join(vdf, sizeof(vdf), defaults[i], "steamapps\\libraryfolders.vdf");
+            parse_vdf(vdf, found, found_size);
+            if (found[0] != '\0') {
+                return true;
+            }
         }
     }
 #endif
 
     return false;
+}
+
+bool steam_local_find_dayz_server(char *found, size_t found_size)
+{
+    return steam_local_find_in_libraries(try_steam_library, parse_libraryfolders_vdf, found, found_size);
+}
+
+bool steam_local_find_dayz_client(char *found, size_t found_size)
+{
+    return steam_local_find_in_libraries(
+        try_steam_library_client,
+        parse_libraryfolders_vdf_client,
+        found,
+        found_size);
 }
 
 int steam_local_copy_server(const ServerConfig *cfg)

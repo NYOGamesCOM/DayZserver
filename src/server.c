@@ -51,6 +51,125 @@ static bool file_exists(const char *path)
 }
 #endif
 
+static int server_copy_if_missing(const char *src, const char *dst)
+{
+    if (file_exists(dst)) {
+        return 0;
+    }
+#ifdef _WIN32
+    if (!CopyFileA(src, dst, FALSE)) {
+        return -1;
+    }
+    return 0;
+#else
+    FILE *in = fopen(src, "rb");
+    FILE *out = fopen(dst, "wb");
+    if (!in || !out) {
+        if (in) {
+            fclose(in);
+        }
+        if (out) {
+            fclose(out);
+        }
+        return -1;
+    }
+    char buf[4096];
+    size_t n;
+    while ((n = fread(buf, 1, sizeof(buf), in)) > 0) {
+        if (fwrite(buf, 1, n, out) != n) {
+            fclose(in);
+            fclose(out);
+            return -1;
+        }
+    }
+    fclose(in);
+    fclose(out);
+    return 0;
+#endif
+}
+
+static int server_deploy_pvez_config(const ServerConfig *cfg)
+{
+    char template_dir[DAYZ_MAX_PATH];
+    char dest_dir[DAYZ_MAX_PATH];
+    char profiles[DAYZ_MAX_PATH];
+
+    snprintf(
+        template_dir,
+        sizeof(template_dir),
+        "%s%c..%cconfig%cpvez",
+        cfg->root,
+        '\\',
+        '\\',
+        '\\');
+    path_normalize(template_dir);
+    path_join(profiles, sizeof(profiles), cfg->root, "profiles");
+    path_join(dest_dir, sizeof(dest_dir), profiles, "PVEZ_Config");
+    ensure_directory(profiles);
+    ensure_directory(dest_dir);
+
+    static const char *files[] = {
+        "PVEZ_Config.json",
+        "PVEZ_Zones.json",
+        "Admins.txt",
+        NULL
+    };
+
+    int deployed = 0;
+    for (int i = 0; files[i]; i++) {
+        char src[DAYZ_MAX_PATH];
+        char dst[DAYZ_MAX_PATH];
+        path_join(src, sizeof(src), template_dir, files[i]);
+        path_join(dst, sizeof(dst), dest_dir, files[i]);
+        if (!file_exists(src)) {
+            continue;
+        }
+        bool existed = file_exists(dst);
+        if (server_copy_if_missing(src, dst) == 0 && !existed && file_exists(dst)) {
+            deployed++;
+        }
+    }
+
+    if (deployed > 0) {
+        log_info(
+            "Deployed %d PVEZ config file(s) — PvE map with PvP at military zones (edit server\\profiles\\PVEZ_Config)",
+            deployed);
+    }
+    return 0;
+}
+
+static int server_deploy_roleplay_config(const ServerConfig *cfg)
+{
+    char script[DAYZ_MAX_PATH];
+    snprintf(
+        script,
+        sizeof(script),
+        "%s%c..%cscripts%cdeploy-roleplay-config.ps1",
+        cfg->root,
+        '\\',
+        '\\',
+        '\\');
+    path_normalize(script);
+
+    if (!file_exists(script)) {
+        log_info("Roleplay deploy script not found (optional): %s", script);
+        return 0;
+    }
+
+    char cmd[DAYZ_MAX_PATH + 64];
+    snprintf(
+        cmd,
+        sizeof(cmd),
+        "powershell -NoProfile -ExecutionPolicy Bypass -File \"%s\"",
+        script);
+    log_info("Deploying roleplay economy, traders, mission CE, and rules...");
+    if (run_command(cmd) != 0) {
+        return -1;
+    }
+    log_info("Roleplay config deployed (see server\\RULES.txt)");
+    return 0;
+}
+
 bool server_is_installed(const ServerConfig *cfg)
 {
     char exe_path[DAYZ_MAX_PATH];
@@ -68,6 +187,15 @@ int server_prepare(const ServerConfig *cfg, const ModList *list)
     }
     if (server_write_join_reference(cfg, list) != 0) {
         return -1;
+    }
+    if (server_deploy_pvez_config(cfg) != 0) {
+        return -1;
+    }
+    if (server_deploy_roleplay_config(cfg) != 0) {
+        log_error("Roleplay deploy had issues — see scripts\\deploy-roleplay-config.ps1");
+    }
+    if (server_write_client_play_script(cfg, list) != 0) {
+        log_error("Could not write PLAY_LOCAL.bat — install DayZ from Steam on this PC");
     }
     return 0;
 }
@@ -87,8 +215,13 @@ int server_write_join_reference(const ServerConfig *cfg, const ModList *list)
 
     fprintf(fp, "DayZ Server — how to join\n");
     fprintf(fp, "========================\n\n");
-    fprintf(fp, "Direct Connect (recommended for local play):\n");
-    fprintf(fp, "  127.0.0.1:%d\n\n", cfg->port);
+    fprintf(fp, "RECOMMENDED: double-click PLAY_LOCAL.bat next to DayZServerManager.exe\n");
+    fprintf(fp, "It launches DayZ with the exact server mod list and connects to 127.0.0.1:%d.\n", cfg->port);
+    fprintf(fp, "The DayZ Launcher Direct Connect button often does NOTHING with many mods.\n\n");
+    fprintf(fp, "Launcher fallback (if PLAY_LOCAL.bat fails):\n");
+    fprintf(fp, "  PARAMETERS tab -> Server IP 127.0.0.1, Port %d -> PLAY\n", cfg->port);
+    fprintf(fp, "  Enable every server mod on the MODS tab first.\n\n");
+    fprintf(fp, "Do NOT use the LAN tab for local servers.\n\n");
     fprintf(fp, "Firewall: allow UDP %d through %d and query port %d\n\n",
         cfg->port, cfg->port + 3, cfg->steam_query_port);
     fprintf(fp, "Launcher tip: if mod list shows empty, use Direct Connect above\n");
@@ -109,8 +242,86 @@ int server_write_join_reference(const ServerConfig *cfg, const ModList *list)
         fprintf(fp, "  (no linked mods)\n");
     }
 
+    char rules_src[DAYZ_MAX_PATH];
+    snprintf(
+        rules_src,
+        sizeof(rules_src),
+        "%s%c..%cconfig%croleplay%cRULES.txt",
+        cfg->root,
+        '\\',
+        '\\',
+        '\\',
+        '\\');
+    path_normalize(rules_src);
+    if (file_exists(rules_src)) {
+        fprintf(fp, "\nROLEPLAY\n");
+        fprintf(fp, "========\n");
+        fprintf(fp, "Server rules: RULES.txt in this folder (also deployed on each Start).\n");
+        fprintf(fp, "Green Mountain traders: Marie (food/licences), Pablo (vehicles — needs Car Licence).\n");
+        fprintf(fp, "Economy: TraderPlus bank. PvE map; PvP at military/airfield zones (PVEZ).\n");
+    }
+
     fclose(fp);
     log_info("Wrote %s", path);
+    return 0;
+}
+
+static void server_write_play_batch(
+    FILE *fp,
+    const ServerConfig *cfg,
+    const char *client_root,
+    const char *mod_abs,
+    int mod_count)
+{
+    char be_path[DAYZ_MAX_PATH];
+    path_join(be_path, sizeof(be_path), client_root, "DayZ_BE.exe");
+
+    fprintf(fp, "@echo off\r\n");
+    fprintf(fp, "title Join %s\r\n", cfg->hostname);
+    fprintf(fp, "cd /d \"%s\"\r\n", client_root);
+    fprintf(fp, "echo.\r\n");
+    fprintf(fp, "echo Connecting to 127.0.0.1:%d with %d server mods...\r\n", cfg->port, mod_count);
+    fprintf(fp, "echo Close DayZ completely before continuing (check system tray).\r\n");
+    fprintf(fp, "echo.\r\n");
+    fprintf(fp, "pause\r\n");
+    fprintf(fp, "start \"\" \"%s\" 0 1 1 -exe DayZ_x64.exe \"-mod=%s\" -connect=127.0.0.1 -port=%d\r\n",
+        be_path, mod_abs, cfg->port);
+}
+
+int server_write_client_play_script(const ServerConfig *cfg, const ModList *list)
+{
+    char client_root[DAYZ_MAX_PATH];
+    if (!steam_local_find_dayz_client(client_root, sizeof(client_root))) {
+        return -1;
+    }
+
+    char mod_abs[DAYZ_MAX_LINE];
+    if (mods_build_launch_string_with_root(list, cfg->root, mod_abs, sizeof(mod_abs)) != 0) {
+        return -1;
+    }
+    int mod_count = mods_count_launch_ready(list);
+
+    char play_server[DAYZ_MAX_PATH];
+    char play_project[DAYZ_MAX_PATH];
+    path_join(play_server, sizeof(play_server), cfg->root, "PLAY_LOCAL.bat");
+    snprintf(play_project, sizeof(play_project), "%s%c..%cPLAY_LOCAL.bat", cfg->root, '\\', '\\');
+    path_normalize(play_project);
+
+    FILE *fp = fopen(play_server, "w");
+    if (!fp) {
+        return -1;
+    }
+    server_write_play_batch(fp, cfg, client_root, mod_abs, mod_count);
+    fclose(fp);
+
+    fp = fopen(play_project, "w");
+    if (fp) {
+        server_write_play_batch(fp, cfg, client_root, mod_abs, mod_count);
+        fclose(fp);
+        log_info("Wrote PLAY_LOCAL.bat (project root and server folder)");
+    } else {
+        log_info("Wrote %s", play_server);
+    }
     return 0;
 }
 
@@ -151,6 +362,7 @@ int server_write_cfg(const ServerConfig *cfg, const ModList *list)
     fprintf(fp, "instanceId = 1;\n");
     fprintf(fp, "storageAutoFix = %d;\n", cfg->storage_autofix);
     fprintf(fp, "steamQueryPort=%d;\n", cfg->steam_query_port);
+    fprintf(fp, "steamProtocolMaxDataSize=4096;\n");
     fprintf(fp, "motd[] = {\n");
     fprintf(fp, "  \"%s\",\n", cfg->motd_line1);
     fprintf(fp, "  \"%s\",\n", cfg->motd_line2);
@@ -184,8 +396,16 @@ int server_write_start_script(const ServerConfig *cfg, const ModList *list)
     path_join(mgr_bat_path, sizeof(mgr_bat_path), cfg->root, "start_server_manager.bat");
     path_join(exe_path, sizeof(exe_path), cfg->root, "DayZServer_x64.exe");
     path_join(profiles, sizeof(profiles), cfg->root, "profiles");
+
+    char cfg_path[DAYZ_MAX_PATH];
+    char be_path[DAYZ_MAX_PATH];
+    path_join(cfg_path, sizeof(cfg_path), cfg->root, "serverDZ.cfg");
+    path_join(be_path, sizeof(be_path), cfg->root, "battleye");
+
     ensure_directory(profiles);
-    mods_build_launch_string(list, mod_string, sizeof(mod_string));
+    if (mods_build_launch_string_with_root(list, cfg->root, mod_string, sizeof(mod_string)) != 0) {
+        return -1;
+    }
 
     FILE *fp = fopen(bat_path, "w");
     if (!fp) {
@@ -194,16 +414,18 @@ int server_write_start_script(const ServerConfig *cfg, const ModList *list)
 
     fprintf(fp, "@echo off\n");
     fprintf(fp, "title DayZ Modded Server\n");
-    fprintf(fp, "cd /d \"%%~dp0\"\n");
+    fprintf(fp, "cd /d \"%s\"\n", cfg->root);
+    fprintf(fp, "echo Server root: %s\n", cfg->root);
     fprintf(fp, "echo Starting DayZ server with mods...\n");
     fprintf(fp, "echo Mods: %s\n", mod_string);
     fprintf(fp, "echo.\n");
     fprintf(fp, "\"%s\" ^\n", exe_path);
-    fprintf(fp, "  -config=serverDZ.cfg ^\n");
+    fprintf(fp, "  -config=%s ^\n", cfg_path);
     fprintf(fp, "  -port=%d ^\n", cfg->port);
     fprintf(fp, "  -steamQueryPort=%d ^\n", cfg->steam_query_port);
-    fprintf(fp, "  -profiles=profiles ^\n");
+    fprintf(fp, "  -profiles=%s ^\n", profiles);
     fprintf(fp, "  \"-mod=%s\" ^\n", mod_string);
+    fprintf(fp, "  -bepath=%s ^\n", be_path);
     fprintf(fp, "  -cpuCount=%d ^\n", cfg->cpu_count);
     fprintf(fp, "  -dologs ^\n");
     fprintf(fp, "  -adminlog ^\n");
@@ -219,9 +441,17 @@ int server_write_start_script(const ServerConfig *cfg, const ModList *list)
         return -1;
     }
     fprintf(fp, "@echo off\r\n");
-    fprintf(fp, "cd /d \"%%~dp0\"\r\n");
-    fprintf(fp, "start \"DayZServer\" /B \"%s\" \"-mod=%s\" -config=serverDZ.cfg -port=%d -steamQueryPort=%d -profiles=profiles -cpuCount=%d -dologs -adminlog -netlog -noPause -freezecheck\r\n",
-        exe_path, mod_string, cfg->port, cfg->steam_query_port, cfg->cpu_count);
+    fprintf(fp, "cd /d \"%s\"\r\n", cfg->root);
+    fprintf(fp, "start \"DayZServer\" /D \"%s\" \"%s\" \"-mod=%s\" -config=%s -port=%d -steamQueryPort=%d -profiles=%s -bepath=%s -cpuCount=%d -dologs -adminlog -netlog -noPause -freezecheck\r\n",
+        cfg->root,
+        exe_path,
+        mod_string,
+        cfg_path,
+        cfg->port,
+        cfg->steam_query_port,
+        profiles,
+        be_path,
+        cfg->cpu_count);
     fclose(fp);
 
     log_info("Wrote start_server.bat and start_server_manager.bat");
@@ -321,29 +551,101 @@ static int server_wait_for_stable(DWORD min_alive_ms, DWORD timeout_ms)
     return win_process_running("DayZServer_x64.exe") ? 0 : -1;
 }
 
-static int server_launch_process(const ServerConfig *cfg, const char *mod_string)
+static int server_validate_layout(const ServerConfig *cfg)
+{
+    char path[DAYZ_MAX_PATH];
+
+    log_info("Server root: %s", cfg->root);
+
+    path_join(path, sizeof(path), cfg->root, "DayZServer_x64.exe");
+    if (GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES) {
+        log_error("Missing %s", path);
+        return -1;
+    }
+
+    path_join(path, sizeof(path), cfg->root, "serverDZ.cfg");
+    if (GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES) {
+        log_error("Missing %s", path);
+        return -1;
+    }
+
+    path_join(path, sizeof(path), cfg->root, "battleye");
+    if (GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES) {
+        log_error("Missing BattlEye folder: %s", path);
+        return -1;
+    }
+
+    path_join(path, sizeof(path), cfg->root, "mpmissions\\dayzOffline.chernarusplus");
+    if (GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES) {
+        log_error("Missing mission folder: %s", path);
+        return -1;
+    }
+
+    path_join(path, sizeof(path), cfg->root, "keys");
+    if (GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES) {
+        log_error("Missing mod keys folder: %s", path);
+        return -1;
+    }
+
+    return 0;
+}
+
+static int server_format_launch_cmd(
+    const ServerConfig *cfg,
+    const char *mod_string,
+    char *cmdline,
+    size_t cmdline_size)
 {
     char exe_path[DAYZ_MAX_PATH];
-    char cmdline[DAYZ_MAX_LINE * 2];
+    char cfg_path[DAYZ_MAX_PATH];
+    char profiles_path[DAYZ_MAX_PATH];
+    char be_path[DAYZ_MAX_PATH];
 
     path_join(exe_path, sizeof(exe_path), cfg->root, "DayZServer_x64.exe");
+    path_join(cfg_path, sizeof(cfg_path), cfg->root, "serverDZ.cfg");
+    path_join(profiles_path, sizeof(profiles_path), cfg->root, "profiles");
+    path_join(be_path, sizeof(be_path), cfg->root, "battleye");
+    ensure_directory(profiles_path);
+
     int n = snprintf(
         cmdline,
-        sizeof(cmdline),
-        "\"%s\" \"-mod=%s\" -config=serverDZ.cfg -port=%d -steamQueryPort=%d -profiles=profiles "
-        "-cpuCount=%d -dologs -adminlog -netlog -noPause -freezecheck",
+        cmdline_size,
+        "\"%s\" \"-mod=%s\" -config=%s -port=%d -steamQueryPort=%d "
+        "-profiles=%s -bepath=%s -cpuCount=%d -dologs -adminlog -netlog -noPause -freezecheck",
         exe_path,
         mod_string,
+        cfg_path,
         cfg->port,
         cfg->steam_query_port,
+        profiles_path,
+        be_path,
         cfg->cpu_count);
-    if (n < 0 || n >= (int)sizeof(cmdline)) {
+    if (n < 0 || n >= (int)cmdline_size) {
         log_error("Launch command too long");
         return -1;
     }
 
+    log_info("Config file: %s", cfg_path);
+    log_info("Profiles dir: %s", profiles_path);
+    log_info("BattlEye dir: %s", be_path);
     log_info("Mod load order: %s", mod_string);
     log_info("Launch cmd: %s", cmdline);
+    return 0;
+}
+
+static int server_launch_process(const ServerConfig *cfg, const char *mod_string)
+{
+    char cmdline[DAYZ_MAX_LINE * 2];
+
+    if (server_validate_layout(cfg) != 0) {
+        log_error("Server folder layout is incomplete — run Install / Update in the manager");
+        return -1;
+    }
+
+    if (server_format_launch_cmd(cfg, mod_string, cmdline, sizeof(cmdline)) != 0) {
+        return -1;
+    }
+
     if (cfg->show_server_console) {
         log_info("Launching DayZServer_x64.exe with console window (minimized in taskbar)");
     } else {
@@ -572,6 +874,9 @@ bool server_save_load_stuck(const ServerConfig *cfg)
     if (server_newest_profile_log_contains(profiles, "script_*.log", "OnStoreLoad", since, false)) {
         return true;
     }
+    if (server_newest_profile_log_contains(profiles, "script_*.log", "Failed to read modstorage", since, false)) {
+        return true;
+    }
 
     return false;
 #else
@@ -765,10 +1070,26 @@ bool server_mission_ready(const ServerConfig *cfg)
     }
 
     if (server_newest_profile_log_contains(profiles, "script_*.log", "OnMissionStart", since, true)) {
+        if (server_newest_profile_log_contains(profiles, "script_*.log", "Failed to read modstorage", since, false)) {
+            return false;
+        }
+        if (server_newest_profile_log_contains(profiles, "script_*.log", "Virtual Machine Exception", since, false)) {
+            return false;
+        }
         return true;
     }
 
-    return server_newest_profile_log_contains(profiles, "DayZServer_x64_*.RPT", "OnMissionStart", since, true);
+    if (server_newest_profile_log_contains(profiles, "DayZServer_x64_*.RPT", "OnMissionStart", since, true)) {
+        if (server_newest_profile_log_contains(profiles, "script_*.log", "Failed to read modstorage", since, false)) {
+            return false;
+        }
+        if (server_newest_profile_log_contains(profiles, "script_*.log", "Virtual Machine Exception", since, false)) {
+            return false;
+        }
+        return true;
+    }
+
+    return false;
 #else
     (void)cfg;
     return false;
@@ -817,6 +1138,16 @@ bool server_last_run_failed(const ServerConfig *cfg)
     }
     if (server_newest_profile_log_contains(profiles, "script_*.log", "Virtual Machine Exception", NULL, false) &&
         !server_newest_profile_log_contains(profiles, "script_*.log", "OnMissionStart", NULL, true)) {
+        return true;
+    }
+    if (server_newest_profile_log_contains(profiles, "crash_*.log", "Failed to read modstorage", NULL, false)) {
+        return true;
+    }
+    if (server_newest_profile_log_contains(profiles, "crash_*.log", "modstorageplayers.bin", NULL, false)) {
+        return true;
+    }
+    if (server_newest_profile_log_contains(
+            profiles, "DayZServer_x64_*.RPT", "modstorageplayers.bin\" was not closed", NULL, true)) {
         return true;
     }
 
@@ -878,7 +1209,7 @@ int server_start(const ServerConfig *cfg, const ModList *list)
         return -1;
     }
 
-    if (mods_build_launch_string(list, mod_string, sizeof(mod_string)) != 0) {
+    if (mods_build_launch_string_with_root(list, cfg->root, mod_string, sizeof(mod_string)) != 0) {
         return -1;
     }
     if (mod_string[0] == '\0') {
@@ -930,11 +1261,26 @@ int server_stop(void)
         log_info("No running DayZ server process found");
         return 0;
     }
+
+    log_info("Stopping server gracefully so world save can flush...");
+    run_command("taskkill /IM DayZServer_x64.exe");
+
+    for (int i = 0; i < 120; i++) {
+        if (!win_process_running("DayZServer_x64.exe")) {
+            g_managed_server_pid = 0;
+            Sleep(3000);
+            log_info("Server stopped");
+            return 0;
+        }
+        Sleep(500);
+    }
+
+    log_info("Graceful stop timed out - force killing (this can corrupt storage_1)");
     run_command("taskkill /IM DayZServer_x64.exe /F");
     for (int i = 0; i < 60; i++) {
         if (!win_process_running("DayZServer_x64.exe")) {
             g_managed_server_pid = 0;
-            log_info("Server stopped");
+            log_info("Server force-stopped");
             return 0;
         }
         Sleep(250);
@@ -967,36 +1313,54 @@ int server_reset_mission_storage(const ServerConfig *cfg)
         return 0;
     }
 
-    SYSTEMTIME st;
-    GetLocalTime(&st);
-    snprintf(
-        backup_path,
-        sizeof(backup_path),
-        "%s\\storage_1_backup_%04d%02d%02d_%02d%02d%02d",
-        mission_dir,
-        st.wYear,
-        st.wMonth,
-        st.wDay,
-        st.wHour,
-        st.wMinute,
-        st.wSecond);
+    char cmd[DAYZ_MAX_PATH * 2];
+    snprintf(cmd, sizeof(cmd), "cmd /c rd /s /q \"%s\"", storage_path);
+    log_info("Deleting world storage folder...");
+    if (run_command(cmd) != 0 || GetFileAttributesA(storage_path) != INVALID_FILE_ATTRIBUTES) {
+        SYSTEMTIME st;
+        GetLocalTime(&st);
+        snprintf(
+            backup_path,
+            sizeof(backup_path),
+            "%s\\storage_1_backup_%04d%02d%02d_%02d%02d%02d",
+            mission_dir,
+            st.wYear,
+            st.wMonth,
+            st.wDay,
+            st.wHour,
+            st.wMinute,
+            st.wSecond);
 
-    if (!MoveFileA(storage_path, backup_path)) {
-        char cmd[DAYZ_MAX_PATH * 2];
-        snprintf(cmd, sizeof(cmd), "rd /s /q \"%s\"", storage_path);
-        log_info("Move failed (error %lu) - trying delete instead", GetLastError());
-        if (run_command(cmd) != 0 || GetFileAttributesA(storage_path) != INVALID_FILE_ATTRIBUTES) {
+        if (!MoveFileA(storage_path, backup_path)) {
             log_error("Could not reset world storage - stop server, close DayZ, then try again");
             return -1;
         }
-        log_info("World storage deleted (move was blocked by file locks)");
+        log_info("World storage moved to backup:");
+        log_info("%s", backup_path);
         log_info("Next server start creates a fresh Chernarus world");
         return 0;
     }
 
-    log_info("World storage reset - backup saved to:");
-    log_info("%s", backup_path);
+    log_info("World storage deleted");
     log_info("Next server start creates a fresh Chernarus world");
+
+    char backup_search[DAYZ_MAX_PATH];
+    path_join(backup_search, sizeof(backup_search), mission_dir, "storage_1_backup_*");
+
+    WIN32_FIND_DATAA bfd;
+    HANDLE bh = FindFirstFileA(backup_search, &bfd);
+    if (bh != INVALID_HANDLE_VALUE) {
+        do {
+            if (bfd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+                char old_backup[DAYZ_MAX_PATH];
+                path_join(old_backup, sizeof(old_backup), mission_dir, bfd.cFileName);
+                snprintf(cmd, sizeof(cmd), "cmd /c rd /s /q \"%s\"", old_backup);
+                run_command(cmd);
+            }
+        } while (FindNextFileA(bh, &bfd));
+        FindClose(bh);
+    }
+
     return 0;
 #else
     (void)cfg;

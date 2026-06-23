@@ -86,6 +86,7 @@ int mods_detect_installed(const ServerConfig *cfg, ModList *list);
 int mods_download(const ServerConfig *cfg, ModList *list);
 int mods_copy_keys(const ServerConfig *cfg, const ModList *list);
 int mods_build_launch_string(const ModList *list, char *out, size_t out_size);
+int mods_build_launch_string_with_root(const ModList *list, const char *root, char *out, size_t out_size);
 int mods_count_launch_ready(const ModList *list);
 int mods_count_missing_enabled(const ModList *list);
 int mods_validate_launch(const ModList *list);
@@ -101,6 +102,7 @@ int steamcmd_download_workshop_item(
 );
 
 bool steam_local_find_dayz_server(char *found, size_t found_size);
+bool steam_local_find_dayz_client(char *found, size_t found_size);
 bool steam_local_is_available(void);
 int steam_local_copy_server(const ServerConfig *cfg);
 int steam_local_request_install(void);
@@ -118,6 +120,7 @@ int loot_reapply(const ServerConfig *cfg);
 int server_write_cfg(const ServerConfig *cfg, const ModList *list);
 int server_write_start_script(const ServerConfig *cfg, const ModList *list);
 int server_write_join_reference(const ServerConfig *cfg, const ModList *list);
+int server_write_client_play_script(const ServerConfig *cfg, const ModList *list);
 bool server_is_installed(const ServerConfig *cfg);
 int server_prepare(const ServerConfig *cfg, const ModList *list);
 int server_start(const ServerConfig *cfg, const ModList *list);

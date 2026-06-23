@@ -189,12 +189,12 @@ int app_load_mods(ServerConfig *cfg, ModList *list, const char *config_path)
     mods_load_extra(extra, list);
     mods_load_hidden(hidden, list);
     mods_load_disabled(disabled, list);
+    mods_detect_installed(cfg, list);
     int fixes = mods_resolve_conflicts(list);
     if (fixes > 0) {
         mods_save_disabled(disabled, list);
         log_info("Auto-resolved %d mod conflict(s) in mod list", fixes);
     }
-    mods_detect_installed(cfg, list);
     return 0;
 }
 
@@ -693,4 +693,36 @@ int app_fix_high_loot_boot(void)
 
     log_info("High-loot fix complete — click Start Server once and wait ~10-20 min for JOINABLE");
     return 0;
+}
+
+int app_repair_and_start(void)
+{
+    ServerConfig cfg;
+    ModList list;
+    char config_path[DAYZ_MAX_PATH];
+
+    log_info("Repairing corrupted world storage and starting server...");
+    server_stop();
+
+    if (app_load_config(&cfg, &list, config_path, sizeof(config_path)) != 0) {
+        return 1;
+    }
+
+    if (cfg.loot_multiplier > 5.0f) {
+        cfg.loot_multiplier = 5.0f;
+        config_save(&cfg, config_path);
+    }
+
+    if (loot_reapply(&cfg) != 0) {
+        log_error("Failed to re-apply loot settings");
+        return 1;
+    }
+
+    if (server_reset_mission_storage(&cfg) != 0) {
+        log_error("Failed to reset world storage");
+        return 1;
+    }
+
+    log_info("Starting server — first boot after repair can take 60-90 minutes. Do not force-stop.");
+    return app_start();
 }

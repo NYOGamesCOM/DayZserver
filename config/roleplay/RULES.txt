@@ -1,0 +1,33 @@
+MarkSoft DayZ Roleplay — Server Rules (v1)
+==========================================
+
+GENERAL
+  • Stay in character. Use voice for in-character speech when possible.
+  • Value your life — do not run into fights you cannot win or ignore fear.
+  • No RDM (random deathmatch). Combat needs RP context or a PvP zone.
+  • No VDM (using vehicles as weapons outside PvP zones).
+  • No combat logging (disconnecting to avoid consequences).
+  • No metagaming or powergaming.
+
+ZONES (PVEZ)
+  • Most of Chernarus is PvE — player vs player is OFF.
+  • Military bases and airfields are PvP zones (NWAF, Tisy, NEAF, Balota, Zeleno, VMC, Kamensk).
+  • Care package drops may become temporary PvP (when PVEZ Care Package plugin is enabled).
+  • Green Mountain trader hub is a safe economic zone — trade and RP, do not raid traders.
+
+ECONOMY
+  • TraderPlus bank: starting balance on first use (see MOTD).
+  • Buy a Car Licence from Marie (food trader) before purchasing vehicles from Pablo.
+  • Vehicles are primarily bought, not farmed — scarce world spawns by design.
+  • Garage parking has a fee; insure valuable vehicles when available.
+
+BUILDING & CRIME
+  • Base building with BBP + locks — raid only with RP reason and breaching tools where allowed.
+  • Illegal goods (drugs, etc.) are RP items — police/medic roles are player-driven until custom jobs ship.
+
+ADMIN / WHITELIST
+  • Whitelist may be enabled later for curated RP slots.
+  • Report issues via Discord (link TBD) or admin ticket in-game.
+  • Admins: VPP (End → login → Home) and COT (permissions-based).
+
+These rules will evolve as custom jobs, factions, and loading-screen branding are added.

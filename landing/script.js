@@ -90,6 +90,54 @@
     });
   }
 
+  /* Screenshot gallery tabs */
+  const shotMeta = {
+    dashboard: {
+      src: "assets/screenshot-dashboard.png",
+      alt: "Dashboard tab with server online status, player count, and connect addresses",
+      caption: "Dashboard — live status & connect",
+    },
+    workshop: {
+      src: "assets/screenshot-workshop.png",
+      alt: "Steam Workshop tab with mod list, link controls, and browse and add",
+      caption: "Workshop — link mods from Steam",
+    },
+    settings: {
+      src: "assets/screenshot-settings.png",
+      alt: "Server Settings tab with hostname, ports, loot multiplier, and gameplay options",
+      caption: "Settings — hostname, loot & gameplay",
+    },
+    "activity-log": {
+      src: "assets/screenshot-activity-log.png",
+      alt: "Activity Log tab showing server launch output and mod load order",
+      caption: "Activity Log — launch diagnostics",
+    },
+  };
+
+  const shotMain = document.getElementById("screenshot-main");
+  const shotCaption = document.getElementById("screenshot-caption");
+  const shotTabs = document.querySelectorAll(".screenshot-tab");
+
+  shotTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const key = tab.dataset.shot;
+      const meta = shotMeta[key];
+      if (!meta || !shotMain) {
+        return;
+      }
+      shotTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      shotMain.src = meta.src;
+      shotMain.alt = meta.alt;
+      if (shotCaption) {
+        shotCaption.textContent = meta.caption;
+      }
+    });
+  });
+
   /* Ambient particles */
   const canvas = document.getElementById("particles");
   if (!canvas || prefersReducedMotion) {
