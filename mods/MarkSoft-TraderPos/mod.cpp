@@ -1,0 +1,9 @@
+name = "MarkSoft Trader Position Tool";
+picture = "";
+logoSmall = "";
+logo = "";
+logoOver = "";
+tooltip = "In-game !trader save for TraderPlus NPC placement";
+overview = "Admin chat command saves trader position and facing to server profile for one-click deploy.";
+action = "";
+author = "MarkSoft";

@@ -13,11 +13,12 @@ ZONES (PVEZ)
   • Most of Chernarus is PvE — player vs player is OFF.
   • Military bases and airfields are PvP zones (NWAF, Tisy, NEAF, Balota, Zeleno, VMC, Kamensk).
   • Care package drops may become temporary PvP (when PVEZ Care Package plugin is enabled).
-  • Green Mountain trader hub is a safe economic zone — trade and RP, do not raid traders.
+  • ALL TraderPlus traders are at GREEN MOUNTAIN ONLY — map coords ~3700 / 5990 (safe zone).
+  • Ignore old Expansion map pins at Krasnostav, Kamenka, etc. — those are not used on this server.
 
 ECONOMY
   • TraderPlus bank: starting balance on first use (see MOTD).
-  • Buy a Car Licence from Marie (food trader) before purchasing vehicles from Pablo.
+  • Vehicles are sold by Pablo at every trader hub — no licence required.
   • Vehicles are primarily bought, not farmed — scarce world spawns by design.
   • Garage parking has a fee; insure valuable vehicles when available.
 

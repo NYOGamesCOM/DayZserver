@@ -19,9 +19,17 @@ set(SOURCES
     src/server.c
     src/netinfo.c
     src/query.c
+    src/version.c
+)
+
+add_custom_target(generate_version ALL
+    COMMAND powershell -NoProfile -ExecutionPolicy Bypass -File "${CMAKE_SOURCE_DIR}/scripts/generate-version.ps1"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    COMMENT "Generating manager_version.h"
 )
 
 add_executable(DayZServerManager WIN32 ${SOURCES})
+add_dependencies(DayZServerManager generate_version)
 
 if(WIN32)
     target_link_libraries(DayZServerManager wininet shell32 comctl32 user32 gdi32 ws2_32 iphlpapi uxtheme dwmapi)

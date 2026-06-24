@@ -1,0 +1,42 @@
+[
+	{
+		"m_Headline": "Welcome to MarkSoft DayZ Roleplay",
+		"m_ImagePath": "",
+		"m_Description": "Stay in character. Use voice for in-character speech when you can. Value your life — fear and consequences matter on Chernarus."
+	},
+	{
+		"m_Headline": "Green Mountain Trader Hub",
+		"m_ImagePath": "",
+		"m_Description": "Safe zones at trader hubs (see map markers). Marie — food. Kevin — guns. Bob — tools. John — clothes. Pablo — vehicles. No licences required."
+	},
+	{
+		"m_Headline": "Economy & Vehicles",
+		"m_ImagePath": "",
+		"m_Description": "You start with bank cash on first TraderPlus use. Buy vehicles at Pablo — they spawn on the parking spot in front of him. Use the Garage button to retrieve stored vehicles."
+	},
+	{
+		"m_Headline": "PvE World, PvP Hotspots",
+		"m_ImagePath": "",
+		"m_Description": "Most of the map is PvE. Military bases and airfields (NWAF, Tisy, NEAF, Balota, Zeleno, VMC, Kamensk) are PvP zones when PVEZ is enabled."
+	},
+	{
+		"m_Headline": "No RDM / No VDM",
+		"m_ImagePath": "",
+		"m_Description": "Random deathmatch and vehicle ramming outside PvP zones break RP. Combat needs context, a zone, or a clear in-character escalation."
+	},
+	{
+		"m_Headline": "Base Building",
+		"m_ImagePath": "",
+		"m_Description": "Build with BBP and locks. Raiding requires RP reason and breaching tools where allowed. Respect offline raid rules in server/RULES.txt."
+	},
+	{
+		"m_Headline": "Joining This Server",
+		"m_ImagePath": "",
+		"m_Description": "Use PLAY_LOCAL.bat from the server manager for the correct mod list. The DayZ Launcher Direct Connect button often fails with many mods."
+	},
+	{
+		"m_Headline": "Server Rules",
+		"m_ImagePath": "",
+		"m_Description": "Full rules live in server/RULES.txt — no combat logging, metagaming, or powergaming. Report issues to admins via VPP or Discord."
+	}
+]

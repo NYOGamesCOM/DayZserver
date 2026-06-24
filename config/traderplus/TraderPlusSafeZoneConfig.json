@@ -1,0 +1,65 @@
+{
+    "Version": "2.5",
+    "IsHideOutActive": 1,
+    "EnableAfkDisconnect": 0,
+    "KickAfterDelay": 30,
+    "MsgEnterZone": "You have entered a trader safe zone.",
+    "MsgExitZone": "You have left the trader safe zone.",
+    "MsgOnLeavingZone": "Leaving safe zone in:",
+    "MustRemoveArmband": "You must remove your armband in order to make your stash appear!",
+    "SafeAreaLocation": [
+        {
+            "SafeZoneStatut": "Green Mountain Trader",
+            "X": 3700.0,
+            "Y": 5990.0,
+            "Radius": 200.0,
+            "Countdown": 30
+        },
+        {
+            "SafeZoneStatut": "Krasnostav Trader",
+            "X": 11622.0,
+            "Y": 14670.0,
+            "Radius": 180.0,
+            "Countdown": 30
+        },
+        {
+            "SafeZoneStatut": "Berezino Trader",
+            "X": 12748.0,
+            "Y": 10012.0,
+            "Radius": 150.0,
+            "Countdown": 30
+        },
+        {
+            "SafeZoneStatut": "NWAF Trader",
+            "X": 4478.0,
+            "Y": 9542.0,
+            "Radius": 150.0,
+            "Countdown": 30
+        },
+        {
+            "SafeZoneStatut": "Elektrozavodsk Trader",
+            "X": 10406.0,
+            "Y": 2355.0,
+            "Radius": 130.0,
+            "Countdown": 30
+        },
+        {
+            "SafeZoneStatut": "Stary Sobor Trader",
+            "X": 6354.0,
+            "Y": 7692.0,
+            "Radius": 150.0,
+            "Countdown": 30
+        }
+    ],
+    "CleanUpTimer": 1200,
+    "WhitelistEntities": [
+        "Animal_CervusElaphus"
+    ],
+    "ObjectsToDelete": [
+        "Paper"
+    ],
+    "SZSteamUIDs": [],
+    "BlackListedItemInStash": [
+        "Apple"
+    ]
+}

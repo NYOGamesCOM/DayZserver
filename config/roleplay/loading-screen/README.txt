@@ -1,18 +1,28 @@
-Custom loading screen (future)
-==============================
+MarkSoft RP Loading Screen
+==========================
 
-DayZ loading screens are delivered through a mod (layout + textures), not server.cfg alone.
+Custom login queue, loading backgrounds, and RP tips for MarkSoft DayZ Roleplay.
 
-When you are ready for MarkSoft RP branding:
-  1. Create a workshop mod or local folder, e.g. server\@MarkSoft-RP-Loading
-  2. Add gui/layouts/day_z_connection.layout (or Expansion-compatible loading layout)
-  3. Add your logo / art under the mod's data paths
-  4. Add the mod ID to config/mods_extra.conf and link via Workshop -> Link All Missing
-  5. Place source art in this folder (config/roleplay/loading-screen/) for version control
+Based on the official Expansion Community-Loading-Screen template:
+https://github.com/salutesh/Community-Loading-Screen
 
-Placeholder assets to prepare:
-  - logo_1024.png (server name)
-  - background_1920x1080.jpg (Chernarus / faction art)
-  - tips.txt (RP tips rotated on load)
+Edit these files (version-controlled):
+  config/roleplay/loading-screen/Hints.json         — rotating RP tips on load
+  config/roleplay/loading-screen/LoadingImages.json — background slideshow paths
 
-The server manager deploy script does not patch the client loading screen yet — that ships with the mod.
+Replace art (optional):
+  1. Add PNG/JPG to config/roleplay/loading-screen/ (e.g. logo_1024.png)
+  2. Convert to .edds with DayZ Tools (right-click image -> Register Resource and Import)
+  3. Copy .edds into mods/MarkSoft-RP-Loading/LoadingScreen/GUI/
+  4. Update LoadingImages.json and mod.cpp logo paths if needed
+
+Build & deploy:
+  scripts/build-marksoft-loading-mod.ps1
+
+This runs automatically from deploy-roleplay-config.ps1 when you start the server.
+Requires DayZ Tools (Steam Library -> Tools -> DayZ Tools) to pack and sign PBOS.
+
+The mod is listed in config/mods_extra.conf as a local mod (not on Workshop).
+It loads last in the mod order so it overrides the default Expansion loading screen.
+
+After building, restart the server and use PLAY_LOCAL.bat so the client loads @MarkSoft-RP-Loading.

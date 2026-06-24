@@ -809,6 +809,98 @@ code {
   margin-bottom: 2rem;
 }
 
+.inline-link {
+  color: var(--orange-glow);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 150, 56, 0.35);
+  text-underline-offset: 3px;
+}
+
+.inline-link:hover {
+  color: var(--orange);
+}
+
+.repo-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem 1.25rem;
+  max-width: 720px;
+  margin: 0 auto 2rem;
+  padding: 1.25rem 1.5rem;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.repo-card-mark {
+  grid-row: span 2;
+  display: flex;
+  align-items: flex-start;
+  padding-top: 0.15rem;
+  color: var(--muted);
+}
+
+.repo-card-body {
+  min-width: 0;
+}
+
+.repo-card-title {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.repo-card-title a:hover {
+  color: var(--orange-glow);
+}
+
+.repo-card-desc {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.repo-card-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.repo-card-sep {
+  margin: 0 0.35rem;
+}
+
+.repo-card-actions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.btn-sm {
+  padding: 0.55rem 1rem;
+  font-size: 0.85rem;
+}
+
+.nav-github {
+  color: var(--orange-glow);
+}
+
+@media (max-width: 640px) {
+  .repo-card {
+    grid-template-columns: 1fr;
+  }
+
+  .repo-card-mark {
+    display: none;
+  }
+
+  .repo-card-actions {
+    grid-column: 1;
+  }
+}
+
 .cta-actions {
   margin-bottom: 2rem;
 }
@@ -857,10 +949,43 @@ code {
   margin-bottom: 0.75rem;
 }
 
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.footer-links a {
+  color: var(--muted);
+}
+
+.footer-links a:hover {
+  color: var(--orange-glow);
+}
+
 .footer-copy,
-.footer-tag {
+.footer-tag,
+.footer-credit {
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+.footer-credit {
+  margin-top: 0.35rem;
+}
+
+.footer-credit a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.15);
+  text-underline-offset: 2px;
+}
+
+.footer-credit a:hover {
+  color: var(--orange-glow);
 }
 
 .footer-tag {

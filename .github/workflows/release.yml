@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag (e.g. v1.0.0) — used only for manual runs"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build DayZServerManager.exe
+        shell: cmd
+        run: build.bat
+
+      - name: Package release zip
+        shell: pwsh
+        run: |
+          $dist = "dist/DayZServerManager"
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          Copy-Item DayZServerManager.exe $dist/
+          Copy-Item README.md $dist/
+          New-Item -ItemType Directory -Force -Path "$dist/config" | Out-Null
+          Copy-Item config/server.conf "$dist/config/"
+          Copy-Item config/mods_extra.conf "$dist/config/" -ErrorAction SilentlyContinue
+          Copy-Item config/mods_disabled.conf "$dist/config/" -ErrorAction SilentlyContinue
+          @"
+          DayZ Modded Server Manager — quick start
+          ======================================
+
+          1. Extract this folder anywhere (e.g. C:\DayZServerManager)
+          2. Run DayZServerManager.exe
+          3. Click Install / Update, then Start Server
+          4. Join with PLAY_LOCAL.bat or Direct Connect 127.0.0.1:2302
+
+          Edit config\server.conf for hostname, port, and loot.
+          Full docs: https://github.com/NYOGamesCOM/DayZserver
+          "@ | Set-Content "$dist/QUICKSTART.txt" -Encoding UTF8
+          Push-Location $dist
+          Compress-Archive -Path * -DestinationPath ../../DayZServerManager-win64.zip -Force
+          Pop-Location
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.version || github.ref_name }}
+          files: |
+            DayZServerManager-win64.zip
+            DayZServerManager.exe
+          generate_release_notes: true
+          draft: false

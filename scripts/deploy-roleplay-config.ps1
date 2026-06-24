@@ -6,8 +6,53 @@ $server = Join-Path $root 'server'
 $mission = Join-Path $server 'mpmissions\dayzOffline.chernarusplus'
 $tpCfg = Join-Path $server 'profiles\TraderPlus\TraderPlusConfig'
 
-# --- Server rules + loading-screen stub path for future mod ---
+function Write-Utf8NoBom {
+    param([string]$Path, [string]$Content)
+    $utf8 = New-Object System.Text.UTF8Encoding $false
+    [System.IO.File]::WriteAllText($Path, $Content, $utf8)
+}
+
+function Copy-TraderPlusJson {
+    param([string]$Source, [string]$Dest)
+    $text = [System.IO.File]::ReadAllText($Source)
+    if ($text.Length -gt 0 -and [int][char]$text[0] -eq 0xFEFF) {
+        $text = $text.Substring(1)
+    }
+    Write-Utf8NoBom -Path $Dest -Content $text
+}
+
+# --- Server rules ---
 Copy-Item (Join-Path $rp 'RULES.txt') (Join-Path $server 'RULES.txt') -Force
+
+# --- Expansion map markers (TraderPlus hub is Green Mountain only) ---
+$expMapDir = Join-Path $mission 'expansion\settings'
+New-Item -ItemType Directory -Force -Path $expMapDir | Out-Null
+Copy-Item (Join-Path $rp 'expansion\MapSettings.json') (Join-Path $expMapDir 'MapSettings.json') -Force
+
+# --- Custom login / loading screen mod (optional; must not block trader deploy) ---
+$loadingScript = Join-Path $root 'scripts\build-marksoft-loading-mod.ps1'
+if (Test-Path $loadingScript) {
+    try {
+        & $loadingScript
+        if ($LASTEXITCODE -eq 2) {
+            Write-Host 'Loading screen: JSON synced — install DayZ Tools and re-run deploy to build signed PBOS.'
+        }
+    } catch {
+        Write-Warning "Loading screen deploy skipped: $($_.Exception.Message)"
+    }
+}
+
+$traderPosScript = Join-Path $root 'scripts\build-marksoft-traderpos-mod.ps1'
+if (Test-Path $traderPosScript) {
+    try {
+        & $traderPosScript
+        if ($LASTEXITCODE -eq 2) {
+            Write-Host 'TraderPos: source synced — install DayZ Tools and re-run deploy to build PBO.'
+        }
+    } catch {
+        Write-Warning "TraderPos mod build skipped: $($_.Exception.Message)"
+    }
+}
 
 # --- RaG CE types (trader/garage only; world spawns use RP expansion_events) ---
 $ragSrc = Join-Path $root 'config\mission\rag_ce'
@@ -35,16 +80,27 @@ if ($spawns -match '(?s)\s*<!-- MarkSoft.*?-->\s*<event name="VehicleRaG_Humvee"
     Set-Content $spawnPath $spawns -Encoding UTF8
 }
 
-# --- TraderPlus ---
+# --- TraderPlus (never use Set-Content/ConvertTo-Json with BOM — breaks DayZ JSON loader) ---
+$enhanceCatalog = Join-Path $root 'scripts\enhance-trader-catalog.py'
+if (Test-Path $enhanceCatalog) {
+    python $enhanceCatalog
+}
+
+$buildGeneral = Join-Path $root 'scripts\build-traderplus-general.ps1'
+if (Test-Path $buildGeneral) {
+    & $buildGeneral
+}
 New-Item -ItemType Directory -Force -Path $tpCfg | Out-Null
-Copy-Item (Join-Path $rp 'traderplus\TraderPlusIDsConfig.json') $tpCfg -Force
-Copy-Item (Join-Path $rp 'traderplus\TraderPlusBankingConfig.json') $tpCfg -Force
+Copy-TraderPlusJson (Join-Path $rp 'traderplus\TraderPlusIDsConfig.json') (Join-Path $tpCfg 'TraderPlusIDsConfig.json')
+Copy-TraderPlusJson (Join-Path $rp 'traderplus\TraderPlusBankingConfig.json') (Join-Path $tpCfg 'TraderPlusBankingConfig.json')
+Copy-TraderPlusJson (Join-Path $root 'config\traderplus\TraderPlusGeneralConfig.json') (Join-Path $tpCfg 'TraderPlusGeneralConfig.json')
+Copy-TraderPlusJson (Join-Path $root 'config\traderplus\TraderPlusSafeZoneConfig.json') (Join-Path $tpCfg 'TraderPlusSafeZoneConfig.json')
+Copy-TraderPlusJson (Join-Path $root 'config\traderplus\TraderPlusGarageConfig.json') (Join-Path $tpCfg 'TraderPlusGarageConfig.json')
 
 $pricePath = Join-Path $tpCfg 'TraderPlusPriceConfig.json'
 $price = Get-Content (Join-Path $root 'config\traderplus\TraderPlusPriceConfig.json') -Raw | ConvertFrom-Json
 
 $licenceProducts = @(
-    'Car Licence,1,-1,1,2500,0',
     'Admin Licence,1,-1,1,1,0'
 )
 
@@ -97,32 +153,75 @@ $price.TraderCategories = @($price.TraderCategories | Where-Object {
 })
 $price.TraderCategories += [pscustomobject]@{ CategoryName = 'RaG Vehicles'; Products = $ragProducts }
 $price.TraderCategories += [pscustomobject]@{ CategoryName = 'Expansion Vehicles'; Products = $expProducts }
-$price | ConvertTo-Json -Depth 20 | Set-Content $pricePath -Encoding UTF8
+Write-Utf8NoBom -Path $pricePath -Content ($price | ConvertTo-Json -Depth 20 -Compress)
 
-$vanilla = Get-Content (Join-Path $server 'profiles\TraderPlus\TraderPlusConfig\TraderPlusVehiclesConfig.json') -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json
-if (-not $vanilla) {
-    $vanilla = [pscustomobject]@{ Version = '2.5'; VehiclesParts = @() }
+# Pre-merged vanilla + RaG parts list (do not re-merge on deploy — duplicates crash TraderPlus loader).
+Copy-TraderPlusJson (Join-Path $root 'config\traderplus\TraderPlusVehiclesConfig.json') (Join-Path $tpCfg 'TraderPlusVehiclesConfig.json')
+
+# --- Satellite trader databases (each new trader Id needs matching TraderPlusDatabase/ID_* folders) ---
+$tpDb = Join-Path $server 'profiles\TraderPlus\TraderPlusDatabase'
+
+function Sync-TraderDbSubset {
+    param([string]$DestId, [string]$SrcId, [string[]]$Categories)
+    $destDir = Join-Path $tpDb $DestId
+    New-Item -ItemType Directory -Force -Path $destDir | Out-Null
+    foreach ($cat in $Categories) {
+        $file = "$cat.json"
+        $src = Join-Path (Join-Path $tpDb $SrcId) $file
+        $dst = Join-Path $destDir $file
+        if (Test-Path $src) {
+            Copy-Item $src $dst -Force
+        } else {
+            $stub = "{`"CategoryName`": `"$cat`", `"Products`": []}"
+            Write-Utf8NoBom -Path $dst -Content $stub
+        }
+    }
 }
-$rag = Get-Content (Join-Path $root 'config\traderplus\RaG_VehiclesConfig.json') -Raw | ConvertFrom-Json
-$merged = @($vanilla.VehiclesParts) + @($rag.VehiclesParts)
-$out = [pscustomobject]@{ Version = '2.5'; VehiclesParts = $merged }
-$out | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $tpCfg 'TraderPlusVehiclesConfig.json') -Encoding UTF8
 
-$garagePath = Join-Path $tpCfg 'TraderPlusGarageConfig.json'
-if (Test-Path $garagePath) {
-    $garage = Get-Content $garagePath -Raw | ConvertFrom-Json
-    $garage.MaxVehicleStored = 3
-    $garage.ParkInCost = 150
-    $garage.ParkOutCost = 75
-    $garage | ConvertTo-Json -Depth 8 | Set-Content $garagePath -Encoding UTF8
+function Sync-TraderDbFull {
+    param([string]$DestId, [string]$SrcId)
+    $srcDir = Join-Path $tpDb $SrcId
+    $destDir = Join-Path $tpDb $DestId
+    New-Item -ItemType Directory -Force -Path $destDir | Out-Null
+    if (Test-Path $srcDir) {
+        Get-ChildItem $srcDir -Filter '*.json' | Copy-Item -Destination $destDir -Force
+    }
 }
 
-$generalPath = Join-Path $tpCfg 'TraderPlusGeneralConfig.json'
-if (Test-Path $generalPath) {
-    $general = Get-Content $generalPath -Raw | ConvertFrom-Json
-    $general.HideLicenceBtn = 0
-    $general.Licences = @('Car Licence', 'Admin Licence')
-    $general | ConvertTo-Json -Depth 8 | Set-Content $generalPath -Encoding UTF8
+# Ensure new trader category stubs exist before syncing satellite hubs.
+$modCategories = @(
+    'Cannabis Supplies', 'Cannabis Products', 'Drugs', 'Agriculture',
+    'More Food', 'More Drinks', 'Advanced Optics', 'Fishing', 'Building & Security',
+    'Base Building Plus', 'Building Fortifications', 'Containers & Storage', 'Delta Force Medical'
+)
+$id0 = Join-Path $tpDb 'ID_0'
+New-Item -ItemType Directory -Force -Path $id0 | Out-Null
+foreach ($cat in $modCategories) {
+    $stubPath = Join-Path $id0 "$cat.json"
+    if (-not (Test-Path $stubPath)) {
+        Write-Utf8NoBom -Path $stubPath -Content "{`"CategoryName`": `"$cat`", `"Products`": []}"
+    }
+}
+$toolAliases = @{
+    'Tools (small)' = 'Tools.json'
+    'Tools (big)'   = 'Heavy Tools.json'
+}
+foreach ($pair in $toolAliases.GetEnumerator()) {
+    $dst = Join-Path $id0 ($pair.Key + '.json')
+    $src = Join-Path $id0 $pair.Value
+    if ((Test-Path $src) -and -not (Test-Path $dst)) {
+        Copy-Item $src $dst -Force
+    } elseif (-not (Test-Path $dst)) {
+        Write-Utf8NoBom -Path $dst -Content "{`"CategoryName`": `"$($pair.Key)`", `"Products`": []}"
+    }
+}
+
+# Each map hub uses id_base + 0..4 mirroring the Green Mountain stock categories.
+$hubBases = @(10, 20, 30, 40, 50)
+foreach ($base in $hubBases) {
+    for ($off = 0; $off -le 4; $off++) {
+        Sync-TraderDbFull "ID_$($base + $off)" "ID_$off"
+    }
 }
 
 Write-Host 'Roleplay config deployed successfully.'

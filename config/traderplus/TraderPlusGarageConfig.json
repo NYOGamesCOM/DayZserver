@@ -1,0 +1,214 @@
+{
+    "Version": "2.5",
+    "UseGarageOnlyToTrade": 0,
+    "VehicleMustHaveLock": 0,
+    "SaveVehicleLock": 0,
+    "SaveVehicleCargo": 0,
+    "SaveVehicleHealth": 0,
+    "SaveVehicleFuel": 0,
+    "SavedVehicleInGarageForTradeInHour": 1,
+    "MaxVehicleStored": 3,
+    "ParkInCost": 150,
+    "ParkOutCost": 75,
+    "PayWithBankAccount": 0,
+    "WhitelistedObjects": [],
+    "NPCs": [
+        {
+            "ClassName": "SurvivorM_Peter",
+            "Position": [
+                3723.84,
+                402.012,
+                5990.04
+            ],
+            "Orientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                3714.472,
+                402.012,
+                6000.444
+            ],
+            "ParkingOrientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Peter",
+            "Position": [
+                11617.35,
+                58.74,
+                14686.95
+            ],
+            "Orientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                11607.982,
+                58.74,
+                14697.354
+            ],
+            "ParkingOrientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Peter",
+            "Position": [
+                12766.84,
+                6.032,
+                10014.04
+            ],
+            "Orientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                12757.472,
+                6.032,
+                10024.444
+            ],
+            "ParkingOrientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Peter",
+            "Position": [
+                4496.84,
+                339.027,
+                9544.04
+            ],
+            "Orientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                4487.472,
+                339.027,
+                9554.444
+            ],
+            "ParkingOrientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Peter",
+            "Position": [
+                10424.84,
+                6.129,
+                2357.04
+            ],
+            "Orientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                10415.472,
+                6.129,
+                2367.444
+            ],
+            "ParkingOrientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Peter",
+            "Position": [
+                6372.84,
+                9.012,
+                7694.04
+            ],
+            "Orientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                6363.472,
+                9.012,
+                7704.444
+            ],
+            "ParkingOrientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        }
+    ],
+    "ParkingNotAvailable": "The park area is not available!",
+    "NotEnoughMoney": "You don't have enough money",
+    "NotRightToPark": "You don't have the right to park in this vehicle!",
+    "CarHasMember": "The car still have member inside!",
+    "ParkInFail": "The car was not able to be park in correctly",
+    "ParkInSuccess": "The car was successfully parked",
+    "ParkOutFail": "The car was not able to spawn!",
+    "ParkOutSuccess": "The car was able to spawn!",
+    "MaxVehicleStoredReached": "Max number of vehicle reached!",
+    "TradeVehicleWarning": "The vehicle has been stored for %1 hour, passed this point it will be lost so trade it or get it fast",
+    "TradeVehicleHasBeenDeleted": "The vehicle stored for trade reached his inactivity and has been deleted!"
+}

@@ -1,4 +1,5 @@
 #include "app_core.h"
+#include "manager_version.h"
 #include "steam_workshop.h"
 
 #include <stdio.h>
@@ -196,6 +197,7 @@ typedef struct {
     HWND btn_stop;
     HWND btn_open_folder;
     HWND btn_settings;
+    HWND version_label;
     HWND stats[8];
     HWND dash_controls[MAX_DASH_CTRLS];
     int dash_count;
@@ -552,7 +554,14 @@ static void gui_layout_toolbar(int client_w)
             x += items[i].width + BTN_GAP;
         }
     }
-    (void)client_w;
+
+    if (g_ui.version_label && client_w > 320) {
+        const int vw = 360;
+        const int vx = client_w - vw - 16;
+        if (vx > x + 12) {
+            SetWindowPos(g_ui.version_label, NULL, vx, 16, vw, 22, SWP_NOZORDER);
+        }
+    }
 }
 
 static int gui_measure_hint_height(HWND hint, int width, int max_h)
@@ -2657,6 +2666,23 @@ static void gui_create_controls(HWND hwnd)
     HWND title = gui_make_label(hwnd, "DayZ Modded Server Manager", 20, 12, 480, 28, false);
     SendMessageA(title, WM_SETFONT, (WPARAM)g_font_title, TRUE);
 
+    char version_text[160];
+    manager_version_format(version_text, sizeof(version_text));
+    g_ui.version_label = CreateWindowExA(
+        0,
+        "STATIC",
+        version_text,
+        WS_CHILD | WS_VISIBLE | SS_RIGHT | SS_ENDELLIPSIS | SS_NOPREFIX,
+        580,
+        16,
+        360,
+        22,
+        hwnd,
+        NULL,
+        NULL,
+        NULL);
+    SendMessageA(g_ui.version_label, WM_SETFONT, (WPARAM)g_font, TRUE);
+
     g_ui.btn_install = gui_make_btn(hwnd, "Install / Update", 20, 50, 130, BTN_H, IDC_INSTALL);
     g_ui.btn_start = gui_make_btn(hwnd, "Start Server", 160, 50, 118, BTN_H, IDC_START);
     g_ui.btn_stop = gui_make_btn(hwnd, "Stop Server", 288, 50, 118, BTN_H, IDC_STOP);
@@ -2989,9 +3015,15 @@ static LRESULT gui_on_ctlcolor_static(HDC dc, HWND ctrl)
         return (LRESULT)GetStockObject(HOLLOW_BRUSH);
     }
 
+    if (ctrl == g_ui.version_label) {
+        SetBkMode(dc, TRANSPARENT);
+        SetTextColor(dc, CLR_MUTED);
+        return (LRESULT)GetStockObject(HOLLOW_BRUSH);
+    }
+
     SetBkMode(dc, OPAQUE);
     SetBkColor(dc, CLR_BG);
-    if (ctrl == g_ui.hint_label || ctrl == g_ui.work_hint) {
+    if (ctrl == g_ui.hint_label || ctrl == g_ui.work_hint || ctrl == g_ui.version_label) {
         SetTextColor(dc, CLR_MUTED);
     } else {
         SetTextColor(dc, CLR_TEXT);
@@ -3009,7 +3041,16 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpar
         gui_populate_mod_list();
         gui_refresh_status();
         SetTimer(hwnd, IDT_STATUS, 4000, NULL);
-        gui_post_log("Ready - use the toolbar to manage the server. Settings and mods are in the tabs.", 0);
+
+        char version_line[192];
+        manager_version_format(version_line, sizeof(version_line));
+        char ready_msg[256];
+        snprintf(
+            ready_msg,
+            sizeof(ready_msg),
+            "DayZ Server Manager %s — use the toolbar to manage the server.",
+            version_line);
+        gui_post_log(ready_msg, 0);
 
         BOOL dark = TRUE;
         DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
@@ -3389,10 +3430,13 @@ int APIENTRY WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
     wc.lpszClassName = "DayZServerManager";
     RegisterClassA(&wc);
 
+    char window_title[128];
+    manager_version_window_title(window_title, sizeof(window_title));
+
     HWND hwnd = CreateWindowExA(
         0,
         "DayZServerManager",
-        "DayZ Server Manager",
+        window_title,
         WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
         CW_USEDEFAULT,
         CW_USEDEFAULT,

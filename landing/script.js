@@ -6,28 +6,136 @@
   const navMenu = document.getElementById("nav-menu");
   const githubLink = document.getElementById("github-link");
   const downloadLink = document.getElementById("download-link");
+  const downloadLabel = document.getElementById("download-label");
+  const downloadNote = document.getElementById("download-note");
+  const releaseVersion = document.getElementById("release-version");
+  const repoStars = document.getElementById("repo-stars");
 
   const repo = document.documentElement.dataset.repo;
-  if (repo && githubLink) {
-    githubLink.href = repo;
+  const repoApi = repo ? repo.replace("https://github.com/", "https://api.github.com/repos/") : null;
+
+  function setRepoLinks(href) {
+    if (!href) {
+      return;
+    }
+    document.querySelectorAll(
+      "#github-link, #nav-github-link, #cta-repo-link, #repo-card-link, #repo-source-link, #footer-github-link"
+    ).forEach((el) => {
+      if (el) {
+        el.href = href;
+      }
+    });
+    const releases = `${href}/releases`;
+    document.querySelectorAll("#repo-releases-link, #footer-releases-link").forEach((el) => {
+      if (el) {
+        el.href = releases;
+      }
+    });
+    const issues = `${href}/issues`;
+    const issuesLink = document.getElementById("footer-issues-link");
+    if (issuesLink) {
+      issuesLink.href = issues;
+    }
   }
 
-  /* Prefer local exe when opened from repo folder */
+  if (repo) {
+    setRepoLinks(repo);
+  }
+
+  function pickReleaseAsset(assets) {
+    if (!assets || !assets.length) {
+      return null;
+    }
+    return (
+      assets.find((a) => /DayZServerManager-win64\.zip$/i.test(a.name)) ||
+      assets.find((a) => /DayZServerManager\.exe$/i.test(a.name)) ||
+      assets[0]
+    );
+  }
+
+  async function loadGithubMeta() {
+    if (!repoApi) {
+      return;
+    }
+
+    try {
+      const [repoRes, releaseRes] = await Promise.all([
+        fetch(`${repoApi}`, { headers: { Accept: "application/vnd.github+json" } }),
+        fetch(`${repoApi}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } }),
+      ]);
+
+      if (repoRes.ok) {
+        const repoData = await repoRes.json();
+        if (repoStars && typeof repoData.stargazers_count === "number") {
+          repoStars.textContent = `${repoData.stargazers_count.toLocaleString()} stars`;
+        }
+      }
+
+      if (releaseRes.ok) {
+        const release = await releaseRes.json();
+        const asset = pickReleaseAsset(release.assets);
+
+        if (releaseVersion) {
+          releaseVersion.textContent = release.tag_name || release.name || "Latest release";
+        }
+        if (downloadLabel && release.tag_name) {
+          downloadLabel.textContent = `Download ${release.tag_name} — Windows`;
+        }
+        if (asset && downloadLink) {
+          downloadLink.href = asset.browser_download_url;
+          downloadLink.removeAttribute("download");
+          if (downloadNote) {
+            downloadNote.textContent = `Downloads ${asset.name} from GitHub Releases (${release.tag_name}). Or clone the repo and run build.bat with Visual Studio 2022.`;
+          }
+        }
+        return;
+      }
+
+      if (releaseVersion) {
+        releaseVersion.textContent = "No release yet — build from source";
+      }
+      if (downloadNote) {
+        downloadNote.textContent =
+          "No GitHub Release published yet. Clone the repository and run build.bat, or watch the repo for the first tagged release.";
+      }
+    } catch {
+      if (releaseVersion) {
+        releaseVersion.textContent = "View releases on GitHub";
+      }
+    }
+  }
+
+  /* Prefer local exe when opened from a dev checkout */
   if (downloadLink) {
     const localExe = new URL("../DayZServerManager.exe", window.location.href).href;
     if (window.location.protocol === "file:") {
       downloadLink.href = localExe;
       downloadLink.setAttribute("download", "");
+      if (downloadLabel) {
+        downloadLabel.textContent = "Download — local build";
+      }
+      if (releaseVersion) {
+        releaseVersion.textContent = "Local build in repo";
+      }
     } else {
       fetch(localExe, { method: "HEAD" })
         .then((r) => {
           if (r.ok) {
             downloadLink.href = localExe;
             downloadLink.setAttribute("download", "");
+            if (downloadLabel) {
+              downloadLabel.textContent = "Download — local build";
+            }
+          } else {
+            loadGithubMeta();
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          loadGithubMeta();
+        });
     }
+  } else {
+    loadGithubMeta();
   }
 
   function closeNavMenu() {

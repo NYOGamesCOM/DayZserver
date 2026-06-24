@@ -1,0 +1,9 @@
+{
+    "_comment": "In-game: !trader save <hub> <trader> then scripts/apply-trader-tweaks.ps1. VPP: press P, import-vpp-trader-position.ps1",
+    "Green Mountain": {},
+    "Krasnostav": {},
+    "Berezino": {},
+    "NWAF": {},
+    "Elektrozavodsk": {},
+    "Stary Sobor": {}
+}

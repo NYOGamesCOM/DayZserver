@@ -1,0 +1,568 @@
+{
+    "m_Version": 5,
+    "EnableMap": 1,
+    "UseMapOnMapItem": 1,
+    "ShowPlayerPosition": 1,
+    "ShowMapStats": 1,
+    "NeedPenItemForCreateMarker": 0,
+    "NeedGPSItemForCreateMarker": 0,
+    "CanCreateMarker": 1,
+    "CanCreate3DMarker": 1,
+    "CanOpenMapWithKeyBinding": 1,
+    "ShowDistanceOnPersonalMarkers": 1,
+    "EnableHUDGPS": 1,
+    "NeedGPSItemForKeyBinding": 1,
+    "NeedMapItemForKeyBinding": 0,
+    "EnableServerMarkers": 1,
+    "ShowNameOnServerMarkers": 1,
+    "ShowDistanceOnServerMarkers": 1,
+    "ServerMarkers": [
+        {
+            "m_UID": "ServerMarker_Green_Mountain_Marie",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Green Mountain \u2014 Marie (Food)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                3699.27,
+                402.13,
+                5967.91
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Green_Mountain_Kevin",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Green Mountain \u2014 Kevin (Weapons)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                3708.71,
+                403.153,
+                5974.79
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Green_Mountain_Bob",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Green Mountain \u2014 Bob (Tools)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                3691.41,
+                402.074,
+                5998.47
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Green_Mountain_John",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Green Mountain \u2014 John (Clothes)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                3703.56,
+                402.345,
+                6009.53
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Green_Mountain_Pablo",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Green Mountain \u2014 Pablo (Vehicles)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                3723.84,
+                402.012,
+                5990.04
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Green_Mountain_ATM",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Green Mountain \u2014 ATM (ATM)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                3700.5,
+                402.012,
+                5986.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Krasnostav_Marie",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Krasnostav \u2014 Marie (Food)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                11622.5,
+                58.74,
+                14678.95
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Krasnostav_Kevin",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Krasnostav \u2014 Kevin (Weapons)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                11620.63,
+                59.04,
+                14656.83
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Krasnostav_Bob",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Krasnostav \u2014 Bob (Tools)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                11623.11,
+                59.04,
+                14658.91
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Krasnostav_John",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Krasnostav \u2014 John (Clothes)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                11596.55,
+                58.74,
+                14674.54
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Krasnostav_Pablo",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Krasnostav \u2014 Pablo (Vehicles)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                11617.35,
+                58.74,
+                14686.95
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Krasnostav_ATM",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Krasnostav \u2014 ATM (ATM)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                11623.0,
+                57.91,
+                14676.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_BereZino_Marie",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Berezino \u2014 Marie (Food)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                12742.27,
+                6.15,
+                9991.91
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_BereZino_Kevin",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Berezino \u2014 Kevin (Weapons)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                12751.71,
+                7.173,
+                9998.79
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_BereZino_Bob",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Berezino \u2014 Bob (Tools)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                12734.41,
+                6.094,
+                10022.47
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_BereZino_John",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Berezino \u2014 John (Clothes)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                12746.56,
+                6.365,
+                10033.53
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_BereZino_Pablo",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Berezino \u2014 Pablo (Vehicles)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                12766.84,
+                6.032,
+                10014.04
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_BereZino_ATM",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Berezino \u2014 ATM (ATM)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                12743.5,
+                6.032,
+                10010.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_NWAF_Marie",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "NWAF \u2014 Marie (Food)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                4472.27,
+                339.145,
+                9521.91
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_NWAF_Kevin",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "NWAF \u2014 Kevin (Weapons)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                4481.71,
+                340.168,
+                9528.79
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_NWAF_Bob",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "NWAF \u2014 Bob (Tools)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                4464.41,
+                339.089,
+                9552.47
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_NWAF_John",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "NWAF \u2014 John (Clothes)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                4476.56,
+                339.36,
+                9563.53
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_NWAF_Pablo",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "NWAF \u2014 Pablo (Vehicles)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                4496.84,
+                339.027,
+                9544.04
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_NWAF_ATM",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "NWAF \u2014 ATM (ATM)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                4473.5,
+                339.027,
+                9540.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_ElektroZavodsk_Marie",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Elektrozavodsk \u2014 Marie (Food)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                10400.27,
+                6.247,
+                2334.91
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_ElektroZavodsk_Kevin",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Elektrozavodsk \u2014 Kevin (Weapons)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                10409.71,
+                7.27,
+                2341.79
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_ElektroZavodsk_Bob",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Elektrozavodsk \u2014 Bob (Tools)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                10392.41,
+                6.191,
+                2365.47
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_ElektroZavodsk_John",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Elektrozavodsk \u2014 John (Clothes)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                10404.56,
+                6.462,
+                2376.53
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_ElektroZavodsk_Pablo",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Elektrozavodsk \u2014 Pablo (Vehicles)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                10424.84,
+                6.129,
+                2357.04
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_ElektroZavodsk_ATM",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Elektrozavodsk \u2014 ATM (ATM)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                10401.5,
+                6.129,
+                2353.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Stary_Sobor_Marie",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Stary Sobor \u2014 Marie (Food)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                6348.27,
+                9.13,
+                7671.91
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Stary_Sobor_Kevin",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Stary Sobor \u2014 Kevin (Weapons)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                6357.71,
+                10.153,
+                7678.79
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Stary_Sobor_Bob",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Stary Sobor \u2014 Bob (Tools)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                6340.41,
+                9.074,
+                7702.47
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Stary_Sobor_John",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Stary Sobor \u2014 John (Clothes)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                6352.56,
+                9.345,
+                7713.53
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Stary_Sobor_Pablo",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Stary Sobor \u2014 Pablo (Vehicles)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                6372.84,
+                9.012,
+                7694.04
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "ServerMarker_Stary_Sobor_ATM",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Stary Sobor \u2014 ATM (ATM)",
+            "m_IconName": "Trader",
+            "m_Color": -13710223,
+            "m_Position": [
+                6349.5,
+                9.012,
+                7690.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        }
+    ],
+    "EnableHUDCompass": 1,
+    "NeedCompassItemForHUDCompass": 1,
+    "NeedGPSItemForHUDCompass": 1,
+    "CompassColor": -1,
+    "CreateDeathMarker": 1,
+    "PlayerLocationNotifier": 1,
+    "CompassBadgesColor": -1946157056
+}

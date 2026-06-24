@@ -257,7 +257,7 @@ int server_write_join_reference(const ServerConfig *cfg, const ModList *list)
         fprintf(fp, "\nROLEPLAY\n");
         fprintf(fp, "========\n");
         fprintf(fp, "Server rules: RULES.txt in this folder (also deployed on each Start).\n");
-        fprintf(fp, "Green Mountain traders: Marie (food/licences), Pablo (vehicles — needs Car Licence).\n");
+        fprintf(fp, "Green Mountain traders (~3700 / 5990): Marie (food/licences), Kevin & John (NPCs), Pablo (vehicles).\n");
         fprintf(fp, "Economy: TraderPlus bank. PvE map; PvP at military/airfield zones (PVEZ).\n");
     }
 
@@ -682,19 +682,21 @@ static int server_launch_process(const ServerConfig *cfg, const char *mod_string
         return -1;
     }
 
+    g_managed_server_pid = pi.dwProcessId;
+    GetSystemTimeAsFileTime(&g_server_launch_time);
+
     DWORD wait = WaitForSingleObject(pi.hProcess, 8000);
     if (wait == WAIT_OBJECT_0) {
         DWORD exit_code = 1;
         GetExitCodeProcess(pi.hProcess, &exit_code);
         log_error("Server exited within 8 seconds (code %lu)", (unsigned long)exit_code);
         server_log_latest_crash(cfg);
+        g_managed_server_pid = 0;
         CloseHandle(pi.hProcess);
         CloseHandle(pi.hThread);
         return -1;
     }
 
-    g_managed_server_pid = pi.dwProcessId;
-    GetSystemTimeAsFileTime(&g_server_launch_time);
     log_info("Server process started (PID %lu)", (unsigned long)pi.dwProcessId);
     CloseHandle(pi.hProcess);
     CloseHandle(pi.hThread);
@@ -859,6 +861,11 @@ bool server_save_load_stuck(const ServerConfig *cfg)
     const FILETIME *since = (g_managed_server_pid != 0) ? &g_server_launch_time : NULL;
 
     if (server_newest_profile_log_contains(profiles, "script_*.log", "OnMissionStart", since, true)) {
+        return false;
+    }
+
+    if (server_newest_profile_log_contains(
+            profiles, "DayZServer_x64_*.RPT", "OnMissionStart", since, true)) {
         return false;
     }
 
@@ -1073,17 +1080,11 @@ bool server_mission_ready(const ServerConfig *cfg)
         if (server_newest_profile_log_contains(profiles, "script_*.log", "Failed to read modstorage", since, false)) {
             return false;
         }
-        if (server_newest_profile_log_contains(profiles, "script_*.log", "Virtual Machine Exception", since, false)) {
-            return false;
-        }
         return true;
     }
 
     if (server_newest_profile_log_contains(profiles, "DayZServer_x64_*.RPT", "OnMissionStart", since, true)) {
         if (server_newest_profile_log_contains(profiles, "script_*.log", "Failed to read modstorage", since, false)) {
-            return false;
-        }
-        if (server_newest_profile_log_contains(profiles, "script_*.log", "Virtual Machine Exception", since, false)) {
             return false;
         }
         return true;

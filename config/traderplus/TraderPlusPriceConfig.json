@@ -2,7 +2,7 @@
     "Version": "2.5",
     "EnableAutoCalculation": 0,
     "EnableAutoDestockAtRestart": 0,
-    "EnableDefaultTraderStock": 0,
+    "EnableDefaultTraderStock": 1,
     "TraderCategories": [
         {
             "CategoryName": "Vegetables",
@@ -42,7 +42,14 @@
                 "TunaCan,1,-1,0,4,2",
                 "SpaghettiCan,1,-1,0,5,2",
                 "BakedBeansCan,1,-1,0,5,2",
-                "TacticalBaconCan,1,-1,0,5,3"
+                "TacticalBaconCan,1,-1,0,5,3",
+                "PorkCan,1,-1,0,5,2",
+                "DogFoodCan,1,-1,0,3,1",
+                "CatFoodCan,1,-1,0,3,1",
+                "Lunchmeat,1,-1,0,6,3",
+                "Crackers,1,-1,0,4,2",
+                "Chips,1,-1,0,3,1",
+                "Honey,1,-1,0,12,6"
             ]
         },
         {
@@ -79,21 +86,37 @@
                 "SodaCan_Spite,1,-1,300,2,1",
                 "WaterBottle,1,-1,1000,5,2",
                 "Canteen,1,-1,1000,8,4",
-                "Vodka,1,-1,500,12,8"
+                "Vodka,1,-1,500,12,8",
+                "SodaCan_Fronta,1,-1,300,2,1",
+                "GlassBottle,1,-1,0,2,1",
+                "FilteringBottle,1,-1,0,15,8"
             ]
         },
         {
             "CategoryName": "Medical Supplies",
             "Products": [
                 "BandageDressing,1,-1,2,3,1",
+                "Rag,1,-1,0,1,0",
+                "TacticalBaconCan,1,-1,0,8,4",
                 "BloodTestKit,1,-1,0,5,2",
                 "Thermometer,1,-1,0,5,2",
                 "DisinfectantSpray,1,-1,500,8,5",
+                "IodineTincture,1,-1,250,8,5",
                 "Heatpack,1,-1,0,10,5",
                 "StartKitIV,1,-1,0,10,6",
                 "SalineBag,1,-1,0,15,8",
+                "SalineBagIV,1,-1,0,18,10",
                 "BloodBagEmpty,1,-1,0,18,10",
-                "FirstAidKit,1,-1,0,20,10"
+                "BloodBagIV,1,-1,0,25,12",
+                "FirstAidKit,1,-1,0,20,10",
+                "SurgicalGloves_Blue,1,-1,0,5,2",
+                "SurgicalMask,1,-1,0,5,2",
+                "TetracyclineAntibiotics,1,-1,12,8,5",
+                "Splint,1,-1,0,12,6",
+                "AntiChemInjector,1,-1,0,80,50",
+                "Epinephrine,1,-1,0,45,18",
+                "Morphine,1,-1,0,55,22",
+                "CharcoalTablets,1,-1,0,10,4"
             ]
         },
         {
@@ -105,7 +128,11 @@
                 "TetracyclineAntibiotics,1,-1,12,8,5",
                 "PainkillerTablets,1,-1,12,10,6",
                 "Epinephrine,1,-1,0,20,10",
-                "Morphine,1,-1,0,25,15"
+                "Morphine,1,-1,0,25,15",
+                "AntiChemInjector,1,-1,0,80,50",
+                "PurificationTablets,1,-1,10,5,2",
+                "CodeineTablets,1,-1,12,10,6",
+                "MultivitaminBottle,1,-1,50,6,4"
             ]
         },
         {
@@ -160,7 +187,11 @@
                 "BatteryCharger,1,-1,0,40,20",
                 "BaseRadio,1,-1,0,50,30",
                 "Rangefinder,1,-1,0,60,35",
-                "NVGoggles,1,-1,0,400,220"
+                "NVGoggles,1,-1,0,400,220",
+                "GPSReceiver,1,-1,0,450,180",
+                "Compass,1,-1,0,35,14",
+                "OrienteeringCompass,1,-1,0,55,22",
+                "Binoculars,1,-1,0,180,70"
             ]
         },
         {
@@ -187,7 +218,11 @@
                 "PurificationTablets,1,-1,10,5,2",
                 "Pot,1,-1,0,25,10",
                 "Tripod,1,-1,0,35,15",
-                "BearTrap,1,-1,0,50,30"
+                "BearTrap,1,-1,0,50,30",
+                "FryingPan,1,-1,0,20,10",
+                "GasMask_Filter,1,-1,0,80,40",
+                "PortableGasStove,1,-1,0,95,40",
+                "Cauldron,1,-1,0,120,50"
             ]
         },
         {
@@ -232,7 +267,10 @@
                 "PowerGenerator,1,-1,0,3000,1000",
                 "MediumTent,1,-1,0,3000,500",
                 "CarTent,1,-1,0,5000,700",
-                "LargeTent,1,-1,0,7000,1200"
+                "LargeTent,1,-1,0,7000,1200",
+                "Nail,1,-1,0,1,0",
+                "WoodenStick,1,-1,5,2,1",
+                "Firewood,1,-1,10,3,1"
             ]
         },
         {
@@ -262,7 +300,10 @@
                 "Pipe,1,-1,1,25,10",
                 "CattleProd,1,-1,1,25,15",
                 "BaseballBat,1,-1,1,35,17",
-                "NailedBaseballBat,1,-1,1,45,20"
+                "NailedBaseballBat,1,-1,1,45,20",
+                "KitchenKnife,1,-1,1,8,4",
+                "CrudeMachete,1,-1,1,20,10",
+                "Sickle,1,-1,1,15,8"
             ]
         },
         {
@@ -275,7 +316,14 @@
                 "Glock19,1,-1,1,300,130",
                 "MKII,1,-1,1,320,160",
                 "Colt1911,1,-1,1,340,180",
-                "Engraved1911,1,-1,1,340,180"
+                "Engraved1911,1,-1,1,340,180",
+                "Deagle,1,-1,1,450,225",
+                "Deagle_Gold,1,-1,1,500,250",
+                "Longhorn,1,-1,1,250,125",
+                "Magnum,1,-1,1,380,190",
+                "Derringer_Pink,1,-1,1,200,100",
+                "Derringer_Grey,1,-1,1,200,100",
+                "Derringer_Black,1,-1,1,200,100"
             ]
         },
         {
@@ -285,7 +333,11 @@
                 "Mosin9130,1,-1,1,400,200",
                 "CZ527,1,-1,1,500,250",
                 "Winchester70,1,-1,1,500,250",
-                "SKS,1,-1,1,600,300"
+                "SKS,1,-1,1,600,300",
+                "Repeater,1,-1,1,450,225",
+                "Scout,1,-1,1,550,275",
+                "Trumpet,1,-1,1,400,200",
+                "Vikhr,1,-1,1,650,325"
             ]
         },
         {
@@ -302,7 +354,8 @@
                 "CZ61,1,-1,1,700,300",
                 "UMP45,1,-1,1,800,350",
                 "MP5K,1,-1,1,1000,450",
-                "AKS74U,1,-1,1,1100,600"
+                "AKS74U,1,-1,1,1100,600",
+                "PP19,1,-1,1,900,450"
             ]
         },
         {
@@ -312,7 +365,12 @@
                 "AKM,1,-1,1,1500,750",
                 "AK101,1,-1,1,1500,750",
                 "AK74,1,-1,1,1600,750",
-                "M4A1,1,-1,1,1500,750"
+                "M4A1,1,-1,1,1500,750",
+                "M16A2,1,-1,1,1600,800",
+                "Aug,1,-1,1,1800,900",
+                "AugShort,1,-1,1,1700,850",
+                "FAMAS,1,-1,1,1750,875",
+                "ASVAL,1,-1,1,1800,900"
             ]
         },
         {
@@ -320,7 +378,9 @@
             "Products": [
                 "VSS,1,-1,1,1600,960",
                 "B95,1,-1,1,1700,1100",
-                "SVD,1,-1,1,2000,1200"
+                "SVD,1,-1,1,2000,1200",
+                "Scout,1,-1,1,550,275",
+                "Vikhr,1,-1,1,650,325"
             ]
         },
         {
@@ -335,7 +395,9 @@
                 "M18SmokeGrenade_White,1,-1,1,300,100",
                 "RDG2SmokeGrenade_Black,1,-1,1,300,100",
                 "RDG2SmokeGrenade_White,1,-1,1,300,100",
-                "FlashGrenade,1,-1,1,300,100"
+                "FlashGrenade,1,-1,1,300,100",
+                "LandMineTrap,1,-1,1,400,150",
+                "ClaymoreMine,1,-1,1,500,200"
             ]
         },
         {
@@ -380,7 +442,14 @@
                 "AmmoBox_545x39Tracer_20Rnd,1,-1,0,160,80",
                 "AmmoBox_556x45Tracer_20Rnd,1,-1,0,160,80",
                 "AmmoBox_762x39Tracer_20Rnd,1,-1,0,160,80",
-                "AmmoBox_762x54Tracer_20Rnd,1,-1,0,400,200"
+                "AmmoBox_762x54Tracer_20Rnd,1,-1,0,400,200",
+                "Ammo_357,1,-1,1,2,1",
+                "Ammo_12gaRubberSlug,1,-1,1,3,1",
+                "Ammo_HuntingBolt,1,-1,1,8,4",
+                "Ammo_ImprovisedBolt_1,1,-1,1,5,2",
+                "Ammo_ImprovisedBolt_2,1,-1,1,6,3",
+                "AmmoBox_12gaRubberSlug_10Rnd,1,-1,0,28,14",
+                "AmmoBox_357_20Rnd,1,-1,0,40,20"
             ]
         },
         {
@@ -392,6 +461,7 @@
                 "Mag_MKII_10Rnd,1,-1,0,40,20",
                 "Mag_1911_7Rnd,1,-1,0,40,20",
                 "Mag_FNX45_15Rnd,1,-1,0,40,20",
+                "Mag_Deagle_9rnd,1,-1,0,50,25",
                 "Mag_CZ527_5rnd,1,-1,0,60,30",
                 "Mag_CZ61_20Rnd,1,-1,0,100,50",
                 "Mag_UMP_25Rnd,1,-1,0,150,75",
@@ -413,7 +483,14 @@
                 "Mag_CMAG_40Rnd,1,-1,0,300,150",
                 "Mag_VSS_10Rnd,1,-1,0,220,110",
                 "Mag_SVD_10Rnd,1,-1,0,250,125",
-                "Mag_308WinSnaploader_2Rnd,1,-1,0,250,125"
+                "Mag_308WinSnaploader_2Rnd,1,-1,0,250,125",
+                "Mag_357Speedloader_6Rnd,1,-1,0,45,22",
+                "Mag_Scout_5Rnd,1,-1,0,80,40",
+                "Mag_SSG82_5rnd,1,-1,0,90,45",
+                "Mag_VAL_20Rnd,1,-1,0,220,110",
+                "Mag_Vikhr_30Rnd,1,-1,0,220,110",
+                "Mag_FAMAS_25Rnd,1,-1,0,220,110",
+                "Mag_Aug_30Rnd,1,-1,0,220,110"
             ]
         },
         {
@@ -670,7 +747,12 @@
                 "Ssh68Helmet,1,-1,0,250,80",
                 "BallisticHelmet_UN,1,-1,0,250,80",
                 "BallisticHelmet_Black,1,-1,0,300,100",
-                "BallisticHelmet_Green,1,-1,0,350,110"
+                "BallisticHelmet_Green,1,-1,0,350,110",
+                "BallisticHelmet_BDU,1,-1,0,320,105",
+                "BallisticHelmet_Desert,1,-1,0,320,105",
+                "BallisticHelmet_Navy,1,-1,0,330,110",
+                "BallisticHelmet_Woodland,1,-1,0,330,110",
+                "BallisticHelmet_Winter,1,-1,0,340,115"
             ]
         },
         {
@@ -755,7 +837,20 @@
                 "SmershVest,1,-1,0,150,50",
                 "HighCapacityVest_Black,1,-1,0,200,60",
                 "HighCapacityVest_Olive,1,-1,0,230,75",
-                "PlateCarrierVest,1,-1,0,250,80"
+                "PlateCarrierVest,1,-1,0,250,80",
+                "PlateCarrierVest_Black,1,-1,0,280,90",
+                "PlateCarrierVest_Green,1,-1,0,280,90",
+                "PlateCarrierVest_Camo,1,-1,0,300,100",
+                "PlateCarrierVest_Winter,1,-1,0,300,100",
+                "PlateCarrierHolster,1,-1,0,40,20",
+                "PlateCarrierHolster_Black,1,-1,0,45,22",
+                "PlateCarrierHolster_Green,1,-1,0,45,22",
+                "PlateCarrierHolster_Camo,1,-1,0,45,22",
+                "PlateCarrierPouches,1,-1,0,60,30",
+                "PlateCarrierPouches_Black,1,-1,0,65,32",
+                "PlateCarrierPouches_Green,1,-1,0,65,32",
+                "PlateCarrierPouches_Camo,1,-1,0,70,35",
+                "Chestplate,1,-1,0,350,120"
             ]
         },
         {
@@ -1261,6 +1356,297 @@
                 "Truck_01_Door_2_1_Orange,1,-1,0,500,180",
                 "Truck_01_Wheel,1,-1,0,600,120",
                 "Truck_01_WheelDouble,1,-1,0,1000,200"
+            ]
+        },
+        {
+            "CategoryName": "Cannabis Supplies",
+            "Products": [
+                "AC_EmptyBag,1,-1,350,140,0",
+                "AC_RollingPapers,1,-1,220,90,0",
+                "AC_RollingPapers_Green,1,-1,220,90,0",
+                "AC_RollingPapers_Silver,1,-1,240,95,0",
+                "AC_CigarettePack_Empty,1,-1,280,110,0",
+                "CP_PlasticRoll,1,-1,220,90,0",
+                "CP_Bagger,1,-1,2200,900,0",
+                "CP_PlasticWrapper,1,-1,2200,900,0",
+                "CP_Pouch,1,-1,2800,1100,0",
+                "CP_Workbench_Kit,1,-1,16000,7000,0",
+                "CP_CannabisSeedsPackSkunk,1,-1,800,0,0",
+                "CP_CannabisSeedsPackBlueGod,1,-1,1200,0,0",
+                "CP_CannabisSeedsPackPurpleKush,1,-1,1500,0,0",
+                "CP_CannabisSeedsPackNomad,1,-1,1800,0,0",
+                "CP_CannabisSeedsPackFuture,1,-1,2000,0,0",
+                "CP_CannabisSeedsPackStardawg,1,-1,2200,0,0",
+                "CP_CannabisSeedsPackS1,1,-1,2500,0,0",
+                "CP_CannabisSeedsPackBlackFrost,1,-1,3000,0,0",
+                "DP_TobaccoSeedsPack,1,-1,650,0,0"
+            ]
+        },
+        {
+            "CategoryName": "Cannabis Products",
+            "Products": [
+                "CP_JointPack_Skunk,1,-1,0,650,0",
+                "CP_CannabisBagSkunk,1,-1,0,280,0",
+                "CP_CannabisBrickSkunk,1,-1,0,4200,0",
+                "CP_JointPack_BlueGod,1,-1,0,1200,0",
+                "CP_CannabisBagBlueGod,1,-1,0,560,0",
+                "CP_CannabisBrickBlueGod,1,-1,0,8500,0",
+                "CP_JointPack_PurpleKush,1,-1,0,1750,0",
+                "CP_CannabisBagPurpleKush,1,-1,0,840,0",
+                "CP_CannabisBrickPurpleKush,1,-1,0,12500,0",
+                "CP_JointPack_Nomad,1,-1,0,2200,0",
+                "CP_CannabisBagNomad,1,-1,0,1100,0",
+                "CP_CannabisBrickNomad,1,-1,0,15500,0",
+                "CP_JointPack_Future,1,-1,0,2400,0",
+                "CP_CannabisBagFuture,1,-1,0,1150,0",
+                "CP_CannabisBrickFuture,1,-1,0,16000,0",
+                "CP_JointPack_Stardawg,1,-1,0,2600,0",
+                "CP_CannabisBagStardawg,1,-1,0,1200,0",
+                "CP_CannabisBrickStardawg,1,-1,0,17500,0",
+                "CP_JointPack_S1,1,-1,0,2800,0",
+                "CP_CannabisBagS1,1,-1,0,1250,0",
+                "CP_CannabisBrickS1,1,-1,0,18500,0",
+                "CP_JointPack_BlackFrost,1,-1,0,3200,0",
+                "CP_CannabisBagBlackFrost,1,-1,0,1400,0",
+                "CP_CannabisBrickBlackFrost,1,-1,0,22000,0",
+                "CP_Relief_Balm,1,-1,280,120,0",
+                "CigarettePack_Chernamorka,1,-1,120,55,0"
+            ]
+        },
+        {
+            "CategoryName": "Drugs",
+            "Products": [
+                "DP_CocaBag,1,-1,0,1150,0",
+                "DP_CocaBrick,1,-1,0,40000,0",
+                "DP_CocaSeedsPack,1,-1,2500,0,0",
+                "PsilocybeMushroom,1,-1,0,175,0",
+                "DP_CigarettePack_Chernamorka,1,-1,850,520,0",
+                "DP_CigarettePack_Merkur,1,-1,850,520,0",
+                "DP_CigarettePack_Partyzanka,1,-1,850,520,0"
+            ]
+        },
+        {
+            "CategoryName": "Agriculture",
+            "Products": [
+                "GardenLime,1,-1,0,25,12",
+                "PepperSeedsPack,1,-1,0,35,15",
+                "TomatoSeedsPack,1,-1,0,35,15",
+                "ZucchiniSeedsPack,1,-1,0,35,15",
+                "PumpkinSeedsPack,1,-1,0,45,18"
+            ]
+        },
+        {
+            "CategoryName": "More Food",
+            "Products": [
+                "CAN_DON_DEEZ_BBQ,1,-1,12,6,0",
+                "CAN_DON_DEEZ_CHILI,1,-1,12,6,0",
+                "CAN_DON_DEEZ_CURRY,1,-1,12,6,0",
+                "CAN_DON_DEEZ_PORKBEANS,1,-1,10,5,0",
+                "CAN_DON_FRUIT_Pineapple,1,-1,14,7,0",
+                "CAN_DON_FRUIT_Mandarin,1,-1,12,6,0",
+                "CAN_DON_FRUIT_Strawberry,1,-1,12,6,0",
+                "CAN_DON_FRUIT_Apricot,1,-1,12,6,0",
+                "CAN_DON_FRUIT_Cocktail,1,-1,14,7,0",
+                "CAN_DON_PeaStew,1,-1,14,7,0",
+                "CAN_DON_CabbageStew,1,-1,14,7,0",
+                "CAN_DON_Ravioli,1,-1,16,8,0",
+                "CAN_DON_FrankBeans,1,-1,12,6,0",
+                "CAN_DON_LaportoSardines,1,-1,10,5,0",
+                "CAN_DON_CheeseMac,1,-1,14,7,0",
+                "CAN_DON_BuckwheatBeef,1,-1,16,8,0",
+                "CAN_DON_Tomato,1,-1,8,4,0",
+                "CAN_DON_RoastBeef,1,-1,18,9,0",
+                "CAN_DON_BorschCabbage,1,-1,14,7,0",
+                "CAN_DON_ChickenSoup,1,-1,14,7,0",
+                "CAN_DON_TomatoSoup,1,-1,12,6,0",
+                "CAN_DON_VegetableSoup,1,-1,12,6,0",
+                "CAN_DON_Blackberry,1,-1,10,5,0",
+                "CAN_DON_Blueberry,1,-1,10,5,0",
+                "CAN_DON_Raspberry,1,-1,10,5,0",
+                "CAN_DON_Strawberry,1,-1,10,5,0",
+                "FoodCan_100g_DON_Lunchmeat_MRE,1,-1,16,8,0",
+                "FoodCan_100g_DON_LiverPate,1,-1,14,7,0",
+                "FoodCan_100g_DON_SpicyBreadspread,1,-1,12,6,0",
+                "MidCan_DON_KidneyBeans,1,-1,10,5,0",
+                "MidCan_DON_VegetableMix,1,-1,10,5,0",
+                "MidCan_DON_MushroomChampignons,1,-1,10,5,0"
+            ]
+        },
+        {
+            "CategoryName": "More Drinks",
+            "Products": [
+                "SodaCan_DON_NOTACOLA_ZERO,1,-1,8,4,0",
+                "SodaCan_DON_NOTACOLA_LIGHT,1,-1,8,4,0",
+                "SodaCan_DON_DRPOPPOR,1,-1,8,4,0",
+                "SodaCan_DON_Fronta_Grape,1,-1,8,4,0",
+                "SodaCan_DON_Fronta_Strawberry,1,-1,8,4,0",
+                "SodaCan_DON_Zup,1,-1,8,4,0",
+                "SodaCan_DON_PIPSI_ZERO,1,-1,8,4,0",
+                "SodaCan_DON_PIPSI_DIET,1,-1,8,4,0",
+                "SodaCan_DON_PIPBeer,1,-1,12,6,0",
+                "SodaCan_DON_PivoBeer,1,-1,12,6,0",
+                "SodaCan_DON_ZlutaKlasik,1,-1,8,4,0",
+                "SodaCanBig_DON_STRETCHER,1,-1,14,7,0",
+                "SodaCanBig_DON_STRETCHER_Mango,1,-1,14,7,0"
+            ]
+        },
+        {
+            "CategoryName": "Advanced Optics",
+            "Products": [
+                "AD_RMR_LM,1,-1,1,1100,380",
+                "AD_RMR_TM,1,-1,1,1100,380",
+                "AD_ACOG,1,-1,1,1200,420",
+                "AD_ACOG_RMR,1,-1,1,1450,500",
+                "AD_XPS34,1,-1,1,1250,430",
+                "AD_XPS34_HHS,1,-1,1,1550,540",
+                "AD_OKP7,1,-1,1,950,330",
+                "AD_Pilad,1,-1,1,750,260",
+                "AD_SpecterDR,1,-1,1,1650,580",
+                "AD_MRS,1,-1,1,1350,470",
+                "AD_DHF5,1,-1,1,1400,490",
+                "AD_NFATACR,1,-1,1,2200,780",
+                "AD_LeupoldMk4,1,-1,1,2400,850",
+                "AD_PVS4,1,-1,1,2800,980",
+                "AD_MosinMount,1,-1,1,850,300",
+                "AD_B13Mount,1,-1,1,850,300"
+            ]
+        },
+        {
+            "CategoryName": "Fishing",
+            "Products": [
+                "FishingRod,1,-1,0,120,50",
+                "Hook,1,-1,0,8,3",
+                "WoodenHook,1,-1,0,5,2",
+                "BoneHook,1,-1,0,6,2",
+                "Jig,1,-1,0,15,6",
+                "Carp,1,-1,0,45,18",
+                "Mackerel,1,-1,0,55,22",
+                "Sardines,1,-1,0,35,14",
+                "SteelheadTrout,1,-1,0,75,30",
+                "WalleyePollock,1,-1,0,65,26",
+                "Shrimp,1,-1,0,40,16"
+            ]
+        },
+        {
+            "CategoryName": "Building & Security",
+            "Products": [
+                "CodeLock,1,-1,1,3200,1100",
+                "CombinationLock,1,-1,0,450,180",
+                "CombinationLock4,1,-1,0,650,260",
+                "BarbedWire,1,-1,0,120,45",
+                "MetalWire,1,-1,0,85,35",
+                "CamoNet,1,-1,0,280,110",
+                "Rope,1,-1,0,45,18",
+                "DuctTape,1,-1,0,35,14",
+                "Hacksaw,1,-1,0,95,38",
+                "Pliers,1,-1,0,55,22",
+                "Shovel,1,-1,0,75,30",
+                "Pickaxe,1,-1,0,180,70",
+                "HDSN_BreachingCharge,1,-1,1,4500,0",
+                "HDSN_BreachingChargeHeavy,1,-1,1,6500,0",
+                "Flag_Chernarus,1,-1,0,180,60",
+                "Flag_Chedaki,1,-1,0,180,60",
+                "Flag_Bear,1,-1,0,180,60",
+                "Flag_Wolf,1,-1,0,180,60",
+                "Flag_Pirates,1,-1,0,180,60",
+                "NailBox,1,-1,0,85,28",
+                "MetalPlate,1,-1,0,120,40",
+                "WoodenPlank,1,-1,0,18,6",
+                "Plywood,1,-1,0,35,12",
+                "Hammer,1,-1,0,45,15",
+                "Hatchet,1,-1,0,65,22",
+                "SledgeHammer,1,-1,0,120,40",
+                "HandSaw,1,-1,0,55,18",
+                "Whetstone,1,-1,0,28,10"
+            ]
+        },
+        {
+            "CategoryName": "Base Building Plus",
+            "Products": [
+                "BBP_Blueprint,1,-1,180,55,0",
+                "BBP_TapeMeasure,1,-1,55,18,0",
+                "BBP_Workbench_Kit,1,-1,2400,850,0",
+                "BBP_Cement_Mixer_Kit,1,-1,9500,3200,0",
+                "BBP_Step_Ladder_Kit,1,-1,320,105,0",
+                "BBP_Foundation_Kit,1,-1,520,175,0",
+                "BBP_Triangle_Foundation_Kit,1,-1,480,160,0",
+                "BBP_Pillar_Kit,1,-1,220,70,0",
+                "BBP_Wall_Kit,1,-1,420,140,0",
+                "BBP_Half_Wall_Kit,1,-1,380,125,0",
+                "BBP_Slope_Wall_Kit,1,-1,450,150,0",
+                "BBP_Floor_Kit,1,-1,400,130,0",
+                "BBP_Triangle_Floor_Kit,1,-1,420,140,0",
+                "BBP_Floor_Mesh_Kit,1,-1,350,115,0",
+                "BBP_Roof_Kit,1,-1,400,130,0",
+                "BBP_Triangle_Roof_Kit,1,-1,420,140,0",
+                "BBP_Slope_Roof_Kit,1,-1,440,145,0",
+                "BBP_Hanger_Roof_Kit,1,-1,460,155,0",
+                "BBP_Door_Kit,1,-1,380,125,0",
+                "BBP_Window_Kit,1,-1,360,120,0",
+                "BBP_Gate_Kit,1,-1,1250,420,0",
+                "BBP_SGate_Kit,1,-1,980,330,0",
+                "BBP_Mesh_Gate_Kit,1,-1,720,240,0",
+                "BBP_Stair_Kit,1,-1,520,175,0",
+                "BBP_Metal_Stair_Kit,1,-1,680,225,0",
+                "BBP_Ramp_Kit,1,-1,480,160,0",
+                "BBP_Roof_Hatch_Kit,1,-1,420,140,0",
+                "BBP_Floor_Hatch_Kit,1,-1,440,145,0",
+                "BBP_Barbwire_Fence_Kit,1,-1,280,95,0",
+                "BBP_Mesh_Fence_Kit,1,-1,320,105,0",
+                "BBP_Cement,1,-1,200,65,0",
+                "BBP_Mortar_Mix,1,-1,130,42,0",
+                "BBP_Concrete_Brick_Pile,1,-1,95,32,0"
+            ]
+        },
+        {
+            "CategoryName": "Building Fortifications",
+            "Products": [
+                "BF_SlottedPlank,1,-1,0,22,8",
+                "BF_DoorBarricadeKit,1,-1,380,125,0",
+                "BF_WindowBarricadeKit,1,-1,300,100,0",
+                "BF_WindowBarricadeMedKit,1,-1,450,150,0",
+                "BF_DoubleDoorBarricadeKit,1,-1,580,190,0"
+            ]
+        },
+        {
+            "CategoryName": "Containers & Storage",
+            "Products": [
+                "ShelterKit,1,-1,0,85,28",
+                "FenceKit,1,-1,0,120,40",
+                "WatchtowerKit,1,-1,0,450,150",
+                "SmallProtectorCase,1,-1,320,105,0",
+                "ProtectorCase,1,-1,480,160,0",
+                "AmmoBox,1,-1,95,32,0",
+                "WoodenCrate,1,-1,140,48,0",
+                "SeaChest,1,-1,720,240,0",
+                "Barrel_Green,1,-1,420,140,0",
+                "Barrel_Blue,1,-1,420,140,0",
+                "Barrel_Red,1,-1,420,140,0",
+                "Barrel_Yellow,1,-1,420,140,0",
+                "BarrelHoles_Green,1,-1,380,125,0",
+                "MediumTent,1,-1,1400,480,0",
+                "LargeTent,1,-1,2400,800,0",
+                "CarTent,1,-1,2000,680,0",
+                "PartyTent,1,-1,1600,540,0",
+                "PartyTent_Blue,1,-1,1600,540,0",
+                "PartyTent_Brown,1,-1,1600,540,0",
+                "PartyTent_Lunapark,1,-1,1600,540,0"
+            ]
+        },
+        {
+            "CategoryName": "Delta Force Medical",
+            "Products": [
+                "My_DF_Medical_Injection_Pro_Orange,1,-1,480,0,0",
+                "My_DF_Medical_Painkiller,1,-1,340,0,0",
+                "My_DF_Medical_PainReliever,1,-1,360,0,0",
+                "My_DF_Medical_Advanced_MedicalKit,1,-1,880,420,0",
+                "My_DF_Medical_Tactical_SurgicalKit,1,-1,1250,620,0",
+                "My_DF_Medical_Little_medikit,1,-1,400,185,0",
+                "My_DF_Medical_Medicalkit,1,-1,450,210,0",
+                "My_DF_Medical_Field_MedicalKit,1,-1,500,235,0",
+                "My_DF_Medical_Epinephrine,1,-1,520,0,0",
+                "My_DF_Medical_BloodKit,1,-1,420,0,0",
+                "My_DF_Medical_CAT,1,-1,380,0,0"
             ]
         }
     ]

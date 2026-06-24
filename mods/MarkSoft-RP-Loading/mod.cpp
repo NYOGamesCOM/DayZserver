@@ -1,0 +1,10 @@
+name = "MarkSoft RP Loading Screen";
+picture = "LoadingScreen/GUI/logo.edds";
+logo = "LoadingScreen/GUI/logo.edds";
+logoSmall = "LoadingScreen/GUI/logo.edds";
+logoOver = "LoadingScreen/GUI/logo.edds";
+tooltip = "MarkSoft DayZ Roleplay — custom login and loading screen";
+overview = "Custom login queue, loading screen backgrounds, and RP tips for MarkSoft DayZ Roleplay. Based on the Expansion Community-Loading-Screen template.";
+action = "https://github.com/NYOGamesCOM/DayZserver";
+author = "MarkSoft";
+version = "1.0.0";

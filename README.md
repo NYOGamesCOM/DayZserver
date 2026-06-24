@@ -2,7 +2,9 @@
 
 A **C language** server manager that installs a DayZ dedicated server on Windows with popular Steam Workshop mods and boosted loot across Chernarus.
 
-Install location: `C:\workplace\dayz\server`
+**Download:** [Latest release](https://github.com/NYOGamesCOM/DayZserver/releases/latest) · **Source:** [github.com/NYOGamesCOM/DayZserver](https://github.com/NYOGamesCOM/DayZserver) · **Landing page:** enable GitHub Pages from the `landing/` folder (see below)
+
+Install location: `C:\workplace\dayz\server` (default when run from the repo)
 
 ## Quick Start
 
@@ -13,6 +15,39 @@ Double-click **`DayZServerManager.exe`** (or `dayz_server.exe`) — no command l
 3. Join in DayZ Launcher: Direct Connect → `127.0.0.1:2302`
 
 Use **Settings** to edit hostname, port, and loot multiplier in `config\server.conf`.
+
+## Releases
+
+Tagged pushes to GitHub build a Windows zip automatically:
+
+```bat
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The [Release workflow](.github/workflows/release.yml) uploads `DayZServerManager-win64.zip` (exe + sample config + quick start).
+
+You can also trigger a release manually from **Actions → Release → Run workflow**.
+
+## GitHub Pages (landing site)
+
+The marketing site lives in [`landing/`](landing/). On push to `main`, [`.github/workflows/pages.yml`](.github/workflows/pages.yml) deploys it to GitHub Pages.
+
+One-time repo setup: **Settings → Pages → Build and deployment → GitHub Actions**.
+
+## Screenshots
+
+Real UI captures (also in [`landing/assets/`](landing/assets/)):
+
+| Dashboard | Workshop |
+|-----------|----------|
+| ![Dashboard](landing/assets/screenshot-dashboard.png) | ![Workshop](landing/assets/screenshot-workshop.png) |
+
+| Settings | Activity Log |
+|----------|----------------|
+| ![Settings](landing/assets/screenshot-settings.png) | ![Activity Log](landing/assets/screenshot-activity-log.png) |
+
+Full gallery and download links: open [`landing/index.html`](landing/index.html) locally or the GitHub Pages site after deploy.
 
 ## Commands
 
@@ -107,10 +142,12 @@ dayz/
 ├── include/dayz_server.h   # Shared headers
 ├── src/                    # C source (main, config, mods, loot, steamcmd, server)
 ├── config/server.conf      # Server settings
+├── landing/assets/         # App screenshots (PNG) for README + GitHub Pages
 ├── build.bat               # Build script
+├── CLAUDE.md               # Guide for Claude Code / AI assistants
 ├── dayz_server.exe         # Built manager (after build.bat)
-├── steamcmd/               # SteamCMD (separate from server files)
-└── server/                 # DayZ server files (created by install)
+├── steamcmd/               # SteamCMD (gitignored, created by install)
+└── server/                 # DayZ server files (gitignored, created by install)
     ├── DayZServer_x64.exe
     ├── @CF/ @BaseBuildingPlus/ ... (mods)
     ├── start_server.bat
@@ -136,3 +173,11 @@ cmake --build . --config Release
 - First `install` downloads the full DayZ server (~5 GB) plus mods — allow 20–40 minutes.
 - Set `admin_password` in config before going public.
 - For DayZ Expansion (helicopters, traders, missions), add Expansion modules manually — they require a custom mission template (`Expansion.ChernarusPlus`).
+
+## Credits
+
+| | |
+|---|---|
+| **Author** | [MarkSoft](https://github.com/NYOGamesCOM) |
+| **Code helper** | [Claude Code](https://claude.ai/code) — AI-assisted development (manager features, roleplay deploy, landing page, docs) |
+| **License** | See repository license; not affiliated with Bohemia Interactive |

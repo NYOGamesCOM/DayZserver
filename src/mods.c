@@ -65,7 +65,7 @@ int mods_load_defaults(ModList *list)
     add_mod(list, "VanillaPlusPlusMap", "1623711988", "In-game map with position & markers (M key)", false);
 
     /* Building & security */
-    add_mod(list, "BuilderItems", "1566911165", "Extra building parts", false);
+    add_mod(list, "BuilderItems", "1565871491", "Extra building parts", false);
     add_mod(list, "BaseBuildingPlus", "1710977250", "Advanced base building", false);
     add_mod(list, "Breachingcharge", "1827241477", "C4 raiding for bases & BBP walls", false);
     add_mod(list, "Code Lock", "1646187754", "Combination locks for doors/gates", false);
@@ -525,6 +525,12 @@ static int mods_launch_priority(const ModEntry *entry)
     }
     if (strcmp(entry->folder, "CannabisPlus") == 0) {
         return 91;
+    }
+    if (strcmp(entry->folder, "MarkSoft-RP-Loading") == 0) {
+        return 999;
+    }
+    if (strcmp(entry->folder, "MarkSoft-TraderPos") == 0) {
+        return 998;
     }
     return 500;
 }

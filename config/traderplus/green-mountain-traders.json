@@ -1,0 +1,409 @@
+{
+    "Traders":  [
+                    {
+                        "Id":  0,
+                        "Name":  "TraderPlusSign",
+                        "GivenName":  "Marie",
+                        "Role":  "Food Trader",
+                        "Position":  [
+                                         3712.5,
+                                         402.012,
+                                         6003.95
+                                     ],
+                        "Orientation":  [
+                                            54.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "Clothes":  [
+
+                                    ]
+                    },
+                    {
+                        "Id":  1,
+                        "Name":  "SurvivorM_Jose",
+                        "GivenName":  "Kevin",
+                        "Role":  "Weapon Trader",
+                        "Position":  [
+                                         3710.63,
+                                         402.012,
+                                         5981.83
+                                     ],
+                        "Orientation":  [
+                                            325.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "Clothes":  [
+                                        "FirefighterAxe",
+                                        "SVD",
+                                        "M4A1",
+                                        "M4_RISHndgrd",
+                                        "Universallight",
+                                        "M4_OEBttstck",
+                                        "OMNOGloves_Brown",
+                                        "GorkaHelmet",
+                                        "PlateCarrierVest",
+                                        "GorkaEJacket_Autumn",
+                                        "GorkaPants_Autumn",
+                                        "CombatBoots_Black",
+                                        "Balaclava3Holes_Black",
+                                        "AliceBag_Black"
+                                    ]
+                    },
+                    {
+                        "Id":  2,
+                        "Name":  "TraderPlusSign",
+                        "GivenName":  "Bob",
+                        "Role":  "Tool Trader",
+                        "Position":  [
+                                         3713.11,
+                                         402.012,
+                                         5983.91
+                                     ],
+                        "Orientation":  [
+                                            145.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "Clothes":  [
+
+                                    ]
+                    },
+                    {
+                        "Id":  3,
+                        "Name":  "SurvivorM_Peter",
+                        "GivenName":  "John",
+                        "Role":  "Clothes Trader",
+                        "Position":  [
+                                         3686.55,
+                                         402.012,
+                                         5999.54
+                                     ],
+                        "Orientation":  [
+                                            65.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "Clothes":  [
+                                        "ManSuit_DarkGrey",
+                                        "DressShoes_Black",
+                                        "SlacksPants_Black",
+                                        "SportGlasses_Black"
+                                    ]
+                    },
+                    {
+                        "Id":  4,
+                        "Name":  "TraderPlusSign",
+                        "GivenName":  "Pablo",
+                        "Role":  "Car Trader",
+                        "Position":  [
+                                         3707.35,
+                                         402.012,
+                                         6011.95
+                                     ],
+                        "Orientation":  [
+                                            54.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "Clothes":  [
+
+                                    ]
+                    },
+                    {
+                        "Id":  -2,
+                        "Name":  "TraderPlus_BANK_ATM",
+                        "GivenName":  "ATM",
+                        "Role":  "ATM",
+                        "Position":  [
+                                         3713.0,
+                                         402.012,
+                                         6001.0
+                                     ],
+                        "Orientation":  [
+                                            -37.0,
+                                            0.0,
+                                            0.0
+                                        ],
+                        "Clothes":  [
+
+                                    ]
+                    }
+                ],
+    "TraderObjects":  [
+                          {
+                              "ObjectName":  "bldr_Misc_CrashBarrier",
+                              "Position":  [
+                                               3726.0,
+                                               401.27,
+                                               5971.0
+                                           ],
+                              "Orientation":  [
+                                                  -33.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "bldr_Misc_CrashBarrier",
+                              "Position":  [
+                                               3721.0,
+                                               401.37,
+                                               5978.0
+                                           ],
+                              "Orientation":  [
+                                                  147.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "bldr_Misc_RoadBarrier",
+                              "Position":  [
+                                               3627.20,
+                                               402.27,
+                                               6051.09
+                                           ],
+                              "Orientation":  [
+                                                  55.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "bldr_Wall_Barricade1_10",
+                              "Position":  [
+                                               3680.54,
+                                               401.49,
+                                               6085.67
+                                           ],
+                              "Orientation":  [
+                                                  144.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "bldr_Wall_Barricade1_4",
+                              "Position":  [
+                                               3705.19,
+                                               400.91,
+                                               5951.82
+                                           ],
+                              "Orientation":  [
+                                                  153.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "bldr_Misc_Barricade",
+                              "Position":  [
+                                               3703.26,
+                                               401.27,
+                                               5947.96
+                                           ],
+                              "Orientation":  [
+                                                  54.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "Land_Wreck_S1023_Blue",
+                              "Position":  [
+                                               3686.60,
+                                               402.00,
+                                               5955.34
+                                           ],
+                              "Orientation":  [
+                                                  -135.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "Land_Wreck_Lada_Red",
+                              "Position":  [
+                                               3688.54,
+                                               401.69,
+                                               5953.80
+                                           ],
+                              "Orientation":  [
+                                                  171.99954223632813,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "bldr_Wall_Barricade1_4",
+                              "Position":  [
+                                               3683.51,
+                                               401.09,
+                                               5957.21
+                                           ],
+                              "Orientation":  [
+                                                  63.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "bldr_Wall_Barricade1_10",
+                              "Position":  [
+                                               3699.34,
+                                               401.35,
+                                               6091.33
+                                           ],
+                              "Orientation":  [
+                                                  54.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "bldr_Wall_Barricade1_4",
+                              "Position":  [
+                                               3683.51,
+                                               401.09,
+                                               5957.21
+                                           ],
+                              "Orientation":  [
+                                                  63.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "bldr_hbarrier_4m",
+                              "Position":  [
+                                               3754.19,
+                                               401.06,
+                                               5984.56
+                                           ],
+                              "Orientation":  [
+                                                  -36.00001525878906,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "bldr_hbarrier_4m",
+                              "Position":  [
+                                               3744.04,
+                                               401.58,
+                                               5977.68
+                                           ],
+                              "Orientation":  [
+                                                  -36.00001525878906,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "bldr_hbarrier_4m",
+                              "Position":  [
+                                               3746.80,
+                                               401.44,
+                                               5978.15
+                                           ],
+                              "Orientation":  [
+                                                  53.900001525878909,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "bldr_hbarrier_4m",
+                              "Position":  [
+                                               3752.88,
+                                               401.11,
+                                               5982.07
+                                           ],
+                              "Orientation":  [
+                                                  53.900001525878909,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "Land_City_Stand_FastFood",
+                              "Position":  [
+                                               3684.31,
+                                               403.05,
+                                               5998.05
+                                           ],
+                              "Orientation":  [
+                                                  -117.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "Land_Misc_TrailRoof_Small",
+                              "Position":  [
+                                               3688.80,
+                                               402.55,
+                                               5994.20
+                                           ],
+                              "Orientation":  [
+                                                  62.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "Land_Misc_TrailRoof_Small",
+                              "Position":  [
+                                               3690.97,
+                                               402.55,
+                                               5990.07
+                                           ],
+                              "Orientation":  [
+                                                  62.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "Land_Misc_Well_Pump_Yellow",
+                              "Position":  [
+                                               3700.85,
+                                               401.88,
+                                               5999.23
+                                           ],
+                              "Orientation":  [
+                                                  126.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "Land_Garage_Office",
+                              "Position":  [
+                                               3717.70,
+                                               411.24,
+                                               6130.93
+                                           ],
+                              "Orientation":  [
+                                                  0.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          },
+                          {
+                              "ObjectName":  "Land_Garage_Small",
+                              "Position":  [
+                                               3705.80,
+                                               402.45,
+                                               6012.27
+                                           ],
+                              "Orientation":  [
+                                                  50.0,
+                                                  0.0,
+                                                  0.0
+                                              ]
+                          }
+                      ]
+}

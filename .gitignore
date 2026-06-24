@@ -15,3 +15,10 @@ server_clean_test/
 # IDE
 .vs/
 .vscode/
+
+# Temp mod clones
+mods/_Community-Loading-Screen-tmp/
+mods/_ExpansionCustomLoadingScreen-tmp/
+
+# Mod signing (never commit private keys)
+mods/MarkSoft-RP-Loading/keys/*.biprivatekey
