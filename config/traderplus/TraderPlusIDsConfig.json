@@ -11,7 +11,11 @@
                 "Drinks",
                 "Medical Supplies",
                 "Medications",
-                "Money Exchange"
+                "Cannabis Products",
+                "Drugs",
+                "Cannabis Supplies",
+                "Agriculture",
+                "Fishing"
             ],
             "LicencesRequired": [],
             "CurrenciesAccepted": []
@@ -43,13 +47,18 @@
         {
             "Id": 2,
             "Categories": [
-                "Tools",
-                "Heavy Tools",
+                "Tools (small)",
+                "Tools (big)",
                 "Electronics",
                 "Fire & Lights",
                 "Cooking & Hunting Supplies",
                 "Hardware Supplies",
-                "Seeds & Lime"
+                "Seeds & Lime",
+                "Cannabis Supplies",
+                "Agriculture",
+                "Fishing",
+                "Building & Security",
+                "Containers & Storage"
             ],
             "LicencesRequired": [],
             "CurrenciesAccepted": []
@@ -82,8 +91,6 @@
             "Id": 4,
             "Categories": [
                 "Vehicles",
-                "RaG Vehicles",
-                "Expansion Vehicles",
                 "Vehicle Parts"
             ],
             "LicencesRequired": [],
@@ -99,7 +106,11 @@
                 "Drinks",
                 "Medical Supplies",
                 "Medications",
-                "Money Exchange"
+                "Cannabis Products",
+                "Drugs",
+                "Cannabis Supplies",
+                "Agriculture",
+                "Fishing"
             ],
             "LicencesRequired": [],
             "CurrenciesAccepted": []
@@ -131,13 +142,18 @@
         {
             "Id": 12,
             "Categories": [
-                "Tools",
-                "Heavy Tools",
+                "Tools (small)",
+                "Tools (big)",
                 "Electronics",
                 "Fire & Lights",
                 "Cooking & Hunting Supplies",
                 "Hardware Supplies",
-                "Seeds & Lime"
+                "Seeds & Lime",
+                "Cannabis Supplies",
+                "Agriculture",
+                "Fishing",
+                "Building & Security",
+                "Containers & Storage"
             ],
             "LicencesRequired": [],
             "CurrenciesAccepted": []
@@ -170,8 +186,6 @@
             "Id": 14,
             "Categories": [
                 "Vehicles",
-                "RaG Vehicles",
-                "Expansion Vehicles",
                 "Vehicle Parts"
             ],
             "LicencesRequired": [],
@@ -187,7 +201,11 @@
                 "Drinks",
                 "Medical Supplies",
                 "Medications",
-                "Money Exchange"
+                "Cannabis Products",
+                "Drugs",
+                "Cannabis Supplies",
+                "Agriculture",
+                "Fishing"
             ],
             "LicencesRequired": [],
             "CurrenciesAccepted": []
@@ -219,13 +237,18 @@
         {
             "Id": 22,
             "Categories": [
-                "Tools",
-                "Heavy Tools",
+                "Tools (small)",
+                "Tools (big)",
                 "Electronics",
                 "Fire & Lights",
                 "Cooking & Hunting Supplies",
                 "Hardware Supplies",
-                "Seeds & Lime"
+                "Seeds & Lime",
+                "Cannabis Supplies",
+                "Agriculture",
+                "Fishing",
+                "Building & Security",
+                "Containers & Storage"
             ],
             "LicencesRequired": [],
             "CurrenciesAccepted": []
@@ -258,8 +281,6 @@
             "Id": 24,
             "Categories": [
                 "Vehicles",
-                "RaG Vehicles",
-                "Expansion Vehicles",
                 "Vehicle Parts"
             ],
             "LicencesRequired": [],
@@ -275,7 +296,11 @@
                 "Drinks",
                 "Medical Supplies",
                 "Medications",
-                "Money Exchange"
+                "Cannabis Products",
+                "Drugs",
+                "Cannabis Supplies",
+                "Agriculture",
+                "Fishing"
             ],
             "LicencesRequired": [],
             "CurrenciesAccepted": []
@@ -307,13 +332,18 @@
         {
             "Id": 32,
             "Categories": [
-                "Tools",
-                "Heavy Tools",
+                "Tools (small)",
+                "Tools (big)",
                 "Electronics",
                 "Fire & Lights",
                 "Cooking & Hunting Supplies",
                 "Hardware Supplies",
-                "Seeds & Lime"
+                "Seeds & Lime",
+                "Cannabis Supplies",
+                "Agriculture",
+                "Fishing",
+                "Building & Security",
+                "Containers & Storage"
             ],
             "LicencesRequired": [],
             "CurrenciesAccepted": []
@@ -346,8 +376,6 @@
             "Id": 34,
             "Categories": [
                 "Vehicles",
-                "RaG Vehicles",
-                "Expansion Vehicles",
                 "Vehicle Parts"
             ],
             "LicencesRequired": [],
@@ -363,7 +391,11 @@
                 "Drinks",
                 "Medical Supplies",
                 "Medications",
-                "Money Exchange"
+                "Cannabis Products",
+                "Drugs",
+                "Cannabis Supplies",
+                "Agriculture",
+                "Fishing"
             ],
             "LicencesRequired": [],
             "CurrenciesAccepted": []
@@ -395,13 +427,18 @@
         {
             "Id": 42,
             "Categories": [
-                "Tools",
-                "Heavy Tools",
+                "Tools (small)",
+                "Tools (big)",
                 "Electronics",
                 "Fire & Lights",
                 "Cooking & Hunting Supplies",
                 "Hardware Supplies",
-                "Seeds & Lime"
+                "Seeds & Lime",
+                "Cannabis Supplies",
+                "Agriculture",
+                "Fishing",
+                "Building & Security",
+                "Containers & Storage"
             ],
             "LicencesRequired": [],
             "CurrenciesAccepted": []
@@ -434,8 +471,6 @@
             "Id": 44,
             "Categories": [
                 "Vehicles",
-                "RaG Vehicles",
-                "Expansion Vehicles",
                 "Vehicle Parts"
             ],
             "LicencesRequired": [],
@@ -451,7 +486,11 @@
                 "Drinks",
                 "Medical Supplies",
                 "Medications",
-                "Money Exchange"
+                "Cannabis Products",
+                "Drugs",
+                "Cannabis Supplies",
+                "Agriculture",
+                "Fishing"
             ],
             "LicencesRequired": [],
             "CurrenciesAccepted": []
@@ -483,13 +522,18 @@
         {
             "Id": 52,
             "Categories": [
-                "Tools",
-                "Heavy Tools",
+                "Tools (small)",
+                "Tools (big)",
                 "Electronics",
                 "Fire & Lights",
                 "Cooking & Hunting Supplies",
                 "Hardware Supplies",
-                "Seeds & Lime"
+                "Seeds & Lime",
+                "Cannabis Supplies",
+                "Agriculture",
+                "Fishing",
+                "Building & Security",
+                "Containers & Storage"
             ],
             "LicencesRequired": [],
             "CurrenciesAccepted": []
@@ -522,8 +566,6 @@
             "Id": 54,
             "Categories": [
                 "Vehicles",
-                "RaG Vehicles",
-                "Expansion Vehicles",
                 "Vehicle Parts"
             ],
             "LicencesRequired": [],

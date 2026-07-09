@@ -12,17 +12,17 @@
 	{
 		"m_Headline": "Economy & Vehicles",
 		"m_ImagePath": "",
-		"m_Description": "You start with bank cash on first TraderPlus use. Buy vehicles at Pablo — they spawn on the parking spot in front of him. Use the Garage button to retrieve stored vehicles."
+		"m_Description": "You start with 5,000 EUR in your TraderPlus bank on first use. Buy vehicles at Pablo — Euro only. Use the Garage button to retrieve stored vehicles."
 	},
 	{
-		"m_Headline": "PvE World, PvP Hotspots",
+		"m_Headline": "Full PvP Server",
 		"m_ImagePath": "",
-		"m_Description": "Most of the map is PvE. Military bases and airfields (NWAF, Tisy, NEAF, Balota, Zeleno, VMC, Kamensk) are PvP zones when PVEZ is enabled."
+		"m_Description": "Chernarus is full PvP. The only safe areas are TraderPlus trader hubs (map markers) — leaving a hub starts a 30-second countdown."
 	},
 	{
 		"m_Headline": "No RDM / No VDM",
 		"m_ImagePath": "",
-		"m_Description": "Random deathmatch and vehicle ramming outside PvP zones break RP. Combat needs context, a zone, or a clear in-character escalation."
+		"m_Description": "Random deathmatch and vehicle ramming break RP. Combat should have in-character context or a clear escalation."
 	},
 	{
 		"m_Headline": "Base Building",

@@ -69,7 +69,7 @@ Full gallery and download links: open [`landing/index.html`](landing/index.html)
 |---|-----|-------------|---------|
 | 1 | CF | 1559212036 | Community Framework (required) |
 | 2 | Dabs Framework | 2545327648 | Modding framework |
-| 3 | Community-Online-Tools | 1564026768 | Admin teleport, weather, spawn |
+| 3 | Community-Online-Tools | 1564026768 | Optional — disabled by default (use VPP instead) |
 | 4 | VPPAdminTools | 1828439124 | Full admin suite |
 | 5 | BuilderItems | 1566911165 | Extra building parts |
 | 6 | BaseBuildingPlus | 1710977250 | Advanced base building |
@@ -112,7 +112,8 @@ Allow `DayZServer_x64.exe` through Windows Firewall.
 After first start:
 
 - **VPP Admin Tools**: Add your Steam64 ID to `server\profiles\VPPAdminTools\Permissions\SuperAdmins\SuperAdmins.txt`
-- **Community Online Tools**: Create a JSON file in `server\profiles\PermissionsFramework\Players\` with your Steam ID
+
+Community Online Tools is disabled on this server (overlaps with VPP). Use VPP for teleport, spawn, weather, and player tools.
 
 Get your Steam64 ID at https://steamid.io/
 

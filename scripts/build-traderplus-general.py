@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+EURO_CURRENCIES = ROOT / "config" / "traderplus" / "currencies-euro.json"
 MOD_TEMPLATE = (
     ROOT
     / "server"
@@ -49,6 +50,9 @@ def main() -> None:
     config["UseGarageToTradeCar"] = 0
     config["IsReceiptTraderOnly"] = 0
     config["DisableHeightFailSafeForReceiptDeployment"] = 1
+
+    if EURO_CURRENCIES.is_file():
+        config["Currencies"] = json.loads(EURO_CURRENCIES.read_text(encoding="utf-8-sig"))
 
     OUT.write_text(
         json.dumps(config, indent=4, ensure_ascii=False) + "\n",

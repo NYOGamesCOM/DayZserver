@@ -88,11 +88,30 @@ static int server_copy_if_missing(const char *src, const char *dst)
 #endif
 }
 
-static int server_deploy_pvez_config(const ServerConfig *cfg)
+static bool server_mod_workshop_disabled(const ModList *list, const char *workshop_id)
+{
+    int i;
+
+    if (!list || !workshop_id || !workshop_id[0]) {
+        return true;
+    }
+    for (i = 0; i < list->count; i++) {
+        if (strcmp(list->entries[i].workshop_id, workshop_id) == 0) {
+            return !list->entries[i].enabled;
+        }
+    }
+    return true;
+}
+
+static int server_deploy_pvez_config(const ServerConfig *cfg, const ModList *list)
 {
     char template_dir[DAYZ_MAX_PATH];
     char dest_dir[DAYZ_MAX_PATH];
     char profiles[DAYZ_MAX_PATH];
+
+    if (server_mod_workshop_disabled(list, "2831742849")) {
+        return 0;
+    }
 
     snprintf(
         template_dir,
@@ -188,7 +207,7 @@ int server_prepare(const ServerConfig *cfg, const ModList *list)
     if (server_write_join_reference(cfg, list) != 0) {
         return -1;
     }
-    if (server_deploy_pvez_config(cfg) != 0) {
+    if (server_deploy_pvez_config(cfg, list) != 0) {
         return -1;
     }
     if (server_deploy_roleplay_config(cfg) != 0) {
@@ -257,8 +276,8 @@ int server_write_join_reference(const ServerConfig *cfg, const ModList *list)
         fprintf(fp, "\nROLEPLAY\n");
         fprintf(fp, "========\n");
         fprintf(fp, "Server rules: RULES.txt in this folder (also deployed on each Start).\n");
-        fprintf(fp, "Green Mountain traders (~3700 / 5990): Marie (food/licences), Kevin & John (NPCs), Pablo (vehicles).\n");
-        fprintf(fp, "Economy: TraderPlus bank. PvE map; PvP at military/airfield zones (PVEZ).\n");
+        fprintf(fp, "Green Mountain traders (~3700 / 5990): Marie, Kevin, Bob, John, Pablo (TraderPlus).\n");
+        fprintf(fp, "Economy: TraderPlus bank/ATM. Full PvP — safe zones only at trader hubs.\n");
     }
 
     fclose(fp);

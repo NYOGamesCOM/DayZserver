@@ -1,0 +1,496 @@
+{
+    "Traders": [
+        {
+            "TraderID": "MedicalTrader_001",
+            "DisplayName": "#STR_BLR_MEDICAL_TRADER",
+            "ObjectClass": "BLR_SurvivorF_Keiko",
+            "Position": [
+                3712.7470703125,
+                402.0,
+                5963.4140625
+            ],
+            "Orientation": [
+                -15.390000343322754,
+                0.0,
+                0.0
+            ],
+            "Categories": [
+                "Medical"
+            ],
+            "Appearance": {
+                "Headgear": "MedicalScrubsHat_Blue",
+                "HeadgearAttachments": [],
+                "Mask": "SurgicalMask",
+                "Glasses": "",
+                "Body": "MedicalScrubsShirt_Blue",
+                "Vest": "",
+                "VestAttachments": [],
+                "Backpack": "",
+                "Gloves": "SurgicalGloves_Blue",
+                "Pants": "MedicalScrubsPants_Blue",
+                "Shoes": "AthleticShoes_Black",
+                "Belt": "",
+                "BeltAttachments": []
+            },
+            "HandsItem": "ClearSyringe",
+            "HandsItemAttachments": [],
+            "IsP2PTrader": 0
+        },
+        {
+            "TraderID": "ConsumablesTrader_001",
+            "DisplayName": "#STR_BLR_CONSUMABLES_TRADER",
+            "ObjectClass": "BLR_SurvivorM_Mirek",
+            "Position": [
+                3706.876953125,
+                402.0,
+                5982.51708984375
+            ],
+            "Orientation": [
+                -104.91000366210938,
+                0.0,
+                0.0
+            ],
+            "Categories": [
+                "Drinks",
+                "Fruits_Vegtables",
+                "Food"
+            ],
+            "Appearance": {
+                "Headgear": "",
+                "HeadgearAttachments": [],
+                "Mask": "",
+                "Glasses": "",
+                "Body": "LabCoat",
+                "Vest": "",
+                "VestAttachments": [],
+                "Backpack": "",
+                "Gloves": "",
+                "Pants": "SlacksPants_Black",
+                "Shoes": "DressShoes_Black",
+                "Belt": "",
+                "BeltAttachments": []
+            },
+            "HandsItem": "",
+            "HandsItemAttachments": [],
+            "IsP2PTrader": 0
+        },
+        {
+            "TraderID": "ClothingTrader_001",
+            "DisplayName": "#STR_BLR_CLOTHING_TRADER",
+            "ObjectClass": "BLR_SurvivorF_Maria",
+            "Position": [
+                3691.677001953125,
+                402.0,
+                5982.93115234375
+            ],
+            "Orientation": [
+                73.2300033569336,
+                0.0,
+                0.0
+            ],
+            "Categories": [
+                "Gloves",
+                "Shoes",
+                "Hats",
+                "Shirts",
+                "Pants",
+                "Jackets"
+            ],
+            "Appearance": {
+                "Headgear": "",
+                "HeadgearAttachments": [],
+                "Mask": "",
+                "Glasses": "AviatorGlasses",
+                "Body": "RidersJacket_Black",
+                "Vest": "",
+                "VestAttachments": [],
+                "Backpack": "",
+                "Gloves": "TacticalGloves_Black",
+                "Pants": "Jeans_Black",
+                "Shoes": "MilitaryBoots_Black",
+                "Belt": "",
+                "BeltAttachments": []
+            },
+            "HandsItem": "",
+            "HandsItemAttachments": [],
+            "IsP2PTrader": 0
+        },
+        {
+            "TraderID": "GearTrader_001",
+            "DisplayName": "#STR_BLR_GEAR_TRADER",
+            "ObjectClass": "BLR_SurvivorF_Linda",
+            "Position": [
+                3693.825927734375,
+                402.0,
+                5976.76806640625
+            ],
+            "Orientation": [
+                72.0,
+                0.0,
+                0.0
+            ],
+            "Categories": [
+                "Armbands",
+                "Belts",
+                "Eyewear",
+                "Ghillies",
+                "Masks",
+                "Helmets",
+                "Holsters_Pouches",
+                "Vests",
+                "Backpacks"
+            ],
+            "Appearance": {
+                "Headgear": "BallisticHelmet_BDU",
+                "HeadgearAttachments": [],
+                "Mask": "",
+                "Glasses": "",
+                "Body": "M65Jacket_Khaki",
+                "Vest": "PlateCarrierVest",
+                "VestAttachments": [
+                    "PlateCarrierPouches",
+                    "PlateCarrierHolster"
+                ],
+                "Backpack": "",
+                "Gloves": "TacticalGloves_Green",
+                "Pants": "BDUPants",
+                "Shoes": "MilitaryBoots_Black",
+                "Belt": "",
+                "BeltAttachments": []
+            },
+            "HandsItem": "",
+            "HandsItemAttachments": [],
+            "IsP2PTrader": 0
+        },
+        {
+            "TraderID": "BuildingTrader_001",
+            "DisplayName": "#STR_BLR_BUILDING_TRADER",
+            "ObjectClass": "BLR_SurvivorM_Boris",
+            "Position": [
+                3688.383056640625,
+                402.0,
+                5990.9140625
+            ],
+            "Orientation": [
+                72.0,
+                0.0,
+                0.0
+            ],
+            "Categories": [
+                "Flags",
+                "Tools",
+                "Building_Supplies",
+                "Storage"
+            ],
+            "Appearance": {
+                "Headgear": "ConstructionHelmet_Yellow",
+                "HeadgearAttachments": [],
+                "Mask": "",
+                "Glasses": "",
+                "Body": "Shirt_RedCheck",
+                "Vest": "ReflexVest",
+                "VestAttachments": [],
+                "Backpack": "",
+                "Gloves": "WorkingGloves_Brown",
+                "Pants": "Jeans_Blue",
+                "Shoes": "WorkingBoots_Brown",
+                "Belt": "",
+                "BeltAttachments": []
+            },
+            "HandsItem": "Hammer",
+            "HandsItemAttachments": [],
+            "IsP2PTrader": 0
+        },
+        {
+            "TraderID": "UtilitiesTrader_001",
+            "DisplayName": "#STR_BLR_UTILITIES_TRADER",
+            "ObjectClass": "BLR_SurvivorM_Denis",
+            "Position": [
+                3706.928955078125,
+                402.0,
+                5987.80908203125
+            ],
+            "Orientation": [
+                -72.0,
+                0.0,
+                0.0
+            ],
+            "Categories": [
+                "Navigation",
+                "Batteries",
+                "Supplies",
+                "Lights",
+                "Electronics"
+            ],
+            "Appearance": {
+                "Headgear": "CowboyHat_black",
+                "HeadgearAttachments": [],
+                "Mask": "",
+                "Glasses": "",
+                "Body": "Hoodie_Black",
+                "Vest": "",
+                "VestAttachments": [],
+                "Backpack": "",
+                "Gloves": "WorkingGloves_Black",
+                "Pants": "Jeans_Blue",
+                "Shoes": "AthleticShoes_Black",
+                "Belt": "",
+                "BeltAttachments": []
+            },
+            "HandsItem": "",
+            "HandsItemAttachments": [],
+            "IsP2PTrader": 0
+        },
+        {
+            "TraderID": "VehicleTrader_001",
+            "DisplayName": "#STR_BLR_VEHICLE_TRADER",
+            "ObjectClass": "BLR_SurvivorM_Denis",
+            "Position": [
+                3736.958984375,
+                402.18701171875,
+                6007.34912109375
+            ],
+            "Orientation": [
+                -126.0,
+                0.0,
+                0.0
+            ],
+            "Categories": [
+                "Parts",
+                "Wheels",
+                "Cars"
+            ],
+            "Appearance": {
+                "Headgear": "FlatCap_GreyCheck",
+                "HeadgearAttachments": [],
+                "Mask": "",
+                "Glasses": "",
+                "Body": "TShirt_Black",
+                "Vest": "",
+                "VestAttachments": [],
+                "Backpack": "",
+                "Gloves": "WorkingGloves_Black",
+                "Pants": "CargoPants_Blue",
+                "Shoes": "WorkingBoots_Brown",
+                "Belt": "",
+                "BeltAttachments": []
+            },
+            "HandsItem": "Wrench",
+            "HandsItemAttachments": [],
+            "IsP2PTrader": 0
+        },
+        {
+            "TraderID": "WeaponsTrader_001",
+            "DisplayName": "#STR_BLR_WEAPONS_TRADER",
+            "ObjectClass": "BLR_SurvivorM_Boris",
+            "Position": [
+                3695.445068359375,
+                402.0,
+                5971.9921875
+            ],
+            "Orientation": [
+                72.0,
+                0.0,
+                0.0
+            ],
+            "Categories": [
+                "Melee",
+                "Crossbows",
+                "Handguns",
+                "Shotguns",
+                "Sub_Machine_Guns",
+                "Assault_Rifles",
+                "Rifles",
+                "Sniper_Rifles",
+                "Launchers",
+                "Explosives",
+                "Ammo",
+                "Ammo_Boxes",
+                "Magazines",
+                "Optics",
+                "Muzzles",
+                "Buttstocks",
+                "Handguards",
+                "Bayonets",
+                "Ghillie_Gun_Wraps"
+            ],
+            "Appearance": {
+                "Headgear": "GorkaHelmet",
+                "HeadgearAttachments": [
+                    "GorkaHelmetVisor"
+                ],
+                "Mask": "BalaclavaMask_Blackskull",
+                "Glasses": "",
+                "Body": "M65Jacket_Black",
+                "Vest": "PlateCarrierVest_Black",
+                "VestAttachments": [
+                    "PlateCarrierPouches_Black",
+                    "PlateCarrierHolster_Black"
+                ],
+                "Backpack": "",
+                "Gloves": "TacticalGloves_Black",
+                "Pants": "BDUPants",
+                "Shoes": "MilitaryBoots_Black",
+                "Belt": "",
+                "BeltAttachments": []
+            },
+            "HandsItem": "M4A1",
+            "HandsItemAttachments": [
+                "Mag_STANAG_30Rnd",
+                "M4_OEBttstck",
+                "M4_RISHndgrd",
+                "M9A1_Bayonet",
+                "UniversalLight",
+                "ACOGOptic_6x"
+            ],
+            "IsP2PTrader": 0
+        },
+        {
+            "TraderID": "BoatTrader_001",
+            "DisplayName": "#STR_BLR_BOAT_TRADER",
+            "ObjectClass": "BLR_SurvivorM_Denis",
+            "Position": [
+                9760.8095703125,
+                2.0480000972747804,
+                1759.4000244140626
+            ],
+            "Orientation": [
+                -31.700000762939454,
+                0.0,
+                0.0
+            ],
+            "Categories": [
+                "Boats"
+            ],
+            "Appearance": {
+                "Headgear": "PoliceCap",
+                "HeadgearAttachments": [],
+                "Mask": "",
+                "Glasses": "EyePatch_Improvised",
+                "Body": "NavyUniformJacket",
+                "Vest": "",
+                "VestAttachments": [],
+                "Backpack": "",
+                "Gloves": "WorkingGloves_Black",
+                "Pants": "NavyUniformPants",
+                "Shoes": "WorkingBoots_Brown",
+                "Belt": "",
+                "BeltAttachments": []
+            },
+            "HandsItem": "",
+            "HandsItemAttachments": [],
+            "IsP2PTrader": 0
+        },
+        {
+            "TraderID": "AircraftTrader_001",
+            "DisplayName": "#STR_BLR_AIRCRAFT_TRADER",
+            "ObjectClass": "BLR_SurvivorM_Peter",
+            "Position": [
+                3898.5,
+                402.0,
+                6098.0
+            ],
+            "Orientation": [
+                -45.0,
+                0.0,
+                0.0
+            ],
+            "Categories": [
+                "Aircraft"
+            ],
+            "Appearance": {
+                "Headgear": "PilotkaCap",
+                "HeadgearAttachments": [],
+                "Mask": "",
+                "Glasses": "AviatorGlasses",
+                "Body": "M65Jacket_Black",
+                "Vest": "",
+                "VestAttachments": [],
+                "Backpack": "",
+                "Gloves": "TacticalGloves_Black",
+                "Pants": "CargoPants_Black",
+                "Shoes": "MilitaryBoots_Black",
+                "Belt": "",
+                "BeltAttachments": []
+            },
+            "HandsItem": "",
+            "HandsItemAttachments": [],
+            "IsP2PTrader": 0
+        },
+        {
+            "TraderID": "HuntingTrader_001",
+            "DisplayName": "#STR_BLR_HUNTING_TRADER",
+            "ObjectClass": "BLR_SurvivorM_Peter",
+            "Position": [
+                3687.23291015625,
+                402.0,
+                5994.34912109375
+            ],
+            "Orientation": [
+                72.54000091552735,
+                0.0,
+                0.0
+            ],
+            "Categories": [
+                "Fish",
+                "Meat",
+                "Pelts",
+                "Traps",
+                "Fishing",
+                "Hunting_Gear"
+            ],
+            "Appearance": {
+                "Headgear": "Headdress_Bear",
+                "HeadgearAttachments": [],
+                "Mask": "",
+                "Glasses": "",
+                "Body": "HuntingJacket_Autumn",
+                "Vest": "HuntingVest",
+                "VestAttachments": [],
+                "Backpack": "HuntingBag",
+                "Gloves": "WorkingGloves_Brown",
+                "Pants": "HunterPants_Autumn",
+                "Shoes": "HikingBoots_Brown",
+                "Belt": "",
+                "BeltAttachments": []
+            },
+            "HandsItem": "HuntingKnife",
+            "HandsItemAttachments": [],
+            "IsP2PTrader": 0
+        },
+        {
+            "TraderID": "P2PTrader_001",
+            "DisplayName": "P2P Trader",
+            "ObjectClass": "BLR_SurvivorF_Eva",
+            "Position": [
+                3705.06005859375,
+                402.3299865722656,
+                6003.18017578125
+            ],
+            "Orientation": [
+                117.1500015258789,
+                0.0,
+                0.0
+            ],
+            "Categories": [],
+            "Appearance": {
+                "Headgear": "DirtBikeHelmet_Khaki",
+                "HeadgearAttachments": [],
+                "Mask": "Bandana_Redpattern",
+                "Glasses": "SportGlasses_Black",
+                "Body": "QuiltedJacket_Blue",
+                "Vest": "PlateCarrierVest",
+                "VestAttachments": [],
+                "Backpack": "TaloonBag_Blue",
+                "Gloves": "TacticalGloves_Black",
+                "Pants": "Jeans_Black",
+                "Shoes": "AthleticShoes_Blue",
+                "Belt": "",
+                "BeltAttachments": []
+            },
+            "HandsItem": "",
+            "HandsItemAttachments": [],
+            "IsP2PTrader": 1
+        }
+    ]
+}

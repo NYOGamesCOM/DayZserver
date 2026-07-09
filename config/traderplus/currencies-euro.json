@@ -1,0 +1,11 @@
+[
+    {"ClassName": "TraderPlus_Money_Euro500", "Value": 500},
+    {"ClassName": "TraderPlus_Money_Euro200", "Value": 200},
+    {"ClassName": "TraderPlus_Money_Euro100", "Value": 100},
+    {"ClassName": "TraderPlus_Money_Euro50", "Value": 50},
+    {"ClassName": "TraderPlus_Money_Euro20", "Value": 20},
+    {"ClassName": "TraderPlus_Money_Euro10", "Value": 10},
+    {"ClassName": "TraderPlus_Money_Euro5", "Value": 5},
+    {"ClassName": "TraderPlus_Money_Euro2", "Value": 2},
+    {"ClassName": "TraderPlus_Money_Euro1", "Value": 1}
+]

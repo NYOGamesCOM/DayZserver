@@ -4,21 +4,21 @@ MarkSoft DayZ Roleplay — Server Rules (v1)
 GENERAL
   • Stay in character. Use voice for in-character speech when possible.
   • Value your life — do not run into fights you cannot win or ignore fear.
-  • No RDM (random deathmatch). Combat needs RP context or a PvP zone.
-  • No VDM (using vehicles as weapons outside PvP zones).
+  • No RDM (random deathmatch). Combat needs RP context.
+  • No VDM (using vehicles as weapons to grief players).
   • No combat logging (disconnecting to avoid consequences).
   • No metagaming or powergaming.
 
-ZONES (PVEZ)
-  • Most of Chernarus is PvE — player vs player is OFF.
-  • Military bases and airfields are PvP zones (NWAF, Tisy, NEAF, Balota, Zeleno, VMC, Kamensk).
-  • Care package drops may become temporary PvP (when PVEZ Care Package plugin is enabled).
-  • ALL TraderPlus traders are at GREEN MOUNTAIN ONLY — map coords ~3700 / 5990 (safe zone).
-  • Ignore old Expansion map pins at Krasnostav, Kamenka, etc. — those are not used on this server.
+ZONES
+  • Full PvP everywhere on Chernarus — no PvE safe map.
+  • TraderPlus safe zones ONLY at trader hubs (Green Mountain, Krasnostav, Berezino, NWAF, Elektro, Stary Sobor).
+  • Leaving a trader safe zone starts a 30-second countdown before PvP applies.
+  • Green Mountain (~3700 / 5990) is the main trader hub — marked on the map.
 
 ECONOMY
-  • TraderPlus bank: starting balance on first use (see MOTD).
-  • Vehicles are sold by Pablo at every trader hub — no licence required.
+  • TraderPlus bank/ATM: 5,000 EUR starting balance on first use (Euro only — no Rubles or Dollars).
+  • Cash payments at traders accept Euro bills only.
+  • Vehicles are sold by Pablo at Green Mountain — no licence required.
   • Vehicles are primarily bought, not farmed — scarce world spawns by design.
   • Garage parking has a fee; insure valuable vehicles when available.
 
@@ -29,6 +29,6 @@ BUILDING & CRIME
 ADMIN / WHITELIST
   • Whitelist may be enabled later for curated RP slots.
   • Report issues via Discord (link TBD) or admin ticket in-game.
-  • Admins: VPP (End → login → Home) and COT (permissions-based).
+  • Admins: VPP only (End → login → Home). Super-admins: profiles\VPPAdminTools\Permissions\SuperAdmins\SuperAdmins.txt
 
 These rules will evolve as custom jobs, factions, and loading-screen branding are added.

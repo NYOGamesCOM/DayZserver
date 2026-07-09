@@ -60,7 +60,7 @@ int mods_load_defaults(ModList *list)
     /* Framework mods — must load first */
     add_mod(list, "CF", "1559212036", "Community Framework (required dependency)", true);
     add_mod(list, "Dabs Framework", "2545327648", "Dabs modding framework", true);
-    add_mod(list, "Community-Online-Tools", "1564026768", "Admin tools: teleport, weather, spawn", true);
+    add_mod(list, "Community-Online-Tools", "1564026768", "Admin tools: teleport, weather, spawn", false);
     add_mod(list, "VPPAdminTools", "1828439124", "VPP admin suite", true);
     add_mod(list, "VanillaPlusPlusMap", "1623711988", "In-game map with position & markers (M key)", false);
 
@@ -713,6 +713,44 @@ bool mods_has_animation_conflict(const ModList *list)
     return survivor && expansion_anim;
 }
 
+bool mods_has_trader_conflict(const ModList *list)
+{
+    bool blr = false;
+    bool traderplus = false;
+
+    for (int i = 0; i < list->count; i++) {
+        if (!list->entries[i].enabled) {
+            continue;
+        }
+        if (strcmp(list->entries[i].workshop_id, "3733063830") == 0) {
+            blr = true;
+        }
+        if (strcmp(list->entries[i].workshop_id, "2458896948") == 0) {
+            traderplus = true;
+        }
+    }
+    return blr && traderplus;
+}
+
+bool mods_has_admin_tools_conflict(const ModList *list)
+{
+    bool cot = false;
+    bool vpp = false;
+
+    for (int i = 0; i < list->count; i++) {
+        if (!list->entries[i].enabled) {
+            continue;
+        }
+        if (strcmp(list->entries[i].workshop_id, "1564026768") == 0) {
+            cot = true;
+        }
+        if (strcmp(list->entries[i].workshop_id, "1828439124") == 0) {
+            vpp = true;
+        }
+    }
+    return cot && vpp;
+}
+
 int mods_resolve_conflicts(ModList *list)
 {
     int fixes = 0;
@@ -727,6 +765,38 @@ int mods_resolve_conflicts(ModList *list)
                 log_error(
                     "Disabled @DayZ-Expansion-Animations: cannot run with Survivor Animations "
                     "(pick one animation mod)");
+                fixes++;
+                break;
+            }
+        }
+    }
+
+    if (mods_has_trader_conflict(list)) {
+        for (int i = 0; i < list->count; i++) {
+            if (!list->entries[i].enabled) {
+                continue;
+            }
+            if (strcmp(list->entries[i].workshop_id, "2458896948") == 0 ||
+                strcmp(list->entries[i].workshop_id, "3193711002") == 0) {
+                log_error(
+                    "Disabled @%s: cannot run TraderPlus alongside BLR Trader",
+                    list->entries[i].folder);
+                list->entries[i].enabled = false;
+                fixes++;
+            }
+        }
+    }
+
+    if (mods_has_admin_tools_conflict(list)) {
+        for (int i = 0; i < list->count; i++) {
+            if (!list->entries[i].enabled) {
+                continue;
+            }
+            if (strcmp(list->entries[i].workshop_id, "1564026768") == 0) {
+                log_error(
+                    "Disabled @%s: use VPPAdminTools only (duplicate admin suite)",
+                    list->entries[i].folder);
+                list->entries[i].enabled = false;
                 fixes++;
                 break;
             }

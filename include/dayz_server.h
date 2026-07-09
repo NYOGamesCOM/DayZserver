@@ -91,6 +91,8 @@ int mods_count_launch_ready(const ModList *list);
 int mods_count_missing_enabled(const ModList *list);
 int mods_validate_launch(const ModList *list);
 bool mods_has_animation_conflict(const ModList *list);
+bool mods_has_trader_conflict(const ModList *list);
+bool mods_has_admin_tools_conflict(const ModList *list);
 int mods_resolve_conflicts(ModList *list);
 
 int steamcmd_install(const ServerConfig *cfg);

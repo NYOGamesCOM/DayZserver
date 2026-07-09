@@ -6,6 +6,15 @@ $server = Join-Path $root 'server'
 $mission = Join-Path $server 'mpmissions\dayzOffline.chernarusplus'
 $tpCfg = Join-Path $server 'profiles\TraderPlus\TraderPlusConfig'
 
+function Test-ModDisabled {
+    param([string]$WorkshopId)
+    $disabledPath = Join-Path $root 'config\mods_disabled.conf'
+    if (-not (Test-Path $disabledPath)) { return $false }
+    return (Get-Content $disabledPath | Where-Object {
+        $_ -match '^\s*\d' -and $_.Trim() -eq $WorkshopId
+    }).Count -gt 0
+}
+
 function Write-Utf8NoBom {
     param([string]$Path, [string]$Content)
     $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -43,7 +52,7 @@ if (Test-Path $loadingScript) {
 }
 
 $traderPosScript = Join-Path $root 'scripts\build-marksoft-traderpos-mod.ps1'
-if (Test-Path $traderPosScript) {
+if ((Test-Path $traderPosScript) -and (Test-ModDisabled '3733063830')) {
     try {
         & $traderPosScript
         if ($LASTEXITCODE -eq 2) {
@@ -69,6 +78,11 @@ if ($eco -notmatch 'folder="rag_ce"') {
     Set-Content $ecoPath $eco -Encoding UTF8
 }
 
+# --- Register installed item-mod types (SNAFU, CannabisPlus, DrugsPLUS, AgricultureCore,
+#     Advanced Weapon Scopes, Delta Force Medical, MoreFood, MMG, BaseBuildingPlus, DayZ-Dog)
+#     so TraderPlus can actually spawn the items it is configured to sell. ---
+& (Join-Path $root 'scripts\sync-mod-economy.ps1')
+
 # --- RP vehicle world spawns (no free RaG loot; scarce vanilla + Expansion) ---
 Copy-Item (Join-Path $rp 'mission\expansion_events.xml') (Join-Path $mission 'expansion_ce\expansion_events.xml') -Force
 
@@ -80,7 +94,13 @@ if ($spawns -match '(?s)\s*<!-- MarkSoft.*?-->\s*<event name="VehicleRaG_Humvee"
     Set-Content $spawnPath $spawns -Encoding UTF8
 }
 
-# --- TraderPlus (never use Set-Content/ConvertTo-Json with BOM — breaks DayZ JSON loader) ---
+# --- TraderPlus (skip when BLR Trader is the active economy mod) ---
+if (Test-ModDisabled '3733063830') {
+$buildVehicles = Join-Path $root 'scripts\build-vehicle-catalog.py'
+if (Test-Path $buildVehicles) {
+    python $buildVehicles
+}
+
 $enhanceCatalog = Join-Path $root 'scripts\enhance-trader-catalog.py'
 if (Test-Path $enhanceCatalog) {
     python $enhanceCatalog
@@ -89,6 +109,14 @@ if (Test-Path $enhanceCatalog) {
 $buildGeneral = Join-Path $root 'scripts\build-traderplus-general.ps1'
 if (Test-Path $buildGeneral) {
     & $buildGeneral
+}
+
+# build-map-traders rewrites IDs; re-sync categories + vehicle catalog
+if (Test-Path $buildVehicles) {
+    python $buildVehicles
+}
+if (Test-Path $enhanceCatalog) {
+    python $enhanceCatalog
 }
 New-Item -ItemType Directory -Force -Path $tpCfg | Out-Null
 Copy-TraderPlusJson (Join-Path $rp 'traderplus\TraderPlusIDsConfig.json') (Join-Path $tpCfg 'TraderPlusIDsConfig.json')
@@ -104,42 +132,9 @@ $licenceProducts = @(
     'Admin Licence,1,-1,1,1,0'
 )
 
-$ragProducts = @(
-    'rag_atv_blue,1,-1,1,65000,22000','rag_atv_red,1,-1,1,65000,22000','rag_atv_green,1,-1,1,65000,22000',
-    'rag_atv_pink,1,-1,1,65000,22000','rag_atv_white,1,-1,1,65000,22000','rag_atv_black,1,-1,1,65000,22000',
-    'rag_baja,1,-1,1,145000,60000','rag_baja_green,1,-1,1,145000,60000','rag_baja_ryg,1,-1,1,145000,60000','rag_baja_camo,1,-1,1,145000,60000',
-    'rag_gaz69,1,-1,1,85000,35000','rag_jeep_willys,1,-1,1,85000,35000',
-    'rag_landrover_110,1,-1,1,125000,50000','rag_landrover_110_olive,1,-1,1,125000,50000','rag_landrover_110_grey,1,-1,1,125000,50000',
-    'rag_landrover_110_red,1,-1,1,125000,50000','rag_landrover_110_un,1,-1,1,125000,50000','rag_landrover_110_black,1,-1,1,125000,50000','rag_landrover_110_pink,1,-1,1,125000,50000',
-    'rag_hummer_Armored,1,-1,1,250000,120000','rag_hummer_olive_Armored,1,-1,1,250000,120000','rag_hummer_tan_Armored,1,-1,1,250000,120000',
-    'rag_hummer_camo_Armored,1,-1,1,250000,120000','rag_hummer_purple_Armored,1,-1,1,250000,120000','rag_hummer_red_Armored,1,-1,1,250000,120000',
-    'rag_hummer_winter_Armored,1,-1,1,250000,120000','rag_hummer_anarchy_Armored,1,-1,1,250000,120000',
-    'rag_mtvr,1,-1,1,275000,140000','rag_mtvr_snow,1,-1,1,275000,140000','rag_zil_130,1,-1,1,275000,140000',
-    'rag_schoolbus,1,-1,1,185000,80000','rag_schoolbus_czech,1,-1,1,185000,80000',
-    'rag_derby_car,1,-1,1,210000,90000','rag_derby_car_green,1,-1,1,210000,90000','rag_derby_car_red,1,-1,1,210000,90000','rag_derby_car_yellow,1,-1,1,210000,90000'
-)
-
-$expProducts = @(
-    'ExpansionUAZ,1,-1,1,95000,38000','ExpansionUAZ_Black,1,-1,1,95000,38000','ExpansionUAZ_LightGreen,1,-1,1,95000,38000',
-    'Expansion_Landrover,1,-1,1,140000,55000','Expansion_Landrover_Yellow,1,-1,1,140000,55000','Expansion_Landrover_Red,1,-1,1,140000,55000',
-    'Expansion_Landrover_Green,1,-1,1,140000,55000','Expansion_Landrover_Grey,1,-1,1,140000,55000','Expansion_Landrover_Orange,1,-1,1,140000,55000',
-    'Expansion_Landrover_Blue,1,-1,1,140000,55000',
-    'ExpansionBus,1,-1,1,165000,70000','ExpansionBus_Weeb,1,-1,1,165000,70000','ExpansionBus_Red,1,-1,1,165000,70000',
-    'ExpansionVodnik,1,-1,1,275000,125000','ExpansionTractor,1,-1,1,55000,20000','ExpansionTractor_Blue,1,-1,1,55000,20000','ExpansionTractor_Green,1,-1,1,55000,20000',
-    'ExpansionZodiacBoat,1,-1,1,60000,24000','ExpansionZodiacBoat_Black,1,-1,1,60000,24000','ExpansionZodiacBoat_Green,1,-1,1,60000,24000',
-    'ExpansionUtilityBoat,1,-1,1,110000,45000',
-    'ExpansionMh6,1,-1,1,450000,200000','ExpansionMh6_Wasp,1,-1,1,450000,200000','ExpansionMh6_Sheriff,1,-1,1,450000,200000',
-    'ExpansionUh1h,1,-1,1,520000,230000','ExpansionUh1h_Medical,1,-1,1,520000,230000',
-    'ExpansionMerlin,1,-1,1,650000,290000','ExpansionGyrocopter,1,-1,1,155000,65000'
-)
-
-$vehCat = $price.TraderCategories | Where-Object { $_.CategoryName -eq 'Vehicles' }
-if ($vehCat) {
-    foreach ($p in @('OffroadHatchback,1,-1,1,18000,9000','Hatchback_02,1,-1,1,22000,11000','CivilianSedan,1,-1,1,28000,14000','Truck_01_Covered,1,-1,1,55000,28000')) {
-        $name = $p.Split(',')[0]
-        $vehCat.Products = @($vehCat.Products | Where-Object { $_ -notmatch "^$name," }) + $p
-    }
-}
+$price.TraderCategories = @($price.TraderCategories | Where-Object {
+    $_.CategoryName -notin @('RaG Vehicles', 'Expansion Vehicles', 'Money Exchange')
+})
 
 $licCat = $price.TraderCategories | Where-Object { $_.CategoryName -eq 'Licences' }
 if (-not $licCat) {
@@ -148,12 +143,28 @@ if (-not $licCat) {
     $licCat.Products = $licenceProducts
 }
 
-$price.TraderCategories = @($price.TraderCategories | Where-Object {
-    $_.CategoryName -notin @('RaG Vehicles', 'Expansion Vehicles')
-})
-$price.TraderCategories += [pscustomobject]@{ CategoryName = 'RaG Vehicles'; Products = $ragProducts }
-$price.TraderCategories += [pscustomobject]@{ CategoryName = 'Expansion Vehicles'; Products = $expProducts }
-Write-Utf8NoBom -Path $pricePath -Content ($price | ConvertTo-Json -Depth 20 -Compress)
+# TraderPlus crashes when the same classname appears in multiple categories.
+$globalSeen = @{}
+foreach ($cat in $price.TraderCategories) {
+    $deduped = [System.Collections.Generic.List[string]]::new()
+    foreach ($p in $cat.Products) {
+        $name = ($p -split ',', 2)[0]
+        if (-not $globalSeen.ContainsKey($name)) {
+            $globalSeen[$name] = $true
+            [void]$deduped.Add($p)
+        }
+    }
+    $cat.Products = $deduped.ToArray()
+}
+
+$writePrice = Join-Path $root 'scripts\write-traderplus-price.py'
+if (-not (Test-Path $writePrice)) {
+    throw "Missing $writePrice"
+}
+$priceTmp = Join-Path $env:TEMP "TraderPlusPriceConfig.deploy.json"
+$price | ConvertTo-Json -Depth 20 | Set-Content -Path $priceTmp -Encoding UTF8
+python $writePrice $priceTmp $pricePath
+Remove-Item $priceTmp -Force -ErrorAction SilentlyContinue
 
 # Pre-merged vanilla + RaG parts list (do not re-merge on deploy — duplicates crash TraderPlus loader).
 Copy-TraderPlusJson (Join-Path $root 'config\traderplus\TraderPlusVehiclesConfig.json') (Join-Path $tpCfg 'TraderPlusVehiclesConfig.json')
@@ -189,19 +200,58 @@ function Sync-TraderDbFull {
 }
 
 # Ensure new trader category stubs exist before syncing satellite hubs.
-$modCategories = @(
-    'Cannabis Supplies', 'Cannabis Products', 'Drugs', 'Agriculture',
-    'More Food', 'More Drinks', 'Advanced Optics', 'Fishing', 'Building & Security',
-    'Base Building Plus', 'Building Fortifications', 'Containers & Storage', 'Delta Force Medical'
-)
-$id0 = Join-Path $tpDb 'ID_0'
-New-Item -ItemType Directory -Force -Path $id0 | Out-Null
-foreach ($cat in $modCategories) {
-    $stubPath = Join-Path $id0 "$cat.json"
+$modCategories = @{
+    # ID 0
+    'Cannabis Products' = 0
+    'Drugs' = 0
+    'More Food' = 0
+    'More Drinks' = 0
+    'Fishing' = 0
+    'Delta Force Medical' = 0
+    
+    # ID 1
+    'Advanced Optics' = 1
+    'SNAFU Weapons 1' = 1
+    'SNAFU Weapons 2' = 1
+    'SNAFU Magazines' = 1
+    'SNAFU Scopes' = 1
+    'SNAFU HandGuards' = 1
+    'SNAFU Stocks' = 1
+    'SNAFU Suppressors' = 1
+    'SNAFU Bipods' = 1
+    'SNAFU Attachments' = 1
+    'SNAFU Ammo' = 1
+    'SNAFU Grips' = 1
+    
+    # ID 2
+    'Building & Security' = 2
+    'Base Building Plus' = 2
+    'Building Fortifications' = 2
+    'Containers & Storage' = 2
+    'Cannabis Supplies' = 2
+    'Agriculture' = 2
+    'MMG Case' = 2
+    'MMG Crafts' = 2
+    'MMG Weapon Racks and Lockers' = 2
+    'MMG Safe' = 2
+    'MMG Various' = 2
+    'MMG Gardening' = 2
+    
+    # ID 3
+    'TLS Ghillies' = 3
+}
+
+foreach ($pair in $modCategories.GetEnumerator()) {
+    $cat = $pair.Key
+    $off = $pair.Value
+    $idDir = Join-Path $tpDb "ID_$off"
+    New-Item -ItemType Directory -Force -Path $idDir | Out-Null
+    $stubPath = Join-Path $idDir "$cat.json"
     if (-not (Test-Path $stubPath)) {
         Write-Utf8NoBom -Path $stubPath -Content "{`"CategoryName`": `"$cat`", `"Products`": []}"
     }
 }
+$id0 = Join-Path $tpDb 'ID_0'
 $toolAliases = @{
     'Tools (small)' = 'Tools.json'
     'Tools (big)'   = 'Heavy Tools.json'
@@ -222,6 +272,13 @@ foreach ($base in $hubBases) {
     for ($off = 0; $off -le 4; $off++) {
         Sync-TraderDbFull "ID_$($base + $off)" "ID_$off"
     }
+}
+
+} else {
+    Write-Host 'BLR Trader is active — skipping TraderPlus deploy.'
+    Write-Host 'Organized TraderPlus catalog kept in config/traderplus for reference.'
+    python (Join-Path $root 'scripts\enhance-trader-catalog.py')
+    & (Join-Path $root 'scripts\deploy-blr-trader-items.ps1')
 }
 
 Write-Host 'Roleplay config deployed successfully.'

@@ -14,7 +14,7 @@
     "WhitelistedObjects": [],
     "NPCs": [
         {
-            "ClassName": "SurvivorM_Peter",
+            "ClassName": "SurvivorM_Denis",
             "Position": [
                 3723.84,
                 402.012,
@@ -45,24 +45,24 @@
             ]
         },
         {
-            "ClassName": "SurvivorM_Peter",
+            "ClassName": "SurvivorM_Denis",
             "Position": [
-                11617.35,
-                58.74,
-                14686.95
+                11603.875,
+                58.9,
+                14667.704
             ],
             "Orientation": [
-                -42.0,
+                378.0,
                 0.0,
                 0.0
             ],
             "ParkingPosition": [
-                11607.982,
-                58.74,
-                14697.354
+                11608.201,
+                58.9,
+                14681.019
             ],
             "ParkingOrientation": [
-                -42.0,
+                378.0,
                 0.0,
                 0.0
             ],
@@ -76,24 +76,24 @@
             ]
         },
         {
-            "ClassName": "SurvivorM_Peter",
+            "ClassName": "SurvivorM_Denis",
             "Position": [
-                12766.84,
-                6.032,
-                10014.04
+                12734.685,
+                6.02,
+                10007.674
             ],
             "Orientation": [
-                -42.0,
+                378.0,
                 0.0,
                 0.0
             ],
             "ParkingPosition": [
-                12757.472,
-                6.032,
-                10024.444
+                12739.011,
+                6.02,
+                10020.989
             ],
             "ParkingOrientation": [
-                -42.0,
+                378.0,
                 0.0,
                 0.0
             ],
@@ -107,24 +107,24 @@
             ]
         },
         {
-            "ClassName": "SurvivorM_Peter",
+            "ClassName": "SurvivorM_Denis",
             "Position": [
-                4496.84,
-                339.027,
-                9544.04
+                4464.685,
+                339.015,
+                9537.674
             ],
             "Orientation": [
-                -42.0,
+                378.0,
                 0.0,
                 0.0
             ],
             "ParkingPosition": [
-                4487.472,
-                339.027,
-                9554.444
+                4469.011,
+                339.015,
+                9550.989
             ],
             "ParkingOrientation": [
-                -42.0,
+                378.0,
                 0.0,
                 0.0
             ],
@@ -138,24 +138,24 @@
             ]
         },
         {
-            "ClassName": "SurvivorM_Peter",
+            "ClassName": "SurvivorM_Denis",
             "Position": [
-                10424.84,
-                6.129,
-                2357.04
+                10392.685,
+                6.117,
+                2350.674
             ],
             "Orientation": [
-                -42.0,
+                378.0,
                 0.0,
                 0.0
             ],
             "ParkingPosition": [
-                10415.472,
-                6.129,
-                2367.444
+                10397.011,
+                6.117,
+                2363.989
             ],
             "ParkingOrientation": [
-                -42.0,
+                378.0,
                 0.0,
                 0.0
             ],
@@ -169,24 +169,24 @@
             ]
         },
         {
-            "ClassName": "SurvivorM_Peter",
+            "ClassName": "SurvivorM_Denis",
             "Position": [
-                6372.84,
-                9.012,
-                7694.04
+                6340.685,
+                9.0,
+                7687.674
             ],
             "Orientation": [
-                -42.0,
+                378.0,
                 0.0,
                 0.0
             ],
             "ParkingPosition": [
-                6363.472,
-                9.012,
-                7704.444
+                6345.011,
+                9.0,
+                7700.989
             ],
             "ParkingOrientation": [
-                -42.0,
+                378.0,
                 0.0,
                 0.0
             ],
