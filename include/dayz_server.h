@@ -22,6 +22,7 @@ typedef struct {
     float loot_multiplier;
     int cleanup_lifetime_default;
     int cleanup_lifetime_limit;
+    int cleanup_lifetime_dead_player;
     char mission_template[128];
     char server_time[64];
     float time_acceleration;
@@ -94,6 +95,11 @@ bool mods_has_animation_conflict(const ModList *list);
 bool mods_has_trader_conflict(const ModList *list);
 bool mods_has_admin_tools_conflict(const ModList *list);
 int mods_resolve_conflicts(ModList *list);
+
+void mods_preset_default_dir(const char *config_path, char *out, size_t out_size);
+void mods_preset_sanitize_filename(const char *input, char *out, size_t out_size);
+int mods_export_preset(const char *config_path, const char *preset_path, const char *preset_name);
+int mods_import_preset(const char *config_path, const char *preset_path);
 
 int steamcmd_install(const ServerConfig *cfg);
 int steamcmd_update_server(const ServerConfig *cfg);

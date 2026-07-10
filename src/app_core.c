@@ -207,6 +207,42 @@ int app_save_mod_enabled_state(const ModList *list, const char *config_path)
     return mods_save_disabled(disabled, list);
 }
 
+int app_export_mod_preset(const char *preset_path, const char *preset_name)
+{
+    char config_path[DAYZ_MAX_PATH];
+    resolve_config_path(config_path, sizeof(config_path));
+    if (!preset_path || !preset_path[0]) {
+        return 1;
+    }
+    return mods_export_preset(config_path, preset_path, preset_name) == 0 ? 0 : 1;
+}
+
+int app_import_mod_preset(const char *preset_path)
+{
+    ServerConfig cfg;
+    ModList list;
+    char config_path[DAYZ_MAX_PATH];
+
+    if (!preset_path || !preset_path[0]) {
+        return 1;
+    }
+
+    resolve_config_path(config_path, sizeof(config_path));
+    if (mods_import_preset(config_path, preset_path) != 0) {
+        return 1;
+    }
+
+    if (app_load_config(&cfg, &list, config_path, sizeof(config_path)) != 0) {
+        return 1;
+    }
+
+    mods_copy_keys(&cfg, &list);
+    mods_apply_config(&cfg, &list);
+    log_info("Mod list reloaded (%d mods, %d launch-ready)", list.count, mods_count_launch_ready(&list));
+    log_info("On a new machine: Install/Update Mods, then Link All Missing");
+    return 0;
+}
+
 int app_install(void)
 {
     ServerConfig cfg;

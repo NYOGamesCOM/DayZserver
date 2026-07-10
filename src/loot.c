@@ -370,14 +370,18 @@ int loot_patch_globals(const ServerConfig *cfg)
     char line[DAYZ_MAX_LINE];
     char cleanup_default[64];
     char cleanup_limit[64];
+    char cleanup_dead_player[64];
     snprintf(cleanup_default, sizeof(cleanup_default), "CleanupLifetimeDefault");
     snprintf(cleanup_limit, sizeof(cleanup_limit), "CleanupLifetimeLimit");
+    snprintf(cleanup_dead_player, sizeof(cleanup_dead_player), "CleanupLifetimeDeadPlayer");
 
     while (fgets(line, sizeof(line), fp)) {
         if (strstr(line, cleanup_default) && strstr(line, "<var")) {
             fprintf(out, "    <var name=\"CleanupLifetimeDefault\" type=\"0\" value=\"%d\"/>\n", cfg->cleanup_lifetime_default);
         } else if (strstr(line, cleanup_limit) && strstr(line, "<var")) {
             fprintf(out, "    <var name=\"CleanupLifetimeLimit\" type=\"0\" value=\"%d\"/>\n", cfg->cleanup_lifetime_limit);
+        } else if (strstr(line, cleanup_dead_player) && strstr(line, "<var")) {
+            fprintf(out, "    <var name=\"CleanupLifetimeDeadPlayer\" type=\"0\" value=\"%d\"/>\n", cfg->cleanup_lifetime_dead_player);
         } else {
             fputs(line, out);
         }
@@ -388,9 +392,10 @@ int loot_patch_globals(const ServerConfig *cfg)
     remove(globals_path);
     rename(temp_path, globals_path);
     log_info(
-        "globals.xml updated (cleanup default=%d, limit=%d)",
+        "globals.xml updated (cleanup default=%d, limit=%d, dead player=%d)",
         cfg->cleanup_lifetime_default,
-        cfg->cleanup_lifetime_limit);
+        cfg->cleanup_lifetime_limit,
+        cfg->cleanup_lifetime_dead_player);
     return 0;
 }
 

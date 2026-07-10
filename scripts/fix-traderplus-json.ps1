@@ -1,6 +1,7 @@
 # Rewrite TraderPlus JSON without UTF-8 BOM (BOM breaks DayZ JsonLoadFile).
 $ErrorActionPreference = 'Stop'
-$root = 'c:\workplace\dayz'
+. (Join-Path $PSScriptRoot '_repo-root.ps1')
+$root = $RepoRoot
 $tpCfg = Join-Path $root 'server\profiles\TraderPlus\TraderPlusConfig'
 
 function Write-Utf8NoBom {

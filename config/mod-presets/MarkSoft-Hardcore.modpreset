@@ -1,0 +1,56 @@
+# DayZ Server Manager mod preset
+version=1
+name=MarkSoft Hardcore
+exported=2026-07-10 22:26:53
+
+# Copy this file to another machine and use Load Mod Preset in DayZ Server Manager.
+# Workshop IDs are portable; run Install/Update Mods then Link All Missing after import.
+
+[extra]
+1932611410|CannabisPlus|Cannabis farming & crafting|0
+2458896948|TraderPlus|Trader economy, garage & mod item catalog|0
+2170927235|DrugsPLUS|Extra drug items|0
+2907171528|Custom UI Icon's|Custom inventory icons|0
+3690289718|AgricultureCore|Farming expansion|0
+2471347750|DayZ-Dog|Trainable companion dog|0
+1819514788|Ear-Plugs|Toggle game volume for VOIP (key N)|0
+2143128974|Advanced Weapon Scopes|Working red-dot & optic sights|0
+3441347183|My Delta Force Medical|Tarkov-style meds (Propital, IFAK, CMS equivalents)|0
+2880254695|RaG_Vehicle_Pack|ATV, Humvee, Land Rover, MTVR & more|0
+3369325490|4KBOSSKVehicles|BMW, Audi, Hellcat, Supra & 300+ car variants|0
+1832448183|FlipTransport|Flip and push stranded vehicles|0
+2303483532|CarCover|Cover vehicles for persistence across restarts|0
+2670506982|Building Fortifications|Barricade doors/windows on map buildings|0
+2116157322|DayZ-Expansion-Licensed|Expansion license module|1
+2291785308|DayZ-Expansion-Core|Expansion framework (required)|1
+2116151222|DayZ-Expansion|Expansion main module|1
+2792984722|DayZ-Expansion-Navigation|GPS, map overlay & waypoints|0
+2291785437|DayZ-Expansion-Vehicles|Helicopters, boats & extra vehicles|0
+2792984177|DayZ-Expansion-Missions|Dynamic missions|0
+2792983364|DayZ-Expansion-Groups|Party system with map markers|0
+2792982069|DayZ-Expansion-AI|AI patrols & soldiers|0
+3193711001|MarkSoft-RP-Loading|MarkSoft custom login & loading screen|0
+2443122116|SNAFU Weapons|Custom workshop mod|0
+2936212352|Tarkov-Expansion-AI|Custom workshop mod|0
+2534764534|Workshop_2534764534|Custom workshop mod|0
+3210162677|MMG Base Storage|Custom workshop mod|0
+2851986118|Workshop_2851986118|Custom workshop mod|0
+3737237010|TLS Ghillies|Custom workshop mod|0
+3748510133|Expanded Vanilla Clothing Slots|Custom workshop mod|0
+3749679579|Expanded Container Slots|Custom workshop mod|0
+3643931184|Workshop_3643931184|Custom workshop mod|0
+3710719093|Workshop_3710719093|Custom workshop mod|0
+
+[disabled]
+1564026768
+1623711988
+3193711001
+
+[hidden]
+2075831381
+1920610398
+2602208478
+2757509117
+2857994912
+3702420204
+

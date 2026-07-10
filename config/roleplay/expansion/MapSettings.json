@@ -21,7 +21,7 @@
             "m_UID": "ServerMarker_Green_Mountain_Marie",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Green Mountain \u2014 Marie (Food)",
+            "m_Text": "Green Mountain — Marie (Food)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -36,7 +36,7 @@
             "m_UID": "ServerMarker_Green_Mountain_Kevin",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Green Mountain \u2014 Kevin (Weapons)",
+            "m_Text": "Green Mountain — Kevin (Weapons)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -51,7 +51,7 @@
             "m_UID": "ServerMarker_Green_Mountain_Bob",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Green Mountain \u2014 Bob (Tools)",
+            "m_Text": "Green Mountain — Bob (Tools)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -66,7 +66,7 @@
             "m_UID": "ServerMarker_Green_Mountain_John",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Green Mountain \u2014 John (Clothes)",
+            "m_Text": "Green Mountain — John (Clothes)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -81,7 +81,7 @@
             "m_UID": "ServerMarker_Green_Mountain_Pablo",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Green Mountain \u2014 Pablo (Vehicles)",
+            "m_Text": "Green Mountain — Pablo (Vehicles)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -96,7 +96,7 @@
             "m_UID": "ServerMarker_Green_Mountain_ATM",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Green Mountain \u2014 ATM (ATM)",
+            "m_Text": "Green Mountain — ATM (ATM)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -111,7 +111,7 @@
             "m_UID": "ServerMarker_Krasnostav_Marie",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Krasnostav \u2014 Marie (Food)",
+            "m_Text": "Krasnostav — Marie (Food)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -126,7 +126,7 @@
             "m_UID": "ServerMarker_Krasnostav_Kevin",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Krasnostav \u2014 Kevin (Weapons)",
+            "m_Text": "Krasnostav — Kevin (Weapons)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -141,7 +141,7 @@
             "m_UID": "ServerMarker_Krasnostav_Bob",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Krasnostav \u2014 Bob (Tools)",
+            "m_Text": "Krasnostav — Bob (Tools)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -156,7 +156,7 @@
             "m_UID": "ServerMarker_Krasnostav_John",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Krasnostav \u2014 John (Clothes)",
+            "m_Text": "Krasnostav — John (Clothes)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -171,7 +171,7 @@
             "m_UID": "ServerMarker_Krasnostav_Pablo",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Krasnostav \u2014 Pablo (Vehicles)",
+            "m_Text": "Krasnostav — Pablo (Vehicles)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -186,7 +186,7 @@
             "m_UID": "ServerMarker_Krasnostav_ATM",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Krasnostav \u2014 ATM (ATM)",
+            "m_Text": "Krasnostav — ATM (ATM)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -201,7 +201,7 @@
             "m_UID": "ServerMarker_BereZino_Marie",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Berezino \u2014 Marie (Food)",
+            "m_Text": "Berezino — Marie (Food)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -216,7 +216,7 @@
             "m_UID": "ServerMarker_BereZino_Kevin",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Berezino \u2014 Kevin (Weapons)",
+            "m_Text": "Berezino — Kevin (Weapons)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -231,7 +231,7 @@
             "m_UID": "ServerMarker_BereZino_Bob",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Berezino \u2014 Bob (Tools)",
+            "m_Text": "Berezino — Bob (Tools)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -246,7 +246,7 @@
             "m_UID": "ServerMarker_BereZino_John",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Berezino \u2014 John (Clothes)",
+            "m_Text": "Berezino — John (Clothes)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -261,7 +261,7 @@
             "m_UID": "ServerMarker_BereZino_Pablo",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Berezino \u2014 Pablo (Vehicles)",
+            "m_Text": "Berezino — Pablo (Vehicles)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -276,7 +276,7 @@
             "m_UID": "ServerMarker_BereZino_ATM",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Berezino \u2014 ATM (ATM)",
+            "m_Text": "Berezino — ATM (ATM)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -291,7 +291,7 @@
             "m_UID": "ServerMarker_NWAF_Marie",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "NWAF \u2014 Marie (Food)",
+            "m_Text": "NWAF — Marie (Food)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -306,7 +306,7 @@
             "m_UID": "ServerMarker_NWAF_Kevin",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "NWAF \u2014 Kevin (Weapons)",
+            "m_Text": "NWAF — Kevin (Weapons)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -321,7 +321,7 @@
             "m_UID": "ServerMarker_NWAF_Bob",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "NWAF \u2014 Bob (Tools)",
+            "m_Text": "NWAF — Bob (Tools)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -336,7 +336,7 @@
             "m_UID": "ServerMarker_NWAF_John",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "NWAF \u2014 John (Clothes)",
+            "m_Text": "NWAF — John (Clothes)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -351,7 +351,7 @@
             "m_UID": "ServerMarker_NWAF_Pablo",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "NWAF \u2014 Pablo (Vehicles)",
+            "m_Text": "NWAF — Pablo (Vehicles)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -366,7 +366,7 @@
             "m_UID": "ServerMarker_NWAF_ATM",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "NWAF \u2014 ATM (ATM)",
+            "m_Text": "NWAF — ATM (ATM)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -381,7 +381,7 @@
             "m_UID": "ServerMarker_ElektroZavodsk_Marie",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Elektrozavodsk \u2014 Marie (Food)",
+            "m_Text": "Elektrozavodsk — Marie (Food)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -396,7 +396,7 @@
             "m_UID": "ServerMarker_ElektroZavodsk_Kevin",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Elektrozavodsk \u2014 Kevin (Weapons)",
+            "m_Text": "Elektrozavodsk — Kevin (Weapons)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -411,7 +411,7 @@
             "m_UID": "ServerMarker_ElektroZavodsk_Bob",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Elektrozavodsk \u2014 Bob (Tools)",
+            "m_Text": "Elektrozavodsk — Bob (Tools)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -426,7 +426,7 @@
             "m_UID": "ServerMarker_ElektroZavodsk_John",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Elektrozavodsk \u2014 John (Clothes)",
+            "m_Text": "Elektrozavodsk — John (Clothes)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -441,7 +441,7 @@
             "m_UID": "ServerMarker_ElektroZavodsk_Pablo",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Elektrozavodsk \u2014 Pablo (Vehicles)",
+            "m_Text": "Elektrozavodsk — Pablo (Vehicles)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -456,7 +456,7 @@
             "m_UID": "ServerMarker_ElektroZavodsk_ATM",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Elektrozavodsk \u2014 ATM (ATM)",
+            "m_Text": "Elektrozavodsk — ATM (ATM)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -471,7 +471,7 @@
             "m_UID": "ServerMarker_Stary_Sobor_Marie",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Stary Sobor \u2014 Marie (Food)",
+            "m_Text": "Stary Sobor — Marie (Food)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -486,7 +486,7 @@
             "m_UID": "ServerMarker_Stary_Sobor_Kevin",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Stary Sobor \u2014 Kevin (Weapons)",
+            "m_Text": "Stary Sobor — Kevin (Weapons)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -501,7 +501,7 @@
             "m_UID": "ServerMarker_Stary_Sobor_Bob",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Stary Sobor \u2014 Bob (Tools)",
+            "m_Text": "Stary Sobor — Bob (Tools)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -516,7 +516,7 @@
             "m_UID": "ServerMarker_Stary_Sobor_John",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Stary Sobor \u2014 John (Clothes)",
+            "m_Text": "Stary Sobor — John (Clothes)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -531,7 +531,7 @@
             "m_UID": "ServerMarker_Stary_Sobor_Pablo",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Stary Sobor \u2014 Pablo (Vehicles)",
+            "m_Text": "Stary Sobor — Pablo (Vehicles)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
@@ -546,13 +546,208 @@
             "m_UID": "ServerMarker_Stary_Sobor_ATM",
             "m_Visibility": 6,
             "m_Is3D": 1,
-            "m_Text": "Stary Sobor \u2014 ATM (ATM)",
+            "m_Text": "Stary Sobor — ATM (ATM)",
             "m_IconName": "Trader",
             "m_Color": -13710223,
             "m_Position": [
                 6354.0,
                 9.0,
                 7692.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "Airdrop_Balota",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Airdrop — Balota",
+            "m_IconName": "Deliver",
+            "m_Color": -16711936,
+            "m_Position": [
+                5043.0,
+                0.0,
+                2505.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "Airdrop_Berezino",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Airdrop — Berezino",
+            "m_IconName": "Deliver",
+            "m_Color": -16711936,
+            "m_Position": [
+                11464.0,
+                0.0,
+                8908.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "Airdrop_Chernogorks",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Airdrop — Chernogorks",
+            "m_IconName": "Deliver",
+            "m_Color": -16711936,
+            "m_Position": [
+                6128.0,
+                0.0,
+                2497.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "Airdrop_Elektrozavodsk",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Airdrop — Elektrozavodsk",
+            "m_IconName": "Deliver",
+            "m_Color": -16711936,
+            "m_Position": [
+                9371.0,
+                0.0,
+                2229.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "Airdrop_Krasnostav",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Airdrop — Krasnostav",
+            "m_IconName": "Deliver",
+            "m_Color": -16711936,
+            "m_Position": [
+                12159.0,
+                0.0,
+                12583.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "Airdrop_Myshkino",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Airdrop — Myshkino",
+            "m_IconName": "Deliver",
+            "m_Color": -16711936,
+            "m_Position": [
+                2036.0,
+                0.0,
+                7491.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "Airdrop_Northwest_Airfield",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Airdrop — Northwest Airfield",
+            "m_IconName": "Deliver",
+            "m_Color": -16711936,
+            "m_Position": [
+                4807.0,
+                0.0,
+                9812.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "Airdrop_Novodmitrovsk",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Airdrop — Novodmitrovsk",
+            "m_IconName": "Deliver",
+            "m_Color": -16711936,
+            "m_Position": [
+                11125.0,
+                0.0,
+                14040.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "Airdrop_Novy_Sobor",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Airdrop — Novy Sobor",
+            "m_IconName": "Deliver",
+            "m_Color": -16711936,
+            "m_Position": [
+                7436.0,
+                0.0,
+                7720.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "Airdrop_Skalisty_Island",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Airdrop — Skalisty Island",
+            "m_IconName": "Deliver",
+            "m_Color": -16711936,
+            "m_Position": [
+                13452.0,
+                0.0,
+                3112.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "Airdrop_Sosnovka",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Airdrop — Sosnovka",
+            "m_IconName": "Deliver",
+            "m_Color": -16711936,
+            "m_Position": [
+                2700.0,
+                0.0,
+                6193.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "Airdrop_Stary_Sobor",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Airdrop — Stary Sobor",
+            "m_IconName": "Deliver",
+            "m_Color": -16711936,
+            "m_Position": [
+                5823.0,
+                0.0,
+                7764.0
+            ],
+            "m_Locked": 0,
+            "m_Persist": 1
+        },
+        {
+            "m_UID": "Airdrop_Zelenogorks",
+            "m_Visibility": 6,
+            "m_Is3D": 1,
+            "m_Text": "Airdrop — Zelenogorks",
+            "m_IconName": "Deliver",
+            "m_Color": -16711936,
+            "m_Position": [
+                2351.0,
+                0.0,
+                5393.0
             ],
             "m_Locked": 0,
             "m_Persist": 1

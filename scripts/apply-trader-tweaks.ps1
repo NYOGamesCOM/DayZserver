@@ -1,6 +1,7 @@
 # One-shot: pull in-game saves, rebuild TraderPlus config, deploy to server.
 $ErrorActionPreference = 'Stop'
-$root = 'c:\workplace\dayz'
+. (Join-Path $PSScriptRoot '_repo-root.ps1')
+$root = $RepoRoot
 
 python (Join-Path $root 'scripts\pull-ingame-trader-positions.py')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -1,18 +1,38 @@
 #!/usr/bin/env python3
-"""Build BLR Trader Cars.json / Boats.json / Aircraft.json with mod vehicles."""
+"""Build categorized BLR Trader vehicle JSON files (Cars_* / Boats / Aircraft)."""
 from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from vehicle_categories import (  # noqa: E402
+    CAR_BUCKETS,
+    classify_car_bucket,
+    is_aircraft,
+    is_boat,
+)
+
 CATALOG = ROOT / "config" / "roleplay" / "blr-trader" / "vehicle-catalog.json"
+BOSSK_CATALOG = ROOT / "config" / "roleplay" / "4kbossk" / "vehicle-catalog.json"
+BOSSK_TIERS = ROOT / "config" / "roleplay" / "4kbossk" / "vehicle-tiers.json"
 VEH_PARTS = ROOT / "config" / "traderplus" / "TraderPlusVehiclesConfig.json"
+BOSSK_PARTS = ROOT / "config" / "traderplus" / "4kbossk-vehicles-parts.json"
 TEMPLATE_DIR = ROOT / "config" / "roleplay" / "blr-trader" / "_items_sample" / "Items" / "English" / "Items"
 OUT_DIR = ROOT / "config" / "roleplay" / "blr-trader" / "items" / "English" / "Items"
 
-MOD_PREFIXES = ("rag_", "Expansion", "Koteich_", "ToyJeep", "BlueOldCar", "CyberCar", "RedCarOld")
+MOD_PREFIXES = ("rag_", "Expansion")
+
+VANILLA = [
+    ("OffroadHatchback", 18000, 9000),
+    ("Hatchback_02", 22000, 11000),
+    ("CivilianSedan", 28000, 14000),
+    ("Truck_01_Covered", 55000, 28000),
+]
 
 CAR_DEFAULT = ["SparkPlug", "CarBattery", "CarRadiator", "HeadlightH7", "HeadlightH7"]
 BOAT_DEFAULT = ["SparkPlug"]
@@ -57,36 +77,44 @@ def human_name(class_name: str) -> str:
     if class_name.startswith("rag_"):
         text = class_name[4:].replace("_", " ")
         return "RaG " + text.title()
-    if class_name.startswith("Koteich_Car_"):
-        return class_name.replace("Koteich_Car_", "").replace("_", " ")
-    if class_name.startswith("Koteich_ToyCarPack_"):
-        return f"Toy Car #{class_name.rsplit('_', 1)[-1]}"
     text = re.sub(r"([a-z])([A-Z])", r"\1 \2", class_name)
     return text.replace("_", " ")
 
 
-def parts_map() -> dict[str, list[str]]:
-    data = load_json(VEH_PARTS)
-    return {entry["VehicleName"]: list(entry["VehicleParts"]) for entry in data["VehiclesParts"]}
+def parts_maps() -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    rag = {
+        entry["VehicleName"]: list(entry["VehicleParts"])
+        for entry in load_json(VEH_PARTS).get("VehiclesParts", [])
+    }
+    bossk: dict[str, list[str]] = {}
+    if BOSSK_PARTS.is_file():
+        bossk = {k: list(v) for k, v in load_json(BOSSK_PARTS).items()}
+    return rag, bossk
 
 
 def expansion_parts(class_name: str) -> list[str]:
     for base, parts in EXPANSION_PARTS.items():
         if class_name == base or class_name.startswith(base + "_"):
             return list(parts)
-    if "Boat" in class_name or "Zodiac" in class_name:
+    if is_boat(class_name):
         return list(BOAT_DEFAULT)
-    if any(token in class_name for token in ("Mh6", "Uh1h", "Merlin", "Gyrocopter")):
+    if is_aircraft(class_name):
         return list(HELI_DEFAULT)
     return list(CAR_DEFAULT)
 
 
-def resolve_parts(class_name: str, rag: dict[str, list[str]]) -> list[str]:
+def resolve_parts(class_name: str, rag: dict[str, list[str]], bossk: dict[str, list[str]]) -> list[str]:
+    if class_name in bossk:
+        return bossk[class_name]
     if class_name in rag:
         return rag[class_name]
     if class_name.startswith("Expansion"):
         return expansion_parts(class_name)
     return list(CAR_DEFAULT)
+
+
+def is_mod_vehicle(class_name: str) -> bool:
+    return class_name.startswith(MOD_PREFIXES)
 
 
 def make_entry(
@@ -114,59 +142,104 @@ def make_entry(
     }
 
 
-def is_mod_vehicle(class_name: str) -> bool:
-    return class_name.startswith(MOD_PREFIXES)
+def load_bossk_tiers() -> dict[str, str]:
+    if BOSSK_TIERS.is_file():
+        return load_json(BOSSK_TIERS)
+    tiers: dict[str, str] = {}
+    if BOSSK_CATALOG.is_file():
+        for entry in load_json(BOSSK_CATALOG).get("cars", []):
+            if entry.get("tier"):
+                tiers[entry["className"]] = entry["tier"]
+    return tiers
 
 
-def build_category_file(
-    template_name: str,
-    catalog_key: str,
-    category: str,
-    delivery_group: str,
-    catalog: dict,
-    rag: dict[str, list[str]],
-) -> list[dict]:
-    template = load_json(TEMPLATE_DIR / template_name)
-    vanilla = [item for item in template if not is_mod_vehicle(item["ClassName"])]
-    seen = {item["ClassName"] for item in vanilla}
-    items = list(vanilla)
+def vanilla_template_items() -> list[dict]:
+    template = load_json(TEMPLATE_DIR / "Cars.json")
+    return [item for item in template if not is_mod_vehicle(item["ClassName"])]
 
-    for product in catalog.get(catalog_key, []):
-        class_name = product["className"]
-        if class_name in seen:
-            continue
-        items.append(
-            make_entry(
-                class_name,
-                category,
-                delivery_group,
-                int(product["buy"]),
-                int(product["sell"]),
-                resolve_parts(class_name, rag),
-            )
-        )
-        seen.add(class_name)
 
-    return items
+def collect_products(catalog: dict, bossk_tiers: dict[str, str]) -> list[tuple[str, str, int, int, str | None, bool]]:
+    products: list[tuple[str, str, int, int, str | None, bool]] = []
+    seen: set[str] = set()
+
+    def add(cls: str, buy: int, sell: int, *, bossk_tier: str | None = None, vanilla: bool = False) -> None:
+        if cls in seen:
+            return
+        seen.add(cls)
+        products.append((cls, "cars", buy, sell, bossk_tier, vanilla))
+
+    for key in ("cars", "boats", "aircraft"):
+        for entry in catalog.get(key, []):
+            add(entry["className"], int(entry["buy"]), int(entry["sell"]))
+
+    if BOSSK_CATALOG.is_file():
+        for entry in load_json(BOSSK_CATALOG).get("cars", []):
+            cls = entry["className"]
+            tier = entry.get("tier") or bossk_tiers.get(cls)
+            add(cls, int(entry["buy"]), int(entry["sell"]), bossk_tier=tier)
+
+    for cls, buy, sell in VANILLA:
+        add(cls, buy, sell, vanilla=True)
+
+    return products
 
 
 def main() -> None:
     catalog = load_json(CATALOG)
-    rag = parts_map()
+    bossk_tiers = load_bossk_tiers()
+    rag, bossk = parts_maps()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    outputs = {
-        "Cars.json": build_category_file("Cars.json", "cars", "Cars", "Vehicle Trader", catalog, rag),
-        "Boats.json": build_category_file("Boats.json", "boats", "Boats", "Boat Trader", catalog, rag),
-        "Aircraft.json": build_category_file(
-            "Boats.json", "aircraft", "Aircraft", "Aircraft Trader", catalog, rag
-        ),
-    }
+    car_buckets: dict[str, list[dict]] = {name: [] for name in CAR_BUCKETS}
+    boats: list[dict] = []
+    aircraft: list[dict] = []
+    seen: set[str] = set()
 
-    for name, items in outputs.items():
+    for item in vanilla_template_items():
+        cls = item["ClassName"]
+        bucket = classify_car_bucket(cls, vanilla=True)
+        car_buckets[bucket].append(item)
+        seen.add(cls)
+
+    for cls, _kind, buy, sell, bossk_tier, vanilla in collect_products(catalog, bossk_tiers):
+        if cls in seen:
+            continue
+        attachments = resolve_parts(cls, rag, bossk)
+        if is_boat(cls):
+            boats.append(make_entry(cls, "Boats", "Boat Trader", buy, sell, attachments))
+        elif is_aircraft(cls):
+            aircraft.append(make_entry(cls, "Aircraft", "Aircraft Trader", buy, sell, attachments))
+        else:
+            bucket = classify_car_bucket(cls, bossk_tier=bossk_tier, vanilla=vanilla)
+            car_buckets[bucket].append(
+                make_entry(cls, bucket, "Vehicle Trader", buy, sell, attachments)
+            )
+        seen.add(cls)
+
+    written: list[str] = []
+    for bucket, items in car_buckets.items():
+        if not items:
+            continue
+        items.sort(key=lambda e: e["ClassName"])
+        path = OUT_DIR / f"{bucket}.json"
+        path.write_text(json.dumps(items, indent=4, ensure_ascii=False) + "\n", encoding="utf-8")
+        written.append(f"{bucket}.json ({len(items)})")
+
+    for name, items, category, delivery in (
+        ("Boats.json", boats, "Boats", "Boat Trader"),
+        ("Aircraft.json", aircraft, "Aircraft", "Aircraft Trader"),
+    ):
+        items.sort(key=lambda e: e["ClassName"])
         path = OUT_DIR / name
         path.write_text(json.dumps(items, indent=4, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"Wrote {len(items)} entries -> {path.relative_to(ROOT)}")
+        written.append(f"{name} ({len(items)})")
+
+    legacy = OUT_DIR / "Cars.json"
+    if legacy.is_file():
+        legacy.unlink()
+
+    for line in written:
+        print(f"Wrote {line} -> {OUT_DIR.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

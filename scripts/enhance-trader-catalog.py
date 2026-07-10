@@ -112,7 +112,17 @@ ROLE_CATEGORIES: dict[int, list[str]] = {
         "Belt",
         "Bags",
     ],
-    4: ["Vehicles", "Vehicle Parts"],
+    4: [
+        "Cars_Vanilla",
+        "Cars_RaG",
+        "Cars_Expansion",
+        "Cars_Sports",
+        "Cars_Sedans",
+        "Cars_Trucks",
+        "Boats",
+        "Aircraft",
+        "Vehicle Parts",
+    ],
 }
 
 OBSOLETE_CATEGORIES = {
@@ -143,8 +153,32 @@ OBSOLETE_CATEGORIES = {
     "RaG Vehicles",
     "Money Exchange",
     "Expansion Vehicles",
+    "Vehicles",
     "Fluffy Pets <3",
 }
+
+# Free Collection mod — toy figurines, not driveable vehicles.
+SKIP_VEHICLE_NAMES = frozenset({"ToyJeep", "BlueOldCar", "CyberCar", "RedCarOld"})
+SKIP_VEHICLE_PREFIXES = ("Koteich_",)
+
+
+def is_driveable_vehicle(class_name: str) -> bool:
+    if class_name in SKIP_VEHICLE_NAMES:
+        return False
+    return not class_name.startswith(SKIP_VEHICLE_PREFIXES)
+
+
+def strip_excluded_vehicles(categories: list[dict]) -> int:
+    removed = 0
+    for cat in categories:
+        kept: list[str] = []
+        for line in cat.get("Products", []):
+            if is_driveable_vehicle(product_class(line)):
+                kept.append(line)
+            else:
+                removed += 1
+        cat["Products"] = kept
+    return removed
 
 
 def product_class(line: str) -> str:
@@ -347,12 +381,14 @@ def main() -> None:
         added += len(by_name[cat]["Products"]) - before
 
     removed = dedupe_categories_globally(price["TraderCategories"])
+    stripped = strip_excluded_vehicles(price["TraderCategories"])
     price["TraderCategories"] = prune_empty_categories(price["TraderCategories"])
 
     PRICE.write_text(json.dumps(price, indent=4, ensure_ascii=False) + "\n", encoding="utf-8")
     sync_trader_ids()
     print(
-        f"Trader catalog organized (+{added} products, -{removed} global duplicates) -> {PRICE}"
+        f"Trader catalog organized (+{added} products, -{removed} global duplicates, "
+        f"-{stripped} toy vehicles) -> {PRICE}"
     )
 
 

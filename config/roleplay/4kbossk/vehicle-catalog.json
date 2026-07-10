@@ -1,0 +1,1804 @@
+{
+    "cars": [
+        {
+            "className": "Audi_R8_Black",
+            "buy": 885500,
+            "sell": 221375,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_R8_Blue",
+            "buy": 885500,
+            "sell": 221375,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_R8_CustomPaint",
+            "buy": 885500,
+            "sell": 221375,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_R8_CustomPaint2",
+            "buy": 885500,
+            "sell": 221375,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_R8_DarkBlue",
+            "buy": 885500,
+            "sell": 221375,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_R8_Green",
+            "buy": 885500,
+            "sell": 221375,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_R8_Orange",
+            "buy": 885500,
+            "sell": 221375,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_R8_Pink",
+            "buy": 885500,
+            "sell": 221375,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_R8_Red",
+            "buy": 885500,
+            "sell": 221375,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_R8_White",
+            "buy": 885500,
+            "sell": 221375,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_RS6_ABT_Black",
+            "buy": 628000,
+            "sell": 157000,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_RS6_ABT_Blue",
+            "buy": 628000,
+            "sell": 157000,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_RS6_ABT_Green",
+            "buy": 628000,
+            "sell": 157000,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_RS6_ABT_MidNightBlue",
+            "buy": 628000,
+            "sell": 157000,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_RS6_ABT_Pink",
+            "buy": 628000,
+            "sell": 157000,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_RS6_ABT_Red",
+            "buy": 628000,
+            "sell": 157000,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_RS6_ABT_Teal",
+            "buy": 628000,
+            "sell": 157000,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_RS6_ABT_White",
+            "buy": 628000,
+            "sell": 157000,
+            "tier": "sport"
+        },
+        {
+            "className": "Audi_RS6_ABT_Yellow",
+            "buy": 628000,
+            "sell": 157000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M3_Black",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M3_Blue",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M3_Green",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M3_MidNightBlue",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M3_Orange",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M3_Red",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M3_White",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M5g90_Sadan_Black",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M5g90_Sadan_Blue",
+            "buy": 680000,
+            "sell": 170000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M5g90_Sadan_DarkBlue",
+            "buy": 680000,
+            "sell": 170000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M5g90_Sadan_Green",
+            "buy": 680000,
+            "sell": 170000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M5g90_Sadan_LightBlue",
+            "buy": 680000,
+            "sell": 170000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M5g90_Sadan_Orange",
+            "buy": 680000,
+            "sell": 170000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M5g90_Sadan_Pink",
+            "buy": 680000,
+            "sell": 170000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M5g90_Sadan_Red",
+            "buy": 680000,
+            "sell": 170000,
+            "tier": "sport"
+        },
+        {
+            "className": "BMW_M5g90_Sadan_White",
+            "buy": 680000,
+            "sell": 170000,
+            "tier": "sport"
+        },
+        {
+            "className": "ChevroletTahoe_Black",
+            "buy": 385000,
+            "sell": 96250,
+            "tier": "stock"
+        },
+        {
+            "className": "ChevroletTahoe_Blue",
+            "buy": 385000,
+            "sell": 96250,
+            "tier": "stock"
+        },
+        {
+            "className": "ChevroletTahoe_Brown",
+            "buy": 385000,
+            "sell": 96250,
+            "tier": "stock"
+        },
+        {
+            "className": "ChevroletTahoe_DarkBlue",
+            "buy": 385000,
+            "sell": 96250,
+            "tier": "stock"
+        },
+        {
+            "className": "ChevroletTahoe_Gray",
+            "buy": 385000,
+            "sell": 96250,
+            "tier": "stock"
+        },
+        {
+            "className": "ChevroletTahoe_LightGreen",
+            "buy": 385000,
+            "sell": 96250,
+            "tier": "stock"
+        },
+        {
+            "className": "ChevroletTahoe_Red",
+            "buy": 385000,
+            "sell": 96250,
+            "tier": "stock"
+        },
+        {
+            "className": "ChevroletTahoe_Sheriff",
+            "buy": 385000,
+            "sell": 96250,
+            "tier": "stock"
+        },
+        {
+            "className": "ChevroletTahoe_SheriffRust",
+            "buy": 385000,
+            "sell": 96250,
+            "tier": "stock"
+        },
+        {
+            "className": "ChevroletTahoe_White",
+            "buy": 385000,
+            "sell": 96250,
+            "tier": "stock"
+        },
+        {
+            "className": "ChevroletTahoe_Yellow",
+            "buy": 385000,
+            "sell": 96250,
+            "tier": "stock"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_Black",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_Blue",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_CamoGreen",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_CamoRed",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_Green",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_NightFrost",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_Orange",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_Pink",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_Purple",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_Red",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_Reptile",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_Skull",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_Topo",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_White",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Chevrolet_NapalmNova_Yellow",
+            "buy": 585500,
+            "sell": 146375,
+            "tier": "sport"
+        },
+        {
+            "className": "Civic_Black",
+            "buy": 380000,
+            "sell": 95000,
+            "tier": "stock"
+        },
+        {
+            "className": "Civic_Blue",
+            "buy": 380000,
+            "sell": 95000,
+            "tier": "stock"
+        },
+        {
+            "className": "Civic_Green",
+            "buy": 380000,
+            "sell": 95000,
+            "tier": "stock"
+        },
+        {
+            "className": "Civic_Red",
+            "buy": 380000,
+            "sell": 95000,
+            "tier": "stock"
+        },
+        {
+            "className": "Civic_RedCustom",
+            "buy": 380000,
+            "sell": 95000,
+            "tier": "stock"
+        },
+        {
+            "className": "Civic_White",
+            "buy": 380000,
+            "sell": 95000,
+            "tier": "stock"
+        },
+        {
+            "className": "Civic_Yellow",
+            "buy": 380000,
+            "sell": 95000,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_AJ45",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_Black",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_BlueTiger",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_Cyan",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_Green",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_Grey",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_KBTGR",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_M81",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_Orange",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_Purple",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_RealTree",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_Red",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_RedTiger",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_ScamTopia",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_White",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_3500_Yellow",
+            "buy": 490000,
+            "sell": 122500,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_Black",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_Blue",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_BlueTiger",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_ChinaLake",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_Cyan",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_DUDB",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_Green",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_Mocha",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_ModernWoodland",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_Orange",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_Pink",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_Red",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_RedTiger",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_Rust",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_Skulls",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_TopoGraphic",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_TopoTrip",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_VectorTrails",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_White",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_Woodland_Blue",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_Woodland_Nightfrost",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "DodgeRam_BOSS_Woodland_Sand",
+            "buy": 744800,
+            "sell": 186200,
+            "tier": "stock"
+        },
+        {
+            "className": "Dodge_ChallengerSRT_Black",
+            "buy": 999000,
+            "sell": 249750,
+            "tier": "sport"
+        },
+        {
+            "className": "Dodge_ChallengerSRT_Blue",
+            "buy": 999000,
+            "sell": 249750,
+            "tier": "sport"
+        },
+        {
+            "className": "Dodge_ChallengerSRT_DarkBlue",
+            "buy": 999000,
+            "sell": 249750,
+            "tier": "sport"
+        },
+        {
+            "className": "Dodge_ChallengerSRT_Gray",
+            "buy": 999000,
+            "sell": 249750,
+            "tier": "sport"
+        },
+        {
+            "className": "Dodge_ChallengerSRT_Green",
+            "buy": 999000,
+            "sell": 249750,
+            "tier": "sport"
+        },
+        {
+            "className": "Dodge_ChallengerSRT_Orange",
+            "buy": 999000,
+            "sell": 249750,
+            "tier": "sport"
+        },
+        {
+            "className": "Dodge_ChallengerSRT_Pink",
+            "buy": 999000,
+            "sell": 249750,
+            "tier": "sport"
+        },
+        {
+            "className": "Dodge_ChallengerSRT_Red",
+            "buy": 999000,
+            "sell": 249750,
+            "tier": "sport"
+        },
+        {
+            "className": "Dodge_ChallengerSRT_White",
+            "buy": 999000,
+            "sell": 249750,
+            "tier": "sport"
+        },
+        {
+            "className": "FordCrown_Victoria_Police",
+            "buy": 245000,
+            "sell": 61250,
+            "tier": "stock"
+        },
+        {
+            "className": "FordCrown_Victoria_Police2",
+            "buy": 245000,
+            "sell": 61250,
+            "tier": "stock"
+        },
+        {
+            "className": "FordCrown_Victoria_Sheriff",
+            "buy": 245000,
+            "sell": 61250,
+            "tier": "stock"
+        },
+        {
+            "className": "FordCrown_Victoria_Sheriff2",
+            "buy": 245000,
+            "sell": 61250,
+            "tier": "stock"
+        },
+        {
+            "className": "FordCrown_Victoria_Sheriff2Rust",
+            "buy": 245000,
+            "sell": 61250,
+            "tier": "stock"
+        },
+        {
+            "className": "FordCrown_Victoria_Sheriff3",
+            "buy": 245000,
+            "sell": 61250,
+            "tier": "stock"
+        },
+        {
+            "className": "FordCrown_Victoria_Unmarked_Black",
+            "buy": 380000,
+            "sell": 95000,
+            "tier": "stock"
+        },
+        {
+            "className": "FordCrown_Victoria_Unmarked_Blue",
+            "buy": 245000,
+            "sell": 61250,
+            "tier": "stock"
+        },
+        {
+            "className": "FordCrown_Victoria_Unmarked_DarkBlue",
+            "buy": 245000,
+            "sell": 61250,
+            "tier": "stock"
+        },
+        {
+            "className": "FordCrown_Victoria_Unmarked_Red",
+            "buy": 245000,
+            "sell": 61250,
+            "tier": "stock"
+        },
+        {
+            "className": "FordCrown_Victoria_Unmarked_Tan",
+            "buy": 245000,
+            "sell": 61250,
+            "tier": "stock"
+        },
+        {
+            "className": "FordCrown_Victoria_Unmarked_Teal",
+            "buy": 245000,
+            "sell": 61250,
+            "tier": "stock"
+        },
+        {
+            "className": "FordCrown_Victoria_Unmarked_White",
+            "buy": 245000,
+            "sell": 61250,
+            "tier": "stock"
+        },
+        {
+            "className": "FordMustang_SVT_Black",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_Blue",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_CamoBlack",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_CamoBlue",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_CamoRed",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_CamoRed2",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_CamoWhite",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_DarkBlue",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_Green",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_Orange",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_Pink",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_Police",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_Red",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_White",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "FordMustang_SVT_Yellow",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "Ford_BroncoLifted_ChinaLake",
+            "buy": 365000,
+            "sell": 91250,
+            "tier": "stock"
+        },
+        {
+            "className": "Ford_BroncoLifted_DarkBlue",
+            "buy": 365000,
+            "sell": 91250,
+            "tier": "stock"
+        },
+        {
+            "className": "Ford_BroncoLifted_Red",
+            "buy": 365000,
+            "sell": 91250,
+            "tier": "stock"
+        },
+        {
+            "className": "Ford_Bronco_Black",
+            "buy": 290000,
+            "sell": 72500,
+            "tier": "stock"
+        },
+        {
+            "className": "Ford_Bronco_Blue",
+            "buy": 290000,
+            "sell": 72500,
+            "tier": "stock"
+        },
+        {
+            "className": "Ford_Bronco_Hunter",
+            "buy": 290000,
+            "sell": 72500,
+            "tier": "stock"
+        },
+        {
+            "className": "Ford_Bronco_Rust",
+            "buy": 290000,
+            "sell": 72500,
+            "tier": "stock"
+        },
+        {
+            "className": "Ford_Bronco_White",
+            "buy": 290000,
+            "sell": 72500,
+            "tier": "stock"
+        },
+        {
+            "className": "Ford_F150Hoonitruck",
+            "buy": 980000,
+            "sell": 245000,
+            "tier": "sport"
+        },
+        {
+            "className": "Ford_Mustang_Shelby_GT500_Black",
+            "buy": 755000,
+            "sell": 188750,
+            "tier": "sport"
+        },
+        {
+            "className": "Ford_Mustang_Shelby_GT500_Blue",
+            "buy": 755000,
+            "sell": 188750,
+            "tier": "sport"
+        },
+        {
+            "className": "Ford_Mustang_Shelby_GT500_DarkBlue",
+            "buy": 755000,
+            "sell": 188750,
+            "tier": "sport"
+        },
+        {
+            "className": "Ford_Mustang_Shelby_GT500_Green",
+            "buy": 755000,
+            "sell": 188750,
+            "tier": "sport"
+        },
+        {
+            "className": "Ford_Mustang_Shelby_GT500_Orange",
+            "buy": 755000,
+            "sell": 188750,
+            "tier": "sport"
+        },
+        {
+            "className": "Ford_Mustang_Shelby_GT500_Pink",
+            "buy": 755000,
+            "sell": 188750,
+            "tier": "sport"
+        },
+        {
+            "className": "Ford_Mustang_Shelby_GT500_Red",
+            "buy": 755000,
+            "sell": 188750,
+            "tier": "sport"
+        },
+        {
+            "className": "Ford_Mustang_Shelby_GT500_White",
+            "buy": 755000,
+            "sell": 188750,
+            "tier": "sport"
+        },
+        {
+            "className": "Ford_Raptor_MonsterTruck_Baja",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "truck"
+        },
+        {
+            "className": "Ford_Raptor_MonsterTruck_Halo",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "truck"
+        },
+        {
+            "className": "Ford_Raptor_MonsterTruck_Raptor",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "truck"
+        },
+        {
+            "className": "Ford_Raptor_MonsterTruck_Roush",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "truck"
+        },
+        {
+            "className": "Ford_Raptor_MonsterTruck_USA",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "truck"
+        },
+        {
+            "className": "Ford_Raptor_MonsterTruck_WideOpen",
+            "buy": 600000,
+            "sell": 150000,
+            "tier": "truck"
+        },
+        {
+            "className": "GMC_BOSS_Black",
+            "buy": 365000,
+            "sell": 91250,
+            "tier": "stock"
+        },
+        {
+            "className": "GMC_BOSS_Blue",
+            "buy": 100000,
+            "sell": 50000,
+            "tier": "stock"
+        },
+        {
+            "className": "GMC_BOSS_Police",
+            "buy": 100000,
+            "sell": 50000,
+            "tier": "stock"
+        },
+        {
+            "className": "GMC_BOSS_Red",
+            "buy": 100000,
+            "sell": 50000,
+            "tier": "stock"
+        },
+        {
+            "className": "GMC_BOSS_White",
+            "buy": 100000,
+            "sell": 50000,
+            "tier": "stock"
+        },
+        {
+            "className": "GT3_Black",
+            "buy": 1050000,
+            "sell": 262500,
+            "tier": "sport"
+        },
+        {
+            "className": "GT3_Blue",
+            "buy": 1050000,
+            "sell": 262500,
+            "tier": "sport"
+        },
+        {
+            "className": "GT3_DarkBlue",
+            "buy": 1050000,
+            "sell": 262500,
+            "tier": "sport"
+        },
+        {
+            "className": "GT3_Green",
+            "buy": 1050000,
+            "sell": 262500,
+            "tier": "sport"
+        },
+        {
+            "className": "GT3_LightBlue",
+            "buy": 1050000,
+            "sell": 262500,
+            "tier": "sport"
+        },
+        {
+            "className": "GT3_Orange",
+            "buy": 1050000,
+            "sell": 262500,
+            "tier": "sport"
+        },
+        {
+            "className": "GT3_Pink",
+            "buy": 1050000,
+            "sell": 262500,
+            "tier": "sport"
+        },
+        {
+            "className": "GT3_Red",
+            "buy": 1050000,
+            "sell": 262500,
+            "tier": "sport"
+        },
+        {
+            "className": "GT3_White",
+            "buy": 1050000,
+            "sell": 262500,
+            "tier": "sport"
+        },
+        {
+            "className": "GT3_Yellow",
+            "buy": 1050000,
+            "sell": 262500,
+            "tier": "sport"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_Black",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_Brown",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_Cyan",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_Green",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_Orange",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_Pink",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_Red",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_White",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_abominable",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_black",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_blue",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_blue2",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_bluetiger",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_dragonmoss",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_flecktarn",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_hunter",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_nightseas",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_orange",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_pinkpython",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_redtiger",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_skulls",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_topotrip",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Jeep_GladiatorF9_BOSS_camo_vanished",
+            "buy": 415000,
+            "sell": 103750,
+            "tier": "stock"
+        },
+        {
+            "className": "Kamaz_TyphoonK_Black",
+            "buy": 1250000,
+            "sell": 312500,
+            "tier": "truck"
+        },
+        {
+            "className": "Kamaz_TyphoonK_CamoGreen",
+            "buy": 1250000,
+            "sell": 312500,
+            "tier": "truck"
+        },
+        {
+            "className": "Kamaz_TyphoonK_CamoGreen2",
+            "buy": 1250000,
+            "sell": 312500,
+            "tier": "truck"
+        },
+        {
+            "className": "Kamaz_TyphoonK_CamoGreen3",
+            "buy": 1250000,
+            "sell": 312500,
+            "tier": "truck"
+        },
+        {
+            "className": "Kamaz_TyphoonK_Green",
+            "buy": 1250000,
+            "sell": 312500,
+            "tier": "truck"
+        },
+        {
+            "className": "Kamaz_TyphoonK_RedCamo",
+            "buy": 1250000,
+            "sell": 312500,
+            "tier": "truck"
+        },
+        {
+            "className": "Kamaz_TyphoonK_Rusty",
+            "buy": 1250000,
+            "sell": 312500,
+            "tier": "truck"
+        },
+        {
+            "className": "Kamaz_TyphoonK_White",
+            "buy": 1250000,
+            "sell": 312500,
+            "tier": "truck"
+        },
+        {
+            "className": "MitsubishiEVO_FastAnFurious",
+            "buy": 543000,
+            "sell": 135750,
+            "tier": "sport"
+        },
+        {
+            "className": "MitsubishiEVO_FastAnFurious2",
+            "buy": 543000,
+            "sell": 135750,
+            "tier": "sport"
+        },
+        {
+            "className": "MitsubishiEVO_bee",
+            "buy": 543000,
+            "sell": 135750,
+            "tier": "sport"
+        },
+        {
+            "className": "MitsubishiEVO_black",
+            "buy": 543000,
+            "sell": 135750,
+            "tier": "sport"
+        },
+        {
+            "className": "MitsubishiEVO_blue",
+            "buy": 543000,
+            "sell": 135750,
+            "tier": "sport"
+        },
+        {
+            "className": "MitsubishiEVO_darkblue",
+            "buy": 543000,
+            "sell": 135750,
+            "tier": "sport"
+        },
+        {
+            "className": "MitsubishiEVO_green",
+            "buy": 543000,
+            "sell": 135750,
+            "tier": "sport"
+        },
+        {
+            "className": "MitsubishiEVO_lightblue",
+            "buy": 543000,
+            "sell": 135750,
+            "tier": "sport"
+        },
+        {
+            "className": "MitsubishiEVO_pink",
+            "buy": 543000,
+            "sell": 135750,
+            "tier": "sport"
+        },
+        {
+            "className": "MitsubishiEVO_red",
+            "buy": 543000,
+            "sell": 135750,
+            "tier": "sport"
+        },
+        {
+            "className": "MitsubishiEVO_white",
+            "buy": 543000,
+            "sell": 135750,
+            "tier": "sport"
+        },
+        {
+            "className": "MitsubishiEVO_yellow",
+            "buy": 543000,
+            "sell": 135750,
+            "tier": "sport"
+        },
+        {
+            "className": "MotorHome_Apo",
+            "buy": 800000,
+            "sell": 200000,
+            "tier": "truck"
+        },
+        {
+            "className": "MotorHome_GreenCamo",
+            "buy": 800000,
+            "sell": 200000,
+            "tier": "truck"
+        },
+        {
+            "className": "MotorHome_Rust",
+            "buy": 800000,
+            "sell": 200000,
+            "tier": "truck"
+        },
+        {
+            "className": "MotorHome_White",
+            "buy": 800000,
+            "sell": 200000,
+            "tier": "truck"
+        },
+        {
+            "className": "NissanGTRCustom_Black",
+            "buy": 895000,
+            "sell": 223750,
+            "tier": "sport"
+        },
+        {
+            "className": "NissanGTRCustom_Blood",
+            "buy": 895000,
+            "sell": 223750,
+            "tier": "sport"
+        },
+        {
+            "className": "NissanGTRCustom_LB",
+            "buy": 895000,
+            "sell": 223750,
+            "tier": "sport"
+        },
+        {
+            "className": "NissanGTRCustom_Pink",
+            "buy": 895000,
+            "sell": 223750,
+            "tier": "sport"
+        },
+        {
+            "className": "NissanGTRNismo_Black",
+            "buy": 895000,
+            "sell": 223750,
+            "tier": "sport"
+        },
+        {
+            "className": "NissanGTRNismo_DarkPurple",
+            "buy": 895000,
+            "sell": 223750,
+            "tier": "sport"
+        },
+        {
+            "className": "NissanGTRNismo_Red",
+            "buy": 895000,
+            "sell": 223750,
+            "tier": "sport"
+        },
+        {
+            "className": "NissanGTRNismo_White",
+            "buy": 895000,
+            "sell": 223750,
+            "tier": "sport"
+        },
+        {
+            "className": "NissanGTR_Blue",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "NissanGTR_Green",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "NissanGTR_Orange",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "NissanGTR_Pink",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "NissanGTR_White",
+            "buy": 625000,
+            "sell": 156250,
+            "tier": "sport"
+        },
+        {
+            "className": "Nissan_Skyline_Black",
+            "buy": 995000,
+            "sell": 248750,
+            "tier": "sport"
+        },
+        {
+            "className": "Nissan_Skyline_Blue",
+            "buy": 995000,
+            "sell": 248750,
+            "tier": "sport"
+        },
+        {
+            "className": "Nissan_Skyline_Orange",
+            "buy": 995000,
+            "sell": 248750,
+            "tier": "sport"
+        },
+        {
+            "className": "Nissan_Skyline_Pink",
+            "buy": 995000,
+            "sell": 248750,
+            "tier": "sport"
+        },
+        {
+            "className": "Nissan_Skyline_Red",
+            "buy": 995000,
+            "sell": 248750,
+            "tier": "sport"
+        },
+        {
+            "className": "Nissan_Skyline_White",
+            "buy": 995000,
+            "sell": 248750,
+            "tier": "sport"
+        },
+        {
+            "className": "Shelby_SuperSnake_Black",
+            "buy": 955000,
+            "sell": 238750,
+            "tier": "sport"
+        },
+        {
+            "className": "Shelby_SuperSnake_Blue",
+            "buy": 955000,
+            "sell": 238750,
+            "tier": "sport"
+        },
+        {
+            "className": "Shelby_SuperSnake_DarkBlue",
+            "buy": 955000,
+            "sell": 238750,
+            "tier": "sport"
+        },
+        {
+            "className": "Shelby_SuperSnake_Orange",
+            "buy": 955000,
+            "sell": 238750,
+            "tier": "sport"
+        },
+        {
+            "className": "Shelby_SuperSnake_Red",
+            "buy": 955000,
+            "sell": 238750,
+            "tier": "sport"
+        },
+        {
+            "className": "Shelby_SuperSnake_White",
+            "buy": 955000,
+            "sell": 238750,
+            "tier": "sport"
+        },
+        {
+            "className": "Supra_Black",
+            "buy": 890000,
+            "sell": 222500,
+            "tier": "sport"
+        },
+        {
+            "className": "Supra_Blue",
+            "buy": 890000,
+            "sell": 222500,
+            "tier": "sport"
+        },
+        {
+            "className": "Supra_FastF",
+            "buy": 890000,
+            "sell": 222500,
+            "tier": "sport"
+        },
+        {
+            "className": "Supra_Green",
+            "buy": 890000,
+            "sell": 222500,
+            "tier": "sport"
+        },
+        {
+            "className": "Supra_Lighting",
+            "buy": 890000,
+            "sell": 222500,
+            "tier": "sport"
+        },
+        {
+            "className": "Supra_Red",
+            "buy": 890000,
+            "sell": 222500,
+            "tier": "sport"
+        },
+        {
+            "className": "Supra_Sponge",
+            "buy": 890000,
+            "sell": 222500,
+            "tier": "sport"
+        },
+        {
+            "className": "Supra_White",
+            "buy": 890000,
+            "sell": 222500,
+            "tier": "sport"
+        },
+        {
+            "className": "Tahoe_Black",
+            "buy": 355000,
+            "sell": 88750,
+            "tier": "stock"
+        },
+        {
+            "className": "Tahoe_Blue",
+            "buy": 355000,
+            "sell": 88750,
+            "tier": "stock"
+        },
+        {
+            "className": "Tahoe_Brown",
+            "buy": 355000,
+            "sell": 88750,
+            "tier": "stock"
+        },
+        {
+            "className": "Tahoe_DarkBlue",
+            "buy": 355000,
+            "sell": 88750,
+            "tier": "stock"
+        },
+        {
+            "className": "Tahoe_Green",
+            "buy": 355000,
+            "sell": 88750,
+            "tier": "stock"
+        },
+        {
+            "className": "Tahoe_LightBlue",
+            "buy": 355000,
+            "sell": 88750,
+            "tier": "stock"
+        },
+        {
+            "className": "Tahoe_Pink",
+            "buy": 355000,
+            "sell": 88750,
+            "tier": "stock"
+        },
+        {
+            "className": "Tahoe_Red",
+            "buy": 355000,
+            "sell": 88750,
+            "tier": "stock"
+        },
+        {
+            "className": "Tahoe_White",
+            "buy": 355000,
+            "sell": 88750,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_BOSS",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_Black",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_Brown",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_CamoWoodland",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_ChinaLake",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_Cyan",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_IceBreaker",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_OffGrid",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_SandStorm",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_UrbanTiegr",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_blue",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_camoblack",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_camoblue",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_camogreen",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_camopink",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_camopurple",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_camored",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_camowhite",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_pink",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_red",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_white",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "ToyotaRunner_yellow",
+            "buy": 330000,
+            "sell": 82500,
+            "tier": "stock"
+        },
+        {
+            "className": "dodgechargerhellcat_black",
+            "buy": 987000,
+            "sell": 246750,
+            "tier": "sport"
+        },
+        {
+            "className": "dodgechargerhellcat_blue",
+            "buy": 987000,
+            "sell": 246750,
+            "tier": "sport"
+        },
+        {
+            "className": "dodgechargerhellcat_gray",
+            "buy": 987000,
+            "sell": 246750,
+            "tier": "sport"
+        },
+        {
+            "className": "dodgechargerhellcat_green",
+            "buy": 987000,
+            "sell": 246750,
+            "tier": "sport"
+        },
+        {
+            "className": "dodgechargerhellcat_lightblue",
+            "buy": 987000,
+            "sell": 246750,
+            "tier": "sport"
+        },
+        {
+            "className": "dodgechargerhellcat_pink",
+            "buy": 987000,
+            "sell": 246750,
+            "tier": "sport"
+        },
+        {
+            "className": "dodgechargerhellcat_red",
+            "buy": 987000,
+            "sell": 246750,
+            "tier": "sport"
+        },
+        {
+            "className": "dodgechargerhellcat_white",
+            "buy": 987000,
+            "sell": 246750,
+            "tier": "sport"
+        }
+    ]
+}

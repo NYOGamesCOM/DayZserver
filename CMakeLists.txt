@@ -20,6 +20,7 @@ set(SOURCES
     src/netinfo.c
     src/query.c
     src/version.c
+    src/mod_preset.c
 )
 
 add_custom_target(generate_version ALL
@@ -32,7 +33,7 @@ add_executable(DayZServerManager WIN32 ${SOURCES})
 add_dependencies(DayZServerManager generate_version)
 
 if(WIN32)
-    target_link_libraries(DayZServerManager wininet shell32 comctl32 user32 gdi32 ws2_32 iphlpapi uxtheme dwmapi)
+    target_link_libraries(DayZServerManager wininet shell32 comctl32 comdlg32 user32 gdi32 ws2_32 iphlpapi uxtheme dwmapi)
 endif()
 
 install(TARGETS DayZServerManager RUNTIME DESTINATION bin)

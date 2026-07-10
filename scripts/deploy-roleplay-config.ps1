@@ -1,6 +1,7 @@
 # Deploy roleplay economy, mission CE, TraderPlus, and server rules.
 $ErrorActionPreference = 'Stop'
-$root = 'c:\workplace\dayz'
+. (Join-Path $PSScriptRoot '_repo-root.ps1')
+$root = $RepoRoot
 $rp = Join-Path $root 'config\roleplay'
 $server = Join-Path $root 'server'
 $mission = Join-Path $server 'mpmissions\dayzOffline.chernarusplus'
@@ -33,10 +34,20 @@ function Copy-TraderPlusJson {
 # --- Server rules ---
 Copy-Item (Join-Path $rp 'RULES.txt') (Join-Path $server 'RULES.txt') -Force
 
-# --- Expansion map markers (TraderPlus hub is Green Mountain only) ---
+# --- Expansion map markers (traders + airdrop zones) ---
 $expMapDir = Join-Path $mission 'expansion\settings'
 New-Item -ItemType Directory -Force -Path $expMapDir | Out-Null
-Copy-Item (Join-Path $rp 'expansion\MapSettings.json') (Join-Path $expMapDir 'MapSettings.json') -Force
+
+$tuneAi = Join-Path $root 'scripts\tune-expansion-ai.py'
+if (Test-Path $tuneAi) {
+    python $tuneAi
+}
+$aiPatrolSrc = Join-Path $rp 'expansion\AIPatrolSettings.json'
+if (Test-Path $aiPatrolSrc) {
+    Copy-Item $aiPatrolSrc (Join-Path $expMapDir 'AIPatrolSettings.json') -Force
+}
+
+# MapSettings copied after trader/airdrop marker sync (see end of TraderPlus deploy block).
 
 # --- Custom login / loading screen mod (optional; must not block trader deploy) ---
 $loadingScript = Join-Path $root 'scripts\build-marksoft-loading-mod.ps1'
@@ -83,7 +94,12 @@ if ($eco -notmatch 'folder="rag_ce"') {
 #     so TraderPlus can actually spawn the items it is configured to sell. ---
 & (Join-Path $root 'scripts\sync-mod-economy.ps1')
 
-# --- RP vehicle world spawns (no free RaG loot; scarce vanilla + Expansion) ---
+$importBossk = Join-Path $root 'scripts\import-4kbossk-catalog.py'
+if (Test-Path $importBossk) {
+    python $importBossk
+}
+
+# --- Vehicle world spawns (buy at traders; no free mod vehicle loot) ---
 Copy-Item (Join-Path $rp 'mission\expansion_events.xml') (Join-Path $mission 'expansion_ce\expansion_events.xml') -Force
 
 # Remove streamer Humvee spawn block if present (RP: buy at Pablo)
@@ -96,7 +112,9 @@ if ($spawns -match '(?s)\s*<!-- MarkSoft.*?-->\s*<event name="VehicleRaG_Humvee"
 
 # --- TraderPlus (skip when BLR Trader is the active economy mod) ---
 if (Test-ModDisabled '3733063830') {
+$buildVehiclesCfg = Join-Path $root 'scripts\build-traderplus-vehicles-config.py'
 $buildVehicles = Join-Path $root 'scripts\build-vehicle-catalog.py'
+
 if (Test-Path $buildVehicles) {
     python $buildVehicles
 }
@@ -117,6 +135,9 @@ if (Test-Path $buildVehicles) {
 }
 if (Test-Path $enhanceCatalog) {
     python $enhanceCatalog
+}
+if (Test-Path $buildVehiclesCfg) {
+    python $buildVehiclesCfg
 }
 New-Item -ItemType Directory -Force -Path $tpCfg | Out-Null
 Copy-TraderPlusJson (Join-Path $rp 'traderplus\TraderPlusIDsConfig.json') (Join-Path $tpCfg 'TraderPlusIDsConfig.json')
@@ -274,6 +295,9 @@ foreach ($base in $hubBases) {
     }
 }
 
+Copy-Item (Join-Path $rp 'expansion\MapSettings.json') (Join-Path $expMapDir 'MapSettings.json') -Force
+Write-Host 'Deployed Expansion MapSettings.json (traders + airdrop zones).'
+
 } else {
     Write-Host 'BLR Trader is active — skipping TraderPlus deploy.'
     Write-Host 'Organized TraderPlus catalog kept in config/traderplus for reference.'
@@ -281,4 +305,4 @@ foreach ($base in $hubBases) {
     & (Join-Path $root 'scripts\deploy-blr-trader-items.ps1')
 }
 
-Write-Host 'Roleplay config deployed successfully.'
+Write-Host 'Server config deployed successfully.'

@@ -2,7 +2,8 @@
 # Requires DayZ Tools (Steam Library -> Tools -> DayZ Tools).
 $ErrorActionPreference = 'Stop'
 
-$root = 'c:\workplace\dayz'
+. (Join-Path $PSScriptRoot '_repo-root.ps1')
+$root = $RepoRoot
 $modSrc = Join-Path $root 'mods\MarkSoft-TraderPos'
 $serverMod = Join-Path $root 'server\@MarkSoft-TraderPos'
 

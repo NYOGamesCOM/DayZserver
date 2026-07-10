@@ -1,34 +1,35 @@
-MarkSoft DayZ Roleplay — Server Rules (v1)
-==========================================
+MarkSoft Hardcore — Server Rules (v2)
+=====================================
 
-GENERAL
-  • Stay in character. Use voice for in-character speech when possible.
-  • Value your life — do not run into fights you cannot win or ignore fear.
-  • No RDM (random deathmatch). Combat needs RP context.
-  • No VDM (using vehicles as weapons to grief players).
-  • No combat logging (disconnecting to avoid consequences).
-  • No metagaming or powergaming.
+OVERVIEW
+  • Hardcore PvP survival on Chernarus — no roleplay requirements.
+  • Kill on sight is allowed everywhere except trader compounds.
+  • Loot, vehicles, and gear are earned — expect to die and lose stuff.
 
-ZONES
-  • Full PvP everywhere on Chernarus — no PvE safe map.
-  • TraderPlus safe zones ONLY at trader hubs (Green Mountain, Krasnostav, Berezino, NWAF, Elektro, Stary Sobor).
-  • Leaving a trader safe zone starts a 30-second countdown before PvP applies.
-  • Green Mountain (~3700 / 5990) is the main trader hub — marked on the map.
+COMBAT
+  • Full PvP across the map.
+  • No combat logging (disconnecting to avoid death or raids).
+  • No cheating, duping, or exploiting game/mod bugs.
+  • Vehicle ramming to grief outside normal fights is discouraged.
+
+TRADER COMPOUNDS
+  • TraderPlus safe zones ONLY at marked trader hubs (Green Mountain, Krasnostav, Berezino, NWAF, Elektro, Stary Sobor).
+  • Leaving a compound starts a 30-second countdown — then you are fair game.
+  • Camping trader exits for easy kills is scummy; admins may intervene.
 
 ECONOMY
-  • TraderPlus bank/ATM: 5,000 EUR starting balance on first use (Euro only — no Rubles or Dollars).
-  • Cash payments at traders accept Euro bills only.
-  • Vehicles are sold by Pablo at Green Mountain — no licence required.
-  • Vehicles are primarily bought, not farmed — scarce world spawns by design.
-  • Garage parking has a fee; insure valuable vehicles when available.
+  • TraderPlus bank: 3,000 EUR starting balance on first use (Euro only).
+  • Vehicles sold at Pablo (Green Mountain) — RaG, Expansion, 4KBOSSK supercars, and vanilla.
+  • World vehicle spawns are scarce; traders are the main source for mod cars.
+  • Garage storage has fees — insure valuable vehicles when available.
 
-BUILDING & CRIME
-  • Base building with BBP + locks — raid only with RP reason and breaching tools where allowed.
-  • Illegal goods (drugs, etc.) are RP items — police/medic roles are player-driven until custom jobs ship.
+BASES & RAIDING
+  • Base building with BBP + locks is allowed.
+  • Raiding is part of survival — bring tools and expect retaliation.
+  • Do not block trader compounds or map military with excessive base spam.
 
-ADMIN / WHITELIST
-  • Whitelist may be enabled later for curated RP slots.
+ADMIN
   • Report issues via Discord (link TBD) or admin ticket in-game.
   • Admins: VPP only (End → login → Home). Super-admins: profiles\VPPAdminTools\Permissions\SuperAdmins\SuperAdmins.txt
 
-These rules will evolve as custom jobs, factions, and loading-screen branding are added.
+Rules may be updated as the server evolves.

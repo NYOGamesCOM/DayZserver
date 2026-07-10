@@ -50,6 +50,7 @@ def main() -> None:
     config["UseGarageToTradeCar"] = 0
     config["IsReceiptTraderOnly"] = 0
     config["DisableHeightFailSafeForReceiptDeployment"] = 1
+    config["HideGarageBtn"] = 0
 
     if EURO_CURRENCIES.is_file():
         config["Currencies"] = json.loads(EURO_CURRENCIES.read_text(encoding="utf-8-sig"))
@@ -63,6 +64,10 @@ def main() -> None:
     sync_script = ROOT / "scripts" / "sync-trader-map-markers.py"
     if sync_script.is_file():
         subprocess.run([sys.executable, str(sync_script)], check=True)
+
+    airdrop_script = ROOT / "scripts" / "sync-airdrop-map-markers.py"
+    if airdrop_script.is_file():
+        subprocess.run([sys.executable, str(airdrop_script)], check=True)
 
 
 if __name__ == "__main__":

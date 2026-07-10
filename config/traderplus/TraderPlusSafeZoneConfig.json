@@ -3,9 +3,9 @@
     "IsHideOutActive": 1,
     "EnableAfkDisconnect": 0,
     "KickAfterDelay": 30,
-    "MsgEnterZone": "You have entered a trader safe zone.",
-    "MsgExitZone": "You have left the trader safe zone.",
-    "MsgOnLeavingZone": "Leaving safe zone in:",
+    "MsgEnterZone": "Trader compound \u2014 weapons down. PvP resumes when you leave.",
+    "MsgExitZone": "You left the trader compound. You are now fair game.",
+    "MsgOnLeavingZone": "Leaving compound \u2014 PvP in:",
     "MustRemoveArmband": "You must remove your armband in order to make your stash appear!",
     "SafeAreaLocation": [
         {

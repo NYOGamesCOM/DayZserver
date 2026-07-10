@@ -50,6 +50,8 @@ int app_remove_workshop_mods(const int *indices, int count, int *removed_count, 
 int app_sync_workshop_mod(int mod_index);
 int app_set_mod_enabled(int mod_index, bool enabled);
 int app_save_mod_enabled_state(const ModList *list, const char *config_path);
+int app_export_mod_preset(const char *preset_path, const char *preset_name);
+int app_import_mod_preset(const char *preset_path);
 int app_apply_settings(const ServerConfig *cfg);
 int app_reapply_loot(void);
 int app_reset_world_storage(void);

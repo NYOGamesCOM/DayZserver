@@ -10,7 +10,8 @@
 # Items are registered with nominal=0 / min=0 so they are part of the economy (tradeable) but
 # do not flood world loot. Bump nominal in the generated files if world spawns are wanted.
 $ErrorActionPreference = 'Stop'
-$root = 'c:\workplace\dayz'
+. (Join-Path $PSScriptRoot '_repo-root.ps1')
+$root = $RepoRoot
 $server = Join-Path $root 'server'
 $mission = Join-Path $server 'mpmissions\dayzOffline.chernarusplus'
 $ceFolder = 'mods_ce'
@@ -31,6 +32,18 @@ $mapping = @(
     @{ Target = 'dayz_dog_types.xml';                Mod = '@DayZ-Dog';              Source = 'types.xml' }
 )
 
+# 4KBOSSK vehicle types (from upstream GitHub; mod folder types are often stale).
+$bosskTypes = @(
+    @{ Target = '4kboss_types_sport.xml'; Url = 'https://raw.githubusercontent.com/johan-svd/4KBOSSKVehiclePackage_types/main/Types/Extra/4kboss_types_sport.xml' }
+    @{ Target = '4kboss_types_stock.xml'; Url = 'https://raw.githubusercontent.com/johan-svd/4KBOSSKVehiclePackage_types/main/Types/Extra/4kboss_types_stock.xml' }
+    @{ Target = '4kboss_types_truck.xml'; Url = 'https://raw.githubusercontent.com/johan-svd/4KBOSSKVehiclePackage_types/main/Types/Extra/4kboss_types_truck.xml' }
+)
+$bosskCache = Join-Path $root 'config\roleplay\4kbossk\types'
+New-Item -ItemType Directory -Force -Path $bosskCache | Out-Null
+foreach ($b in $bosskTypes) {
+    $mapping += @{ Target = $b.Target; Mod = '__4kbossk_github__'; Source = $b.Target }
+}
+
 function Set-ZeroStock {
     param([string]$Text)
     # Register the type but keep it out of world loot. Leave quant*/flags/category/usage intact.
@@ -43,7 +56,20 @@ New-Item -ItemType Directory -Force -Path $dstDir | Out-Null
 
 $copied = 0
 foreach ($m in $mapping) {
-    $src = Join-Path (Join-Path $server $m.Mod) $m.Source
+    if ($m.Mod -eq '__4kbossk_github__') {
+        $bossk = $bosskTypes | Where-Object { $_.Target -eq $m.Target } | Select-Object -First 1
+        if (-not $bossk) { continue }
+        $cachePath = Join-Path $bosskCache $m.Target
+        try {
+            Invoke-WebRequest -Uri $bossk.Url -OutFile $cachePath -UseBasicParsing
+        } catch {
+            Write-Warning "Skipping $($m.Target): failed to download 4KBOSSK types ($($bossk.Url))"
+            continue
+        }
+        $src = $cachePath
+    } else {
+        $src = Join-Path (Join-Path $server $m.Mod) $m.Source
+    }
     $dst = Join-Path $dstDir $m.Target
     if (-not (Test-Path $src)) {
         Write-Warning "Skipping $($m.Target): mod source not found at $src"
@@ -70,7 +96,21 @@ if ($eco -notmatch 'folder="mods_ce"') {
     Set-Content $ecoPath $eco -Encoding UTF8
     Write-Host "Added <ce folder=`"mods_ce`"> include to cfgeconomycore.xml"
 } else {
-    Write-Host "cfgeconomycore.xml already includes mods_ce"
+    $ecoChanged = $false
+    foreach ($m in $mapping) {
+        $dst = Join-Path $dstDir $m.Target
+        if (-not (Test-Path $dst)) { continue }
+        if ($eco -notmatch [regex]::Escape($m.Target)) {
+            $eco = $eco -replace '(<ce folder="mods_ce">\s*)', "`$1`n		<file name=`"$($m.Target)`" type=`"types`" />"
+            $ecoChanged = $true
+            Write-Host "Registered mods_ce\$($m.Target) in cfgeconomycore.xml"
+        }
+    }
+    if ($ecoChanged) {
+        Set-Content $ecoPath $eco -Encoding UTF8
+    } else {
+        Write-Host "cfgeconomycore.xml already includes mods_ce"
+    }
 }
 
 Write-Host "Mod economy sync complete ($copied type file(s) registered)."

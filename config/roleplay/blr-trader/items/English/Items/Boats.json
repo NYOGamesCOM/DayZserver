@@ -1,0 +1,74 @@
+[
+    {
+        "ClassName": "ExpansionUtilityBoat",
+        "DisplayName": "Expansion Utility Boat",
+        "Category": "Boats",
+        "DeliveryGroup": "Boat Trader",
+        "BuyPrice": 110000,
+        "SellPrice": 45000,
+        "CanBuy": true,
+        "CanSell": true,
+        "DeliveryItem": false,
+        "DeliverySize": 1,
+        "SpawnAttachments": [
+            "SparkPlug",
+            "ExpansionUtilityBoatMotor"
+        ],
+        "Variants": [],
+        "IsVariant": false
+    },
+    {
+        "ClassName": "ExpansionZodiacBoat",
+        "DisplayName": "Expansion Zodiac Boat",
+        "Category": "Boats",
+        "DeliveryGroup": "Boat Trader",
+        "BuyPrice": 60000,
+        "SellPrice": 24000,
+        "CanBuy": true,
+        "CanSell": true,
+        "DeliveryItem": false,
+        "DeliverySize": 1,
+        "SpawnAttachments": [
+            "SparkPlug",
+            "ExpansionZodiacBoatMotor"
+        ],
+        "Variants": [],
+        "IsVariant": false
+    },
+    {
+        "ClassName": "ExpansionZodiacBoat_Black",
+        "DisplayName": "Expansion Zodiac Boat Black",
+        "Category": "Boats",
+        "DeliveryGroup": "Boat Trader",
+        "BuyPrice": 60000,
+        "SellPrice": 24000,
+        "CanBuy": true,
+        "CanSell": true,
+        "DeliveryItem": false,
+        "DeliverySize": 1,
+        "SpawnAttachments": [
+            "SparkPlug",
+            "ExpansionZodiacBoatMotor"
+        ],
+        "Variants": [],
+        "IsVariant": false
+    },
+    {
+        "ClassName": "ExpansionZodiacBoat_Green",
+        "DisplayName": "Expansion Zodiac Boat Green",
+        "Category": "Boats",
+        "DeliveryGroup": "Boat Trader",
+        "BuyPrice": 60000,
+        "SellPrice": 24000,
+        "CanBuy": true,
+        "CanSell": true,
+        "DeliveryItem": false,
+        "DeliverySize": 1,
+        "SpawnAttachments": [
+            "SparkPlug",
+            "ExpansionZodiacBoatMotor"
+        ],
+        "Variants": [],
+        "IsVariant": false
+    }
+]

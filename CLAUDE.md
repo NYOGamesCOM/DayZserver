@@ -35,6 +35,9 @@ Output: `DayZServerManager.exe` at repo root. Requires Visual Studio 2022 (or Bu
 
 - **Regenerate server scripts:** run manager or `server_write_*` via app after config/mods change.
 - **Roleplay deploy:** `powershell -File scripts\deploy-roleplay-config.ps1`
+- **Full replicate (configs + deploy + server.conf):** `powershell -File scripts\replicate-setup.ps1`
+- **Export before switching PCs:** `powershell -File scripts\export-machine-setup.ps1`
+- **New machine:** clone repo → install server → `powershell -File scripts\new-machine-setup.ps1 -SetupBundle config\setup-export\latest`
 - **Loading screen build:** `powershell -File scripts\build-marksoft-loading-mod.ps1` (DayZ Tools required)
 
 ## Testing

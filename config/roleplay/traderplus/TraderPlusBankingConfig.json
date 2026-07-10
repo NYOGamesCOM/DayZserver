@@ -3,7 +3,7 @@
     "BankingLogs": 0,
     "IsCreditCarNeededForTransaction": 0,
     "TransactionFees": 2,
-    "DefaultStartCurrency": 5000,
+    "DefaultStartCurrency": 3000,
     "DefaultMaxCurrency": 500000,
     "CurrenciesAccepted": [],
     "TheAmountHasBeenTransferedToTheAccount": "The Amount has been successfully send to the account of destination !",

@@ -10,6 +10,7 @@
 #include <windows.h>
 #include <windowsx.h>
 #include <commctrl.h>
+#include <commdlg.h>
 #include <process.h>
 #include <uxtheme.h>
 #include <dwmapi.h>
@@ -59,6 +60,8 @@
 #define IDC_MOD_REMOVE   126
 #define IDC_MOD_LINKALL  127
 #define IDC_MOD_OPEN     128
+#define IDC_MOD_PRESET_SAVE 138
+#define IDC_MOD_PRESET_LOAD 139
 #define IDC_WS_SEARCH_EDIT 501
 #define IDC_WS_SEARCH_BTN  502
 #define IDC_WS_STEAM_BTN   503
@@ -101,6 +104,7 @@
 #define IDC_SET_SAVE         350
 #define IDC_SET_RELOAD       351
 #define IDC_SET_LOOT_BTN     352
+#define IDC_SET_CLEANUP_BODY 353
 
 #define WM_APP_LOG       (WM_APP + 1)
 #define WM_APP_DONE      (WM_APP + 2)
@@ -162,6 +166,7 @@ typedef struct {
     HWND loot_mult;
     HWND cleanup_default;
     HWND cleanup_limit;
+    HWND cleanup_dead_player;
     HWND day_accel;
     HWND night_accel;
     HWND mission;
@@ -728,6 +733,10 @@ static void gui_layout_work_panel(int pw, int ph)
     const int row2_ids[] = { IDC_MOD_REMOVE, IDC_MOD_OPEN, IDC_MOD_APPLY };
     const int row2_widths[] = { 128, 130, 108 };
     y = gui_layout_button_row_end(g_ui.work_panel, ox, y, cw, BTN_H, row2_ids, row2_widths, 3) + ROW_GAP;
+
+    const int row3_ids[] = { IDC_MOD_PRESET_SAVE, IDC_MOD_PRESET_LOAD };
+    const int row3_widths[] = { 132, 132 };
+    y = gui_layout_button_row_end(g_ui.work_panel, ox, y, cw, BTN_H, row3_ids, row3_widths, 2) + ROW_GAP;
 
     if (g_ui.mod_list) {
         int list_h = ph - y - PAD;
@@ -1603,6 +1612,107 @@ static void gui_open_selected_workshop(void)
     ShellExecuteA(NULL, "open", url, NULL, NULL, SW_SHOW);
 }
 
+static void gui_append_preset_extension(char *path, size_t path_size)
+{
+    size_t len = strlen(path);
+    if (len < 10 || _stricmp(path + len - 10, ".modpreset") != 0) {
+        if (len + 10 < path_size) {
+            strcat(path, ".modpreset");
+        }
+    }
+}
+
+static void gui_save_mod_preset(void)
+{
+    char config_path[DAYZ_MAX_PATH];
+    char preset_dir[DAYZ_MAX_PATH];
+    char default_name[128];
+    char file_path[DAYZ_MAX_PATH];
+    char preset_name[128];
+    ServerConfig cfg;
+
+    app_get_config_path(config_path, sizeof(config_path));
+    mods_preset_default_dir(config_path, preset_dir, sizeof(preset_dir));
+    ensure_directory(preset_dir);
+
+    strncpy(preset_name, "Server Mods", sizeof(preset_name) - 1);
+    preset_name[sizeof(preset_name) - 1] = '\0';
+    if (config_load(&cfg, config_path) == 0 && cfg.hostname[0]) {
+        strncpy(preset_name, cfg.hostname, sizeof(preset_name) - 1);
+        preset_name[sizeof(preset_name) - 1] = '\0';
+    }
+    mods_preset_sanitize_filename(preset_name, default_name, sizeof(default_name));
+    snprintf(file_path, sizeof(file_path), "%s\\%s.modpreset", preset_dir, default_name);
+
+    OPENFILENAMEA ofn;
+    memset(&ofn, 0, sizeof(ofn));
+    ofn.lStructSize = sizeof(ofn);
+    ofn.hwndOwner = g_ui.hwnd;
+    ofn.lpstrFilter = "Mod Preset (*.modpreset)\0*.modpreset\0All Files (*.*)\0*.*\0";
+    ofn.lpstrFile = file_path;
+    ofn.nMaxFile = sizeof(file_path);
+    ofn.lpstrInitialDir = preset_dir;
+    ofn.lpstrDefExt = "modpreset";
+    ofn.lpstrTitle = "Save Mod Preset";
+    ofn.Flags = OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST;
+
+    if (!GetSaveFileNameA(&ofn)) {
+        return;
+    }
+    gui_append_preset_extension(file_path, sizeof(file_path));
+
+    if (app_export_mod_preset(file_path, preset_name) == 0) {
+        gui_post_log("Mod preset saved", 0);
+    } else {
+        gui_post_log("Failed to save mod preset", 1);
+    }
+}
+
+static void gui_load_mod_preset(void)
+{
+    char config_path[DAYZ_MAX_PATH];
+    char preset_dir[DAYZ_MAX_PATH];
+    char file_path[DAYZ_MAX_PATH];
+
+    if (
+        MessageBoxA(
+            g_ui.hwnd,
+            "This replaces mods_extra.conf, mods_disabled.conf, and mods_hidden.conf "
+            "with the preset contents.\n\nContinue?",
+            "Load Mod Preset",
+            MB_YESNO | MB_ICONQUESTION) != IDYES) {
+        return;
+    }
+
+    app_get_config_path(config_path, sizeof(config_path));
+    mods_preset_default_dir(config_path, preset_dir, sizeof(preset_dir));
+    ensure_directory(preset_dir);
+    file_path[0] = '\0';
+
+    OPENFILENAMEA ofn;
+    memset(&ofn, 0, sizeof(ofn));
+    ofn.lStructSize = sizeof(ofn);
+    ofn.hwndOwner = g_ui.hwnd;
+    ofn.lpstrFilter = "Mod Preset (*.modpreset)\0*.modpreset\0All Files (*.*)\0*.*\0";
+    ofn.lpstrFile = file_path;
+    ofn.nMaxFile = sizeof(file_path);
+    ofn.lpstrInitialDir = preset_dir;
+    ofn.lpstrTitle = "Load Mod Preset";
+    ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
+
+    if (!GetOpenFileNameA(&ofn)) {
+        return;
+    }
+
+    if (app_import_mod_preset(file_path) == 0) {
+        gui_populate_mod_list();
+        gui_refresh_status();
+        gui_post_log("Mod preset loaded — use Install/Update Mods and Link All Missing", 0);
+    } else {
+        gui_post_log("Failed to load mod preset", 1);
+    }
+}
+
 static void gui_add_mod_from_input(void)
 {
     char raw[512];
@@ -1831,6 +1941,7 @@ static void gui_settings_load_fields(const ServerConfig *cfg)
     gui_set_edit_float(g_ui.set.loot_mult, cfg->loot_multiplier);
     gui_set_edit_int(g_ui.set.cleanup_default, cfg->cleanup_lifetime_default);
     gui_set_edit_int(g_ui.set.cleanup_limit, cfg->cleanup_lifetime_limit);
+    gui_set_edit_int(g_ui.set.cleanup_dead_player, cfg->cleanup_lifetime_dead_player);
     gui_set_edit_float(g_ui.set.day_accel, cfg->time_acceleration);
     gui_set_edit_float(g_ui.set.night_accel, cfg->night_time_acceleration);
     SetWindowTextA(g_ui.set.mission, cfg->mission_template);
@@ -1876,6 +1987,7 @@ static void gui_settings_collect(ServerConfig *cfg)
     cfg->loot_multiplier = gui_get_edit_float(g_ui.set.loot_mult, cfg->loot_multiplier);
     cfg->cleanup_lifetime_default = gui_get_edit_int(g_ui.set.cleanup_default, cfg->cleanup_lifetime_default);
     cfg->cleanup_lifetime_limit = gui_get_edit_int(g_ui.set.cleanup_limit, cfg->cleanup_lifetime_limit);
+    cfg->cleanup_lifetime_dead_player = gui_get_edit_int(g_ui.set.cleanup_dead_player, cfg->cleanup_lifetime_dead_player);
     cfg->time_acceleration = gui_get_edit_float(g_ui.set.day_accel, cfg->time_acceleration);
     cfg->night_time_acceleration = gui_get_edit_float(g_ui.set.night_accel, cfg->night_time_acceleration);
     gui_get_edit_text(g_ui.set.mission, cfg->mission_template, sizeof(cfg->mission_template));
@@ -2792,6 +2904,8 @@ static void gui_create_controls(HWND hwnd)
     track_work(gui_make_btn(work, "Remove Selected", ox, oy + 150, 128, BTN_H, IDC_MOD_REMOVE));
     track_work(gui_make_btn(work, "Open in Steam", ox + 138, oy + 150, 130, BTN_H, IDC_MOD_OPEN));
     track_work(gui_make_btn(work, "Refresh List", ox + 296, oy + 150, 108, BTN_H, IDC_MOD_APPLY));
+    track_work(gui_make_btn(work, "Save Mod Preset", ox, oy + 192, 132, BTN_H, IDC_MOD_PRESET_SAVE));
+    track_work(gui_make_btn(work, "Load Mod Preset", ox + 142, oy + 192, 132, BTN_H, IDC_MOD_PRESET_LOAD));
 
     g_ui.mod_list = CreateWindowExA(
         0,
@@ -2931,9 +3045,10 @@ static void gui_create_controls(HWND hwnd)
     track_set(gui_make_label(set_page, "Cleanup default:", lx2, sy, 110, 22, false));
     g_ui.set.cleanup_default = gui_make_edit(set_page, ex2, sy - 2, 60, 24, IDC_SET_CLEANUP_DEF);
     track_set(g_ui.set.cleanup_default);
-    track_set(gui_make_label(set_page, "Cleanup max:", lx3, sy, 80, 22, false));
-    g_ui.set.cleanup_limit = gui_make_edit(set_page, ex3, sy - 2, 80, 24, IDC_SET_CLEANUP_LIM);
-    track_set(g_ui.set.cleanup_limit);
+    track_set(gui_make_label(set_page, "Body lifetime:", lx3, sy, 90, 22, false));
+    g_ui.set.cleanup_dead_player = gui_make_edit(set_page, ex3, sy - 2, 80, 24, IDC_SET_CLEANUP_BODY);
+    track_set(g_ui.set.cleanup_dead_player);
+    g_ui.set.cleanup_limit = NULL;
     sy += row;
     track_set(gui_make_btn(set_page, "Apply Loot to types.xml", lx, sy, 200, BTN_H, IDC_SET_LOOT_BTN));
     sy += row + gap;
@@ -3347,6 +3462,12 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpar
             gui_populate_mod_list();
             gui_refresh_status();
             gui_post_log("Mod list refreshed", 0);
+            break;
+        case IDC_MOD_PRESET_SAVE:
+            gui_save_mod_preset();
+            break;
+        case IDC_MOD_PRESET_LOAD:
+            gui_load_mod_preset();
             break;
         case IDC_LOG_CLEAR:
             gui_clear_log();

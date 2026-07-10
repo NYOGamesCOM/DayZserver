@@ -20,5 +20,15 @@ server_clean_test/
 mods/_Community-Loading-Screen-tmp/
 mods/_ExpansionCustomLoadingScreen-tmp/
 
+# Machine-specific setup exports (may contain admin passwords)
+config/setup-export/
+
+# Script artifacts
+scripts/__pycache__/
+scripts/_old_price.json
+
+# BLR Items.zip reference extract (not needed in repo)
+config/roleplay/blr-trader/_items_sample/
+
 # Mod signing (never commit private keys)
 mods/MarkSoft-RP-Loading/keys/*.biprivatekey

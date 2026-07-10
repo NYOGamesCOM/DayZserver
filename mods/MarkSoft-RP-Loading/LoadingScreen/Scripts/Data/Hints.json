@@ -1,42 +1,42 @@
 [
 	{
-		"m_Headline": "Welcome to MarkSoft DayZ Roleplay",
+		"m_Headline": "MarkSoft Hardcore",
 		"m_ImagePath": "",
-		"m_Description": "Stay in character. Use voice for in-character speech when you can. Value your life — fear and consequences matter on Chernarus."
+		"m_Description": "Hardcore PvP survival on Chernarus. No RP rules — fight, loot, and survive. Death hurts; gear is not guaranteed."
 	},
 	{
-		"m_Headline": "Green Mountain Trader Hub",
+		"m_Headline": "Full Map PvP",
 		"m_ImagePath": "",
-		"m_Description": "Safe zones at trader hubs (see map markers). Marie — food. Kevin — guns. Bob — tools. John — clothes. Pablo — vehicles. No licences required."
+		"m_Description": "KOS is allowed everywhere except trader compounds (map markers). Leaving a compound starts a 30-second grace timer."
 	},
 	{
-		"m_Headline": "Economy & Vehicles",
+		"m_Headline": "Trader Hubs",
 		"m_ImagePath": "",
-		"m_Description": "You start with 5,000 EUR in your TraderPlus bank on first use. Buy vehicles at Pablo — Euro only. Use the Garage button to retrieve stored vehicles."
+		"m_Description": "Green Mountain is the main hub — Marie (food), Kevin (guns), Bob (tools), John (clothes), Pablo (vehicles). Buy, then get out."
 	},
 	{
-		"m_Headline": "Full PvP Server",
+		"m_Headline": "Vehicles",
 		"m_ImagePath": "",
-		"m_Description": "Chernarus is full PvP. The only safe areas are TraderPlus trader hubs (map markers) — leaving a hub starts a 30-second countdown."
+		"m_Description": "Pablo sells RaG, Expansion, vanilla, and 4KBOSSK cars (BMW, Audi, Hellcat, Supra, and more). Use the Garage button to retrieve stored vehicles."
 	},
 	{
-		"m_Headline": "No RDM / No VDM",
+		"m_Headline": "Economy",
 		"m_ImagePath": "",
-		"m_Description": "Random deathmatch and vehicle ramming break RP. Combat should have in-character context or a clear escalation."
+		"m_Description": "3,000 EUR starting bank balance on first ATM use. Euro only. Mod weapons and gear are sold at traders — world spawns are tuned for scarcity."
 	},
 	{
-		"m_Headline": "Base Building",
+		"m_Headline": "AI Threats",
 		"m_ImagePath": "",
-		"m_Description": "Build with BBP and locks. Raiding requires RP reason and breaching tools where allowed. Respect offline raid rules in server/RULES.txt."
+		"m_Description": "Expansion AI patrols roam the map. Airdrop zones are marked — high risk, high reward."
 	},
 	{
-		"m_Headline": "Joining This Server",
+		"m_Headline": "Joining",
 		"m_ImagePath": "",
-		"m_Description": "Use PLAY_LOCAL.bat from the server manager for the correct mod list. The DayZ Launcher Direct Connect button often fails with many mods."
+		"m_Description": "Use PLAY_LOCAL.bat from the server manager for the correct mod list. Launcher Direct Connect often fails with heavy mod stacks."
 	},
 	{
-		"m_Headline": "Server Rules",
+		"m_Headline": "Rules",
 		"m_ImagePath": "",
-		"m_Description": "Full rules live in server/RULES.txt — no combat logging, metagaming, or powergaming. Report issues to admins via VPP or Discord."
+		"m_Description": "Full rules in server/RULES.txt — no combat logging, no cheats. Traders are brief safe zones, not permanent sanctuaries."
 	}
 ]

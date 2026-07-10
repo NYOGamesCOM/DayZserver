@@ -10,7 +10,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = 'c:\workplace\dayz'
+. (Join-Path $PSScriptRoot '_repo-root.ps1')
+$root = $RepoRoot
 $overrides = Join-Path $root 'config\traderplus\trader-position-overrides.json'
 
 $clip = Get-Clipboard -Raw

@@ -196,6 +196,13 @@ def _hub_traders_exact(hub_cfg: dict) -> list[dict]:
     return traders
 
 
+def _normalize_yaw(yaw: float) -> float:
+    yaw = yaw % 360.0
+    if yaw < 0:
+        yaw += 360.0
+    return round(yaw, 1)
+
+
 def _hub_traders_ring(hub_cfg: dict) -> list[dict]:
     hub = hub_cfg["hub"]
     base = hub_cfg["id_base"]
@@ -211,7 +218,7 @@ def _hub_traders_ring(hub_cfg: dict) -> list[dict]:
             round(cy, 3),
             round(cz + radius * math.sin(ang), 3),
         ]
-        yaw = round(math.degrees(ang) + 180, 1)
+        yaw = _normalize_yaw(math.degrees(ang) + 180)
         traders.append(_trader(hub, base + spec["id_offset"], spec, pos, [yaw, 0.0, 0.0]))
 
     traders.append(
@@ -385,8 +392,8 @@ def apply_position_overrides(traders: list[dict]) -> int:
     return applied
 
 
-def _parking_ahead(pos: list[float], ori: list[float], distance: float = 14.0) -> list[float]:
-    yaw = math.radians(ori[0])
+def _parking_ahead(pos: list[float], ori: list[float], distance: float = 16.0) -> list[float]:
+    yaw = math.radians(_normalize_yaw(ori[0]))
     dx = distance * math.sin(yaw)
     dz = distance * math.cos(yaw)
     return [round(pos[0] + dx, 3), pos[1], round(pos[2] + dz, 3)]
@@ -406,7 +413,7 @@ def build_garage_npcs(traders: list[dict]) -> list[dict]:
                 "Position": pos,
                 "Orientation": ori,
                 "ParkingPosition": park,
-                "ParkingOrientation": [ori[0], 0.0, 0.0],
+                "ParkingOrientation": [_normalize_yaw(ori[0]), 0.0, 0.0],
                 "Clothes": list(t.get("Clothes", [])),
             }
         )

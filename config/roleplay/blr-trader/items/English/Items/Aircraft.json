@@ -1,0 +1,135 @@
+[
+    {
+        "ClassName": "ExpansionGyrocopter",
+        "DisplayName": "Expansion Gyrocopter",
+        "Category": "Aircraft",
+        "DeliveryGroup": "Aircraft Trader",
+        "BuyPrice": 155000,
+        "SellPrice": 65000,
+        "CanBuy": true,
+        "CanSell": true,
+        "DeliveryItem": false,
+        "DeliverySize": 1,
+        "SpawnAttachments": [
+            "SparkPlug",
+            "ExpansionHelicopterBattery",
+            "ExpansionIgniterPlug"
+        ],
+        "Variants": [],
+        "IsVariant": false
+    },
+    {
+        "ClassName": "ExpansionMerlin",
+        "DisplayName": "Expansion Merlin",
+        "Category": "Aircraft",
+        "DeliveryGroup": "Aircraft Trader",
+        "BuyPrice": 650000,
+        "SellPrice": 290000,
+        "CanBuy": true,
+        "CanSell": true,
+        "DeliveryItem": false,
+        "DeliverySize": 1,
+        "SpawnAttachments": [
+            "SparkPlug",
+            "ExpansionHelicopterBattery",
+            "ExpansionIgniterPlug"
+        ],
+        "Variants": [],
+        "IsVariant": false
+    },
+    {
+        "ClassName": "ExpansionMh6",
+        "DisplayName": "Expansion Mh6",
+        "Category": "Aircraft",
+        "DeliveryGroup": "Aircraft Trader",
+        "BuyPrice": 450000,
+        "SellPrice": 200000,
+        "CanBuy": true,
+        "CanSell": true,
+        "DeliveryItem": false,
+        "DeliverySize": 1,
+        "SpawnAttachments": [
+            "SparkPlug",
+            "ExpansionHelicopterBattery",
+            "ExpansionIgniterPlug"
+        ],
+        "Variants": [],
+        "IsVariant": false
+    },
+    {
+        "ClassName": "ExpansionMh6_Sheriff",
+        "DisplayName": "Expansion Mh6 Sheriff",
+        "Category": "Aircraft",
+        "DeliveryGroup": "Aircraft Trader",
+        "BuyPrice": 450000,
+        "SellPrice": 200000,
+        "CanBuy": true,
+        "CanSell": true,
+        "DeliveryItem": false,
+        "DeliverySize": 1,
+        "SpawnAttachments": [
+            "SparkPlug",
+            "ExpansionHelicopterBattery",
+            "ExpansionIgniterPlug"
+        ],
+        "Variants": [],
+        "IsVariant": false
+    },
+    {
+        "ClassName": "ExpansionMh6_Wasp",
+        "DisplayName": "Expansion Mh6 Wasp",
+        "Category": "Aircraft",
+        "DeliveryGroup": "Aircraft Trader",
+        "BuyPrice": 450000,
+        "SellPrice": 200000,
+        "CanBuy": true,
+        "CanSell": true,
+        "DeliveryItem": false,
+        "DeliverySize": 1,
+        "SpawnAttachments": [
+            "SparkPlug",
+            "ExpansionHelicopterBattery",
+            "ExpansionIgniterPlug"
+        ],
+        "Variants": [],
+        "IsVariant": false
+    },
+    {
+        "ClassName": "ExpansionUh1h",
+        "DisplayName": "Expansion Uh1h",
+        "Category": "Aircraft",
+        "DeliveryGroup": "Aircraft Trader",
+        "BuyPrice": 520000,
+        "SellPrice": 230000,
+        "CanBuy": true,
+        "CanSell": true,
+        "DeliveryItem": false,
+        "DeliverySize": 1,
+        "SpawnAttachments": [
+            "SparkPlug",
+            "ExpansionHelicopterBattery",
+            "ExpansionIgniterPlug"
+        ],
+        "Variants": [],
+        "IsVariant": false
+    },
+    {
+        "ClassName": "ExpansionUh1h_Medical",
+        "DisplayName": "Expansion Uh1h Medical",
+        "Category": "Aircraft",
+        "DeliveryGroup": "Aircraft Trader",
+        "BuyPrice": 520000,
+        "SellPrice": 230000,
+        "CanBuy": true,
+        "CanSell": true,
+        "DeliveryItem": false,
+        "DeliverySize": 1,
+        "SpawnAttachments": [
+            "SparkPlug",
+            "ExpansionHelicopterBattery",
+            "ExpansionIgniterPlug"
+        ],
+        "Variants": [],
+        "IsVariant": false
+    }
+]

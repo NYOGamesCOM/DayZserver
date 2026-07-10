@@ -1,6 +1,7 @@
 # Seed BLR Trader item JSON and deploy mod vehicle catalogs (Cars / Boats / Aircraft).
 $ErrorActionPreference = 'Stop'
-$root = 'c:\workplace\dayz'
+. (Join-Path $PSScriptRoot '_repo-root.ps1')
+$root = $RepoRoot
 $server = Join-Path $root 'server'
 $blrProfile = Join-Path $server 'profiles\BLR_Trader'
 $itemsZip = Join-Path $server '@BLR Trader\Server_Files\Items.zip'
@@ -74,13 +75,22 @@ if (-not (Test-Path $buildScript)) {
 python $buildScript
 
 New-Item -ItemType Directory -Force -Path $englishItems | Out-Null
-foreach ($file in @('Cars.json', 'Boats.json', 'Aircraft.json')) {
+foreach ($file in @('Boats.json', 'Aircraft.json')) {
     $src = Join-Path $generatedItems $file
     if (-not (Test-Path $src)) {
         throw "Missing generated vehicle file: $src"
     }
     Copy-Item $src (Join-Path $englishItems $file) -Force
     Write-Host "Deployed BLR vehicle catalog: $file"
+}
+Get-ChildItem $generatedItems -Filter 'Cars_*.json' | ForEach-Object {
+    Copy-Item $_.FullName (Join-Path $englishItems $_.Name) -Force
+    Write-Host "Deployed BLR vehicle catalog: $($_.Name)"
+}
+$legacyCars = Join-Path $englishItems 'Cars.json'
+if (Test-Path $legacyCars) {
+    Remove-Item $legacyCars -Force
+    Write-Host 'Removed legacy monolithic Cars.json (categories replace it).'
 }
 
 if (Test-Path $tradersSrc) {

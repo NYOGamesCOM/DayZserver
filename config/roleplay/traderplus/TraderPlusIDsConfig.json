@@ -90,7 +90,14 @@
         {
             "Id": 4,
             "Categories": [
-                "Vehicles",
+                "Cars_Vanilla",
+                "Cars_RaG",
+                "Cars_Expansion",
+                "Cars_Sports",
+                "Cars_Sedans",
+                "Cars_Trucks",
+                "Boats",
+                "Aircraft",
                 "Vehicle Parts"
             ],
             "LicencesRequired": [],
@@ -185,7 +192,14 @@
         {
             "Id": 14,
             "Categories": [
-                "Vehicles",
+                "Cars_Vanilla",
+                "Cars_RaG",
+                "Cars_Expansion",
+                "Cars_Sports",
+                "Cars_Sedans",
+                "Cars_Trucks",
+                "Boats",
+                "Aircraft",
                 "Vehicle Parts"
             ],
             "LicencesRequired": [],
@@ -280,7 +294,14 @@
         {
             "Id": 24,
             "Categories": [
-                "Vehicles",
+                "Cars_Vanilla",
+                "Cars_RaG",
+                "Cars_Expansion",
+                "Cars_Sports",
+                "Cars_Sedans",
+                "Cars_Trucks",
+                "Boats",
+                "Aircraft",
                 "Vehicle Parts"
             ],
             "LicencesRequired": [],
@@ -375,7 +396,14 @@
         {
             "Id": 34,
             "Categories": [
-                "Vehicles",
+                "Cars_Vanilla",
+                "Cars_RaG",
+                "Cars_Expansion",
+                "Cars_Sports",
+                "Cars_Sedans",
+                "Cars_Trucks",
+                "Boats",
+                "Aircraft",
                 "Vehicle Parts"
             ],
             "LicencesRequired": [],
@@ -470,7 +498,14 @@
         {
             "Id": 44,
             "Categories": [
-                "Vehicles",
+                "Cars_Vanilla",
+                "Cars_RaG",
+                "Cars_Expansion",
+                "Cars_Sports",
+                "Cars_Sedans",
+                "Cars_Trucks",
+                "Boats",
+                "Aircraft",
                 "Vehicle Parts"
             ],
             "LicencesRequired": [],
@@ -565,7 +600,14 @@
         {
             "Id": 54,
             "Categories": [
-                "Vehicles",
+                "Cars_Vanilla",
+                "Cars_RaG",
+                "Cars_Expansion",
+                "Cars_Sports",
+                "Cars_Sedans",
+                "Cars_Trucks",
+                "Boats",
+                "Aircraft",
                 "Vehicle Parts"
             ],
             "LicencesRequired": [],

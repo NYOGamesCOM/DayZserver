@@ -86,6 +86,7 @@ void config_apply_defaults(ServerConfig *cfg, const char *root)
     cfg->loot_multiplier = 5.0f;
     cfg->cleanup_lifetime_default = 30;
     cfg->cleanup_lifetime_limit = 3600;
+    cfg->cleanup_lifetime_dead_player = 7200;
     strncpy(cfg->mission_template, "dayzOffline.chernarusplus", sizeof(cfg->mission_template) - 1);
     strncpy(cfg->server_time, "SystemTime", sizeof(cfg->server_time) - 1);
     cfg->time_acceleration = 6.0f;
@@ -180,6 +181,8 @@ int config_load(ServerConfig *cfg, const char *path)
             cfg->cleanup_lifetime_default = atoi(value);
         } else if (strcmp(key, "cleanup_lifetime_limit") == 0) {
             cfg->cleanup_lifetime_limit = atoi(value);
+        } else if (strcmp(key, "cleanup_lifetime_dead_player") == 0) {
+            cfg->cleanup_lifetime_dead_player = atoi(value);
         } else if (strcmp(key, "mission_template") == 0) {
             strncpy(cfg->mission_template, value, sizeof(cfg->mission_template) - 1);
         } else if (strcmp(key, "server_time") == 0) {
@@ -289,6 +292,7 @@ int config_save(const ServerConfig *cfg, const char *path)
     fprintf(fp, "loot_multiplier=%.2f\n", cfg->loot_multiplier);
     fprintf(fp, "cleanup_lifetime_default=%d\n", cfg->cleanup_lifetime_default);
     fprintf(fp, "cleanup_lifetime_limit=%d\n", cfg->cleanup_lifetime_limit);
+    fprintf(fp, "cleanup_lifetime_dead_player=%d\n", cfg->cleanup_lifetime_dead_player);
     fprintf(fp, "mission_template=%s\n", cfg->mission_template);
     fprintf(fp, "server_time=%s\n", cfg->server_time);
     fprintf(fp, "time_acceleration=%.1f\n", cfg->time_acceleration);

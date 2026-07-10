@@ -258,7 +258,14 @@
             "Categories": [
                 "Parts",
                 "Wheels",
-                "Cars"
+                "Cars_Vanilla",
+                "Cars_RaG",
+                "Cars_Expansion",
+                "Cars_Sports",
+                "Cars_Sedans",
+                "Cars_Trucks",
+                "Boats",
+                "Aircraft"
             ],
             "Appearance": {
                 "Headgear": "FlatCap_GreyCheck",
