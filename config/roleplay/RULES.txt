@@ -20,6 +20,7 @@ TRADER COMPOUNDS
 ECONOMY
   • TraderPlus bank: 3,000 EUR starting balance on first use (Euro only).
   • Vehicles sold at Pablo (Green Mountain) — RaG, Expansion, 4KBOSSK supercars, and vanilla.
+  • Bought cars go to your TraderPlus Garage tab (not receipt crates). Open Garage at Pablo → Park Out to spawn.
   • World vehicle spawns are scarce; traders are the main source for mod cars.
   • Garage storage has fees — insure valuable vehicles when available.
 
@@ -30,6 +31,11 @@ BASES & RAIDING
 
 ADMIN
   • Report issues via Discord (link TBD) or admin ticket in-game.
-  • Admins: VPP only (End → login → Home). Super-admins: profiles\VPPAdminTools\Permissions\SuperAdmins\SuperAdmins.txt
+  • VPP Admin Tools (super-admin Steam64 in config\vpp\SuperAdmins.txt):
+      - Join with PLAY_LOCAL.bat (full mod list — VPP must load on client).
+      - Each session: press End to activate, enter VPP password, then Home for the menu.
+      - VPP password matches vpp_admin_password in config\server.conf (same as server admin password by default).
+      - If keys do nothing: Options -> Controls -> VPP Admin Tools (PgDn/PgUp on some keyboards).
+      - Menu stuck / frozen controls: press Esc twice or relog.
 
 Rules may be updated as the server evolves.

@@ -12,6 +12,18 @@ function Test-ModDisabled {
     }).Count -gt 0
 }
 
+function Test-ModEnabled {
+    param([string]$WorkshopId)
+    if (Test-ModDisabled $WorkshopId) { return $false }
+    $extraPath = Join-Path $root 'config\mods_extra.conf'
+    if (-not (Test-Path $extraPath)) { return $false }
+    return (Get-Content $extraPath | Where-Object {
+        $_ -match '^\s*(\d+)' -and $Matches[1] -eq $WorkshopId
+    }).Count -gt 0
+}
+
+$useBlrTrader = Test-ModEnabled '3733063830'
+
 Write-Host "Generating configs under $root ..."
 
 $tuneAi = Join-Path $root 'scripts\tune-expansion-ai.py'
@@ -26,7 +38,7 @@ if (Test-Path $importBossk) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-if (Test-ModDisabled '3733063830') {
+if ($useBlrTrader) {
     Write-Host 'BLR Trader active — generating BLR vehicle catalogs.'
     $enhance = Join-Path $root 'scripts\enhance-trader-catalog.py'
     if (Test-Path $enhance) {

@@ -388,6 +388,9 @@ int server_write_cfg(const ServerConfig *cfg, const ModList *list)
     fprintf(fp, "  \"%s\"\n", cfg->motd_line3);
     fprintf(fp, "};\n");
     fprintf(fp, "motdInterval=%d;\n", cfg->motd_interval);
+    if (cfg->vpp_disable_password) {
+        fprintf(fp, "vppDisablePassword = 1;\n");
+    }
     fprintf(fp, "\n");
     fprintf(fp, "class Missions\n");
     fprintf(fp, "{\n");

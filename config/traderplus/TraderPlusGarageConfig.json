@@ -4,13 +4,13 @@
     "VehicleMustHaveLock": 0,
     "SaveVehicleLock": 0,
     "SaveVehicleCargo": 0,
-    "SaveVehicleHealth": 0,
-    "SaveVehicleFuel": 0,
+    "SaveVehicleHealth": 1,
+    "SaveVehicleFuel": 1,
     "SavedVehicleInGarageForTradeInHour": 1,
-    "MaxVehicleStored": 3,
+    "MaxVehicleStored": 10,
     "ParkInCost": 150,
     "ParkOutCost": 75,
-    "PayWithBankAccount": 0,
+    "PayWithBankAccount": 1,
     "WhitelistedObjects": [],
     "NPCs": [
         {
@@ -32,6 +32,99 @@
             ],
             "ParkingOrientation": [
                 318.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Denis",
+            "Position": [
+                3723.84,
+                402.012,
+                5990.04
+            ],
+            "Orientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                3728.0,
+                402.012,
+                6008.0
+            ],
+            "ParkingOrientation": [
+                318.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Denis",
+            "Position": [
+                3723.84,
+                402.012,
+                5990.04
+            ],
+            "Orientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                3719.71,
+                402.012,
+                5994.85
+            ],
+            "ParkingOrientation": [
+                318.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Denis",
+            "Position": [
+                3723.84,
+                402.012,
+                5990.04
+            ],
+            "Orientation": [
+                -42.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                3735.31,
+                401.771,
+                6015.04
+            ],
+            "ParkingOrientation": [
+                310.0,
                 0.0,
                 0.0
             ],
@@ -78,6 +171,68 @@
         {
             "ClassName": "SurvivorM_Denis",
             "Position": [
+                11603.875,
+                58.9,
+                14667.704
+            ],
+            "Orientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                11611.291,
+                58.9,
+                14690.529
+            ],
+            "ParkingOrientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Denis",
+            "Position": [
+                11603.875,
+                58.9,
+                14667.704
+            ],
+            "Orientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                11613.764,
+                58.9,
+                14698.138
+            ],
+            "ParkingOrientation": [
+                33.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Denis",
+            "Position": [
                 12734.685,
                 6.02,
                 10007.674
@@ -94,6 +249,68 @@
             ],
             "ParkingOrientation": [
                 18.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Denis",
+            "Position": [
+                12734.685,
+                6.02,
+                10007.674
+            ],
+            "Orientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                12742.101,
+                6.02,
+                10030.499
+            ],
+            "ParkingOrientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Denis",
+            "Position": [
+                12734.685,
+                6.02,
+                10007.674
+            ],
+            "Orientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                12744.574,
+                6.02,
+                10038.108
+            ],
+            "ParkingOrientation": [
+                33.0,
                 0.0,
                 0.0
             ],
@@ -140,6 +357,68 @@
         {
             "ClassName": "SurvivorM_Denis",
             "Position": [
+                4464.685,
+                339.015,
+                9537.674
+            ],
+            "Orientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                4472.101,
+                339.015,
+                9560.499
+            ],
+            "ParkingOrientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Denis",
+            "Position": [
+                4464.685,
+                339.015,
+                9537.674
+            ],
+            "Orientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                4474.574,
+                339.015,
+                9568.108
+            ],
+            "ParkingOrientation": [
+                33.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Denis",
+            "Position": [
                 10392.685,
                 6.117,
                 2350.674
@@ -171,6 +450,68 @@
         {
             "ClassName": "SurvivorM_Denis",
             "Position": [
+                10392.685,
+                6.117,
+                2350.674
+            ],
+            "Orientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                10400.101,
+                6.117,
+                2373.499
+            ],
+            "ParkingOrientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Denis",
+            "Position": [
+                10392.685,
+                6.117,
+                2350.674
+            ],
+            "Orientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                10402.574,
+                6.117,
+                2381.108
+            ],
+            "ParkingOrientation": [
+                33.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Denis",
+            "Position": [
                 6340.685,
                 9.0,
                 7687.674
@@ -187,6 +528,68 @@
             ],
             "ParkingOrientation": [
                 18.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Denis",
+            "Position": [
+                6340.685,
+                9.0,
+                7687.674
+            ],
+            "Orientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                6348.101,
+                9.0,
+                7710.499
+            ],
+            "ParkingOrientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "Clothes": [
+                "Wrench",
+                "Jeans_Blue",
+                "ManSuit_Black",
+                "Sneakers_Black",
+                "SportGlasses_Blue",
+                "BaseballCap_Black"
+            ]
+        },
+        {
+            "ClassName": "SurvivorM_Denis",
+            "Position": [
+                6340.685,
+                9.0,
+                7687.674
+            ],
+            "Orientation": [
+                18.0,
+                0.0,
+                0.0
+            ],
+            "ParkingPosition": [
+                6350.574,
+                9.0,
+                7718.108
+            ],
+            "ParkingOrientation": [
+                33.0,
                 0.0,
                 0.0
             ],

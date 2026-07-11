@@ -111,9 +111,9 @@ Allow `DayZServer_x64.exe` through Windows Firewall.
 
 After first start:
 
-- **VPP Admin Tools**: Add your Steam64 ID to `server\profiles\VPPAdminTools\Permissions\SuperAdmins\SuperAdmins.txt`
+- **VPP Admin Tools**: Super-admin Steam64 IDs live in `config\vpp\SuperAdmins.txt` (deployed on roleplay deploy). VPP login password is `vpp_admin_password` in `config\server.conf` (defaults to the same value as `admin_password`).
 
-Community Online Tools is disabled on this server (overlaps with VPP). Use VPP for teleport, spawn, weather, and player tools.
+Community Online Tools is disabled on this server (overlaps with VPP). In-game each session: **End** → VPP password → **Home**. If keys fail, check **Controls → VPP Admin Tools** (PgUp/PgDn on some layouts). Reset password: `powershell -File scripts\deploy-vpp-admin.ps1` then restart the server.
 
 Get your Steam64 ID at https://steamid.io/
 

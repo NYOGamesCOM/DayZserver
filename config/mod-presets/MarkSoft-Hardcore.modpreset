@@ -1,7 +1,7 @@
 # DayZ Server Manager mod preset
 version=1
 name=MarkSoft Hardcore
-exported=2026-07-10 22:26:53
+exported=2026-07-11 02:25:04
 
 # Copy this file to another machine and use Load Mod Preset in DayZ Server Manager.
 # Workshop IDs are portable; run Install/Update Mods then Link All Missing after import.

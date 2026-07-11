@@ -109,6 +109,7 @@ void config_apply_defaults(ServerConfig *cfg, const char *root)
     strncpy(cfg->motd_line3, "Extra loot enabled across Chernarus", sizeof(cfg->motd_line3) - 1);
     cfg->steam_username[0] = '\0';
     cfg->steam_password[0] = '\0';
+    cfg->vpp_disable_password = 0;
 }
 
 void config_default_root(char *out, size_t out_size)
@@ -227,6 +228,8 @@ int config_load(ServerConfig *cfg, const char *path)
             strncpy(cfg->steam_username, value, sizeof(cfg->steam_username) - 1);
         } else if (strcmp(key, "steam_password") == 0) {
             strncpy(cfg->steam_password, value, sizeof(cfg->steam_password) - 1);
+        } else if (strcmp(key, "vpp_disable_password") == 0) {
+            cfg->vpp_disable_password = parse_bool(value);
         }
     }
 
@@ -315,6 +318,7 @@ int config_save(const ServerConfig *cfg, const char *path)
     fprintf(fp, "motd_line3=%s\n", cfg->motd_line3);
     fprintf(fp, "steam_username=%s\n", cfg->steam_username);
     fprintf(fp, "steam_password=%s\n", cfg->steam_password);
+    fprintf(fp, "vpp_disable_password=%d\n", cfg->vpp_disable_password);
 
     fclose(fp);
     return 0;

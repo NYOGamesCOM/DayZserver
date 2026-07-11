@@ -45,6 +45,7 @@ typedef struct {
     char motd_line3[128];
     char steam_username[128];
     char steam_password[128];
+    int vpp_disable_password;
 } ServerConfig;
 
 typedef struct {

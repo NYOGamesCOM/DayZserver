@@ -46,10 +46,11 @@ def main() -> None:
     config["EnableShowAllPrices"] = 1
     config["HideLicenceBtn"] = 1
     config["Licences"] = ["Admin Licence"]
-    # Spawn purchased vehicles in the world — do not hide them in garage storage.
-    config["UseGarageToTradeCar"] = 0
+    # Receipt deploy is unreliable with 370+ mod vehicles — buy straight into garage.
+    config["UseGarageToTradeCar"] = 1
     config["IsReceiptTraderOnly"] = 0
-    config["DisableHeightFailSafeForReceiptDeployment"] = 1
+    config["DisableHeightFailSafeForReceiptDeployment"] = 0
+    config["IsReceiptSaveAttachment"] = 1
     config["HideGarageBtn"] = 0
 
     if EURO_CURRENCIES.is_file():

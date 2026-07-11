@@ -16,6 +16,18 @@ function Test-ModDisabled {
     }).Count -gt 0
 }
 
+function Test-ModEnabled {
+    param([string]$WorkshopId)
+    if (Test-ModDisabled $WorkshopId) { return $false }
+    $extraPath = Join-Path $root 'config\mods_extra.conf'
+    if (-not (Test-Path $extraPath)) { return $false }
+    return (Get-Content $extraPath | Where-Object {
+        $_ -match '^\s*(\d+)' -and $Matches[1] -eq $WorkshopId
+    }).Count -gt 0
+}
+
+$useBlrTrader = Test-ModEnabled '3733063830'
+
 function Write-Utf8NoBom {
     param([string]$Path, [string]$Content)
     $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -63,7 +75,7 @@ if (Test-Path $loadingScript) {
 }
 
 $traderPosScript = Join-Path $root 'scripts\build-marksoft-traderpos-mod.ps1'
-if ((Test-Path $traderPosScript) -and (Test-ModDisabled '3733063830')) {
+if ((Test-Path $traderPosScript) -and (-not $useBlrTrader)) {
     try {
         & $traderPosScript
         if ($LASTEXITCODE -eq 2) {
@@ -111,7 +123,7 @@ if ($spawns -match '(?s)\s*<!-- MarkSoft.*?-->\s*<event name="VehicleRaG_Humvee"
 }
 
 # --- TraderPlus (skip when BLR Trader is the active economy mod) ---
-if (Test-ModDisabled '3733063830') {
+if (-not $useBlrTrader) {
 $buildVehiclesCfg = Join-Path $root 'scripts\build-traderplus-vehicles-config.py'
 $buildVehicles = Join-Path $root 'scripts\build-vehicle-catalog.py'
 
@@ -145,6 +157,12 @@ Copy-TraderPlusJson (Join-Path $rp 'traderplus\TraderPlusBankingConfig.json') (J
 Copy-TraderPlusJson (Join-Path $root 'config\traderplus\TraderPlusGeneralConfig.json') (Join-Path $tpCfg 'TraderPlusGeneralConfig.json')
 Copy-TraderPlusJson (Join-Path $root 'config\traderplus\TraderPlusSafeZoneConfig.json') (Join-Path $tpCfg 'TraderPlusSafeZoneConfig.json')
 Copy-TraderPlusJson (Join-Path $root 'config\traderplus\TraderPlusGarageConfig.json') (Join-Path $tpCfg 'TraderPlusGarageConfig.json')
+
+$patchGarage = Join-Path $root 'scripts\patch-traderplus-garage-mode.py'
+if (Test-Path $patchGarage) {
+    python $patchGarage
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
 
 $pricePath = Join-Path $tpCfg 'TraderPlusPriceConfig.json'
 $price = Get-Content (Join-Path $root 'config\traderplus\TraderPlusPriceConfig.json') -Raw | ConvertFrom-Json
@@ -306,3 +324,8 @@ Write-Host 'Deployed Expansion MapSettings.json (traders + airdrop zones).'
 }
 
 Write-Host 'Server config deployed successfully.'
+
+$vppDeploy = Join-Path $root 'scripts\deploy-vpp-admin.ps1'
+if (Test-Path $vppDeploy) {
+    & $vppDeploy
+}

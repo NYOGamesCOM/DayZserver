@@ -399,24 +399,51 @@ def _parking_ahead(pos: list[float], ori: list[float], distance: float = 16.0) -
     return [round(pos[0] + dx, 3), pos[1], round(pos[2] + dz, 3)]
 
 
+def apply_garage_defaults(garage: dict) -> dict:
+    garage["PayWithBankAccount"] = 1
+    garage["SaveVehicleHealth"] = 1
+    garage["SaveVehicleFuel"] = 1
+    garage["MaxVehicleStored"] = 10
+    garage["VehicleMustHaveLock"] = 0
+    return garage
+
+
 def build_garage_npcs(traders: list[dict]) -> list[dict]:
     npcs: list[dict] = []
+    gm_extra_parking = [
+        ([3728.0, 402.012, 6008.0], [318.0, 0.0, 0.0]),
+        ([3719.71, 402.012, 5994.85], [318.0, 0.0, 0.0]),
+        ([3735.31, 401.771, 6015.04], [310.0, 0.0, 0.0]),
+    ]
     for t in traders:
         if t.get("GivenName") != "Pablo":
             continue
         pos = t["Position"]
         ori = t["Orientation"]
-        park = _parking_ahead(pos, ori)
-        npcs.append(
-            {
-                "ClassName": t["Name"],
-                "Position": pos,
-                "Orientation": ori,
-                "ParkingPosition": park,
-                "ParkingOrientation": [_normalize_yaw(ori[0]), 0.0, 0.0],
-                "Clothes": list(t.get("Clothes", [])),
-            }
-        )
+        hub = t.get("Hub", "")
+        park_slots: list[tuple[list[float], list[float]]] = [
+            (_parking_ahead(pos, ori, 16.0), [_normalize_yaw(ori[0]), 0.0, 0.0]),
+        ]
+        if hub == "Green Mountain":
+            park_slots.extend(gm_extra_parking)
+        else:
+            park_slots.append(
+                (_parking_ahead(pos, ori, 24.0), [_normalize_yaw(ori[0]), 0.0, 0.0])
+            )
+            park_slots.append(
+                (_parking_ahead(pos, ori, 32.0), [_normalize_yaw(ori[0]) + 15.0, 0.0, 0.0])
+            )
+        for park_pos, park_ori in park_slots:
+            npcs.append(
+                {
+                    "ClassName": t["Name"],
+                    "Position": pos,
+                    "Orientation": ori,
+                    "ParkingPosition": park_pos,
+                    "ParkingOrientation": park_ori,
+                    "Clothes": list(t.get("Clothes", [])),
+                }
+            )
     return npcs
 
 
@@ -452,6 +479,7 @@ def main() -> None:
 
     garage_path = ROOT / "config" / "traderplus" / "TraderPlusGarageConfig.json"
     garage = json.loads(garage_path.read_text(encoding="utf-8-sig"))
+    garage = apply_garage_defaults(garage)
     garage["NPCs"] = build_garage_npcs(all_traders)
     garage_path.write_text(json.dumps(garage, indent=4) + "\n", encoding="utf-8")
     print(f"Updated garage NPCs: {len(garage['NPCs'])} parking spots")
