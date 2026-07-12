@@ -1256,7 +1256,7 @@ int server_start(const ServerConfig *cfg, const ModList *list)
         return -1;
     }
 
-    if (server_wait_for_stable(2000, 12000) != 0) {
+    if (server_wait_for_stable(2000, 180000) != 0) {
         if (server_is_running()) {
             log_info("Server is running but still loading mods - wait 5-10 minutes before joining");
             return 0;

@@ -1327,16 +1327,18 @@ static void gui_check_startup_crash(const AppStatus *st)
     g_ui.expect_running = false;
     g_ui.crash_notified = true;
     gui_post_log(
-        "Server crashed while loading saved world data (corrupt persistence). "
-        "Dashboard -> Reset World Storage, then Start again.",
+        "Server exited during startup — corrupt world save OR mod conflict. "
+        "Check server\\error.log tail. Dashboard -> Reset World Storage if save-related.",
         1);
     MessageBoxA(
         g_ui.hwnd,
         "The server process exited during startup.\n\n"
-        "This is usually caused by corrupted world save data after mod changes "
-        "or stopping the server with taskkill.\n\n"
-        "Click \"Reset World Storage\" on the Dashboard tab, then Start Server again.\n"
-        "Your old save is backed up inside mpmissions\\...\\storage_1_backup_*",
+        "Common causes:\n"
+        "  1. Corrupted world save after mod changes or force-kill (Reset World Storage)\n"
+        "  2. Incompatible mod breaking map load (check Activity Log / server\\error.log)\n\n"
+        "If error.log shows HouseType / StaticTransmitterType, disable BuilderItems "
+        "(Expansion already includes it) and Building Fortifications, then restart.\n\n"
+        "Reset World Storage backs up mpmissions\\...\\storage_1_backup_*",
         "Server Crashed During Load",
         MB_OK | MB_ICONWARNING);
 }

@@ -751,6 +751,40 @@ bool mods_has_admin_tools_conflict(const ModList *list)
     return cot && vpp;
 }
 
+static bool mods_has_expansion_core(const ModList *list)
+{
+    for (int i = 0; i < list->count; i++) {
+        if (!list->entries[i].enabled) {
+            continue;
+        }
+        if (strcmp(list->entries[i].workshop_id, "2291785308") == 0 ||
+            strcmp(list->entries[i].folder, "DayZ-Expansion-Core") == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool mods_has_builderitems_expansion_conflict(const ModList *list)
+{
+    bool builder = false;
+
+    if (!mods_has_expansion_core(list)) {
+        return false;
+    }
+    for (int i = 0; i < list->count; i++) {
+        if (!list->entries[i].enabled) {
+            continue;
+        }
+        if (strcmp(list->entries[i].workshop_id, "1565871491") == 0 ||
+            strcmp(list->entries[i].folder, "BuilderItems") == 0) {
+            builder = true;
+            break;
+        }
+    }
+    return builder;
+}
+
 int mods_resolve_conflicts(ModList *list)
 {
     int fixes = 0;
@@ -795,6 +829,23 @@ int mods_resolve_conflicts(ModList *list)
             if (strcmp(list->entries[i].workshop_id, "1564026768") == 0) {
                 log_error(
                     "Disabled @%s: use VPPAdminTools only (duplicate admin suite)",
+                    list->entries[i].folder);
+                list->entries[i].enabled = false;
+                fixes++;
+                break;
+            }
+        }
+    }
+
+    if (mods_has_builderitems_expansion_conflict(list)) {
+        for (int i = 0; i < list->count; i++) {
+            if (!list->entries[i].enabled) {
+                continue;
+            }
+            if (strcmp(list->entries[i].workshop_id, "1565871491") == 0 ||
+                strcmp(list->entries[i].folder, "BuilderItems") == 0) {
+                log_error(
+                    "Disabled @%s: already bundled inside DayZ Expansion (duplicate map classes crash landscape load)",
                     list->entries[i].folder);
                 list->entries[i].enabled = false;
                 fixes++;

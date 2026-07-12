@@ -1,7 +1,7 @@
 # DayZ Server Manager mod preset
 version=1
 name=MarkSoft Hardcore
-exported=2026-07-11 02:25:04
+exported=2026-07-12 15:35:08
 
 # Copy this file to another machine and use Load Mod Preset in DayZ Server Manager.
 # Workshop IDs are portable; run Install/Update Mods then Link All Missing after import.
@@ -9,6 +9,7 @@ exported=2026-07-11 02:25:04
 [extra]
 1932611410|CannabisPlus|Cannabis farming & crafting|0
 2458896948|TraderPlus|Trader economy, garage & mod item catalog|0
+3720965383|IronhordeTraderPlusCarDeployFix129|TraderPlus vehicle deploy / park-out fix (DayZ 1.29)|0
 2170927235|DrugsPLUS|Extra drug items|0
 2907171528|Custom UI Icon's|Custom inventory icons|0
 3690289718|AgricultureCore|Farming expansion|0
@@ -40,6 +41,8 @@ exported=2026-07-11 02:25:04
 3749679579|Expanded Container Slots|Custom workshop mod|0
 3643931184|Workshop_3643931184|Custom workshop mod|0
 3710719093|Workshop_3710719093|Custom workshop mod|0
+3427366886|Workshop_3427366886|Custom workshop mod|0
+2345073965|CJ187-LootChest|Custom workshop mod|0
 
 [disabled]
 1564026768
