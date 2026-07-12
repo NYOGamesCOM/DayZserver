@@ -46,7 +46,7 @@ function Copy-TraderPlusJson {
 # --- Server rules ---
 Copy-Item (Join-Path $rp 'RULES.txt') (Join-Path $server 'RULES.txt') -Force
 
-# --- Expansion map markers (traders + airdrop zones) ---
+# --- Expansion map markers (traders; airdrop zones are NOT static map pins) ---
 $expMapDir = Join-Path $mission 'expansion\settings'
 New-Item -ItemType Directory -Force -Path $expMapDir | Out-Null
 
@@ -106,6 +106,11 @@ if ($eco -notmatch 'folder="rag_ce"') {
 #     so TraderPlus can actually spawn the items it is configured to sell. ---
 & (Join-Path $root 'scripts\sync-mod-economy.ps1')
 
+$cj187Deploy = Join-Path $root 'scripts\deploy-cj187-lootchest.ps1'
+if (Test-Path $cj187Deploy) {
+    & $cj187Deploy
+}
+
 $importBossk = Join-Path $root 'scripts\import-4kbossk-catalog.py'
 if (Test-Path $importBossk) {
     python $importBossk
@@ -124,6 +129,22 @@ if ($spawns -match '(?s)\s*<!-- MarkSoft.*?-->\s*<event name="VehicleRaG_Humvee"
 
 # --- TraderPlus (skip when BLR Trader is the active economy mod) ---
 if (-not $useBlrTrader) {
+$tpDb = Join-Path $server 'profiles\TraderPlus\TraderPlusDatabase'
+$tpDbSrc = Join-Path $root 'config\traderplus\database'
+
+# Seed base trader stock from version-controlled database (ID_0..ID_4).
+if (Test-Path $tpDbSrc) {
+    New-Item -ItemType Directory -Force -Path $tpDb | Out-Null
+    foreach ($id in 0..4) {
+        $srcDir = Join-Path $tpDbSrc "ID_$id"
+        if (-not (Test-Path $srcDir)) { continue }
+        $dstDir = Join-Path $tpDb "ID_$id"
+        if (Test-Path $dstDir) { Remove-Item $dstDir -Recurse -Force }
+        Copy-Item $srcDir $dstDir -Recurse -Force
+    }
+    Write-Host 'Deployed TraderPlus database ID_0..ID_4 from config\traderplus\database'
+}
+
 $buildVehiclesCfg = Join-Path $root 'scripts\build-traderplus-vehicles-config.py'
 $buildVehicles = Join-Path $root 'scripts\build-vehicle-catalog.py'
 
@@ -313,8 +334,17 @@ foreach ($base in $hubBases) {
     }
 }
 
+$tuneAirdrop = Join-Path $root 'scripts\tune-airdrop-settings.py'
+if (Test-Path $tuneAirdrop) {
+    python $tuneAirdrop --deploy
+}
+$stripAirdropMarkers = Join-Path $root 'scripts\sync-airdrop-map-markers.py'
+if (Test-Path $stripAirdropMarkers) {
+    python $stripAirdropMarkers
+}
+
 Copy-Item (Join-Path $rp 'expansion\MapSettings.json') (Join-Path $expMapDir 'MapSettings.json') -Force
-Write-Host 'Deployed Expansion MapSettings.json (traders + airdrop zones).'
+Write-Host 'Deployed Expansion MapSettings.json (traders only — airdrops announced in-game).'
 
 } else {
     Write-Host 'BLR Trader is active — skipping TraderPlus deploy.'
@@ -328,4 +358,23 @@ Write-Host 'Server config deployed successfully.'
 $vppDeploy = Join-Path $root 'scripts\deploy-vpp-admin.ps1'
 if (Test-Path $vppDeploy) {
     & $vppDeploy
+}
+
+# PVEZ: always sync from config/pvez (manager only copies on first run).
+$pvezSrc = Join-Path $root 'config\pvez'
+$pvezDst = Join-Path $server 'profiles\PVEZ_Config'
+if (Test-Path $pvezSrc) {
+    New-Item -ItemType Directory -Force -Path $pvezDst | Out-Null
+    foreach ($name in @('PVEZ_Config.json', 'PVEZ_Zones.json', 'Admins.txt')) {
+        $src = Join-Path $pvezSrc $name
+        if (Test-Path $src) {
+            Copy-Item $src (Join-Path $pvezDst $name) -Force
+        }
+    }
+    Write-Host 'Deployed PVEZ config from config\pvez'
+}
+
+$verify = Join-Path $root 'scripts\verify-server-ready.ps1'
+if (Test-Path $verify) {
+    & $verify
 }

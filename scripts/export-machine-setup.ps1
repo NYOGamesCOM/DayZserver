@@ -76,6 +76,25 @@ Workshop mods are NOT included — Steam will download them after step 4.
 BLR Trader requires @BLR Trader in server\ (from Steam workshop).
 4KBOSSK vehicle types are fetched automatically by sync-mod-economy.ps1 during deploy.
 
+All roleplay settings live under config\ (git-tracked). Key paths:
+  config\server.conf              — hostname, loot, time, VPP password, paths
+  config\mods_*.conf              — workshop mod list
+  config\traderplus\              — TraderPlus prices, traders, garage, vehicles
+  config\traderplus\database\     — per-trader category stock (ID_0..ID_4)
+  config\roleplay\expansion\      — AI patrols, map markers
+  config\roleplay\airdrop\        — airdrop timing + loot themes
+  config\roleplay\cj187-lootchest\ — key spawns + loot chest rooms
+  config\roleplay\RULES.txt       — in-game rules
+  config\vpp\                     — VPP superadmins
+  config\pvez\                    — PvE zones (if PVEZ mod enabled)
+  config\mission\                 — rag_ce types, loot boosts, expansion events
+
+Before moving machines, export latest state:
+  powershell -File scripts\export-roleplay-config.ps1
+
+Verify before start:
+  powershell -File scripts\verify-server-ready.ps1
+
 Optional: DayZ Tools (Steam) to rebuild @MarkSoft-RP-Loading PBOs.
 "@
 Set-Content (Join-Path $OutDir 'SETUP.txt') -Value $readme -Encoding UTF8

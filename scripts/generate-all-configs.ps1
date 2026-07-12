@@ -83,4 +83,22 @@ if ($useBlrTrader) {
     }
 }
 
+$tuneCj187 = Join-Path $root 'scripts\tune-cj187-lootchest-economy.py'
+if (Test-Path $tuneCj187) {
+    python $tuneCj187
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+$tuneAirdrop = Join-Path $root 'scripts\tune-airdrop-settings.py'
+if (Test-Path $tuneAirdrop) {
+    python $tuneAirdrop
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+$mapTraders = Join-Path $root 'scripts\build-map-traders.py'
+if (Test-Path $mapTraders) {
+    python $mapTraders
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
 Write-Host 'Config generation complete.'

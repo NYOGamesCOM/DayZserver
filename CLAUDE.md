@@ -40,7 +40,29 @@ Output: `DayZServerManager.exe` at repo root. Requires Visual Studio 2022 (or Bu
 - **New machine:** clone repo → install server → `powershell -File scripts\new-machine-setup.ps1 -SetupBundle config\setup-export\latest`
 - **Loading screen build:** `powershell -File scripts\build-marksoft-loading-mod.ps1` (DayZ Tools required)
 
-## Testing
+## Disaster recovery (new machine)
+
+All tunable settings live under `config/` and deploy via scripts (not hand-editing `server/`).
+
+**Before a machine move:** commit the repo, then run:
+
+```powershell
+powershell -File scripts\export-roleplay-config.ps1
+```
+
+**On the new machine:**
+
+```powershell
+powershell -File scripts\new-machine-setup.ps1 -SetupBundle config\setup-export\latest
+# Manager: Install Server + Install/Update Mods + Link All Missing
+powershell -File scripts\replicate-setup.ps1
+powershell -File scripts\verify-server-ready.ps1
+```
+
+Key tracked paths: `config/server.conf`, `config/mods_*.conf`, `config/traderplus/` (incl. `database/ID_*`), `config/roleplay/` (AI, airdrop, CJ187, RULES), `config/vpp/`, `config/pvez/`, `config/mission/`.
+
+`server/` and `steamcmd/` are **not** in git — Steam reinstalls them via the manager.
+
 
 - Rebuild with `build.bat`, run `DayZServerManager.exe`.
 - Local join: `PLAY_LOCAL.bat` (generated next to manager) — not Launcher Direct Connect for heavy mod lists.

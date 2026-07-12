@@ -57,3 +57,8 @@ if (-not $SkipServerApply) {
 Write-Host ''
 Write-Host 'Replication complete.'
 Write-Host 'Next: build DayZServerManager.exe (build.bat), Install/Update Mods, Link All Missing, start server.'
+
+$verify = Join-Path $PSScriptRoot 'verify-server-ready.ps1'
+if ((Test-Path $verify) -and -not $SkipServerApply) {
+    & $verify
+}

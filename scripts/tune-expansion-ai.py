@@ -8,7 +8,7 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = (
+SRC_SERVER = (
     ROOT
     / "server"
     / "mpmissions"
@@ -20,65 +20,61 @@ SRC = (
 OUT = ROOT / "config" / "roleplay" / "expansion" / "AIPatrolSettings.json"
 TRADER_SAFE = ROOT / "config" / "traderplus" / "TraderPlusSafeZoneConfig.json"
 
-# Patrol centers placed on town outskirts / loot areas — NOT on trader compounds.
+TEMPLATE_CATEGORIES = (
+    "Survivor",
+    "Patrol",
+    "RegionSouth",
+    "RegionEast",
+    "RegionWest",
+    "RegionNorth",
+    "RegionCentral",
+    "MilitaryRoaming",
+)
+
+# Patrol centers — one (or more) near every city/town/village. Outskirts biased.
 # (name, center_x, center_z, tier)
 LOCATIONS: list[tuple[str, float, float, str]] = [
-    # South coast
-    ("Chernogorsk", 7100.0, 2850.0, "city"),
-    ("Elektro Outskirts", 9900.0, 2850.0, "city"),
-    ("Kamyshovo", 12100.0, 3500.0, "village"),
-    ("Prigorodki", 8100.0, 3200.0, "town"),
-    ("Balota Airfield", 5000.0, 2450.0, "hot"),
-    ("Komarovo", 3600.0, 2400.0, "village"),
-    ("Kamenka", 1900.0, 2200.0, "village"),
-    # East coast
-    ("Berezino South", 13200.0, 8800.0, "city"),
-    ("Svetloyarsk", 13950.0, 13250.0, "town"),
-    ("Solnechny", 13400.0, 6200.0, "town"),
-    ("Nizhneye", 12900.0, 8000.0, "village"),
-    ("Berezhki", 15150.0, 13800.0, "village"),
-    # Central
-    ("Gorka", 9500.0, 8800.0, "town"),
-    ("Polana", 10600.0, 8000.0, "village"),
-    ("Dubrovka", 10300.0, 9800.0, "town"),
-    ("Staroye", 10100.0, 5500.0, "village"),
-    ("Shakhovka", 9700.0, 6500.0, "village"),
-    # North / NW
-    ("Severograd", 7800.0, 12700.0, "town"),
-    ("Novaya Petrovka", 3400.0, 13000.0, "town"),
-    ("Vybor", 3800.0, 8900.0, "town"),
-    ("Kabanino", 5300.0, 8600.0, "village"),
-    ("Grishino", 5900.0, 10200.0, "village"),
-    ("Tisy", 1800.0, 13800.0, "hot"),
-    # West
-    ("Zelenogorsk", 2700.0, 5200.0, "city"),
-    ("Zeleno Military", 1800.0, 4800.0, "hot"),
-    ("Sosnovka", 2550.0, 6300.0, "village"),
-    ("Pogorevka", 4400.0, 6400.0, "village"),
-    ("Rogovo", 4800.0, 6800.0, "village"),
-    ("Myshkino", 2000.0, 7500.0, "hot"),
-    ("Pavlovo", 1700.0, 3800.0, "hot"),
-    # Inland hubs (offsets away from trader safe zones)
-    ("Stary Sobor West", 5750.0, 7550.0, "city"),
-    ("Novy Sobor", 7100.0, 7700.0, "city"),
-    ("Krasnostav South", 11200.0, 12300.0, "hot"),
-    ("Dichina", 3400.0, 6450.0, "town"),
-    ("VMC", 4550.0, 8150.0, "hot"),
-    ("NWAF East", 5800.0, 10200.0, "hot"),
-    ("Bashnya", 4100.0, 11600.0, "village"),
+    # Major cities (multiple entries for large hubs)
+    ("Chernogorsk North", 6800.0, 3400.0, "city"),
+    ("Chernogorsk South", 7200.0, 2600.0, "city"),
+    ("Elektrozavodsk", 10700.0, 4100.0, "city"),
+    ("Berezino", 12600.0, 9800.0, "city"),
+    ("Novodmitrovsk", 11800.0, 13800.0, "city"),
+    ("Severograd", 8300.0, 13900.0, "city"),
+    ("Svetlojarsk", 14700.0, 13700.0, "city"),
+    ("Zelenogorsk", 2500.0, 4900.0, "city"),
+    ("Novaya Petrovka", 3600.0, 14700.0, "town"),
+    # Towns
+    ("Gorka", 9600.0, 7800.0, "town"),
+    ("Vybor", 3600.0, 8000.0, "town"),
+    ("Krasnostav", 11300.0, 2900.0, "town"),
+    ("Polana", 10800.0, 7200.0, "town"),
+    ("Stary Sobor", 6500.0, 7800.0, "town"),
+    ("Solnechny", 13100.0, 9200.0, "town"),
+    ("Novy Sobor", 7100.0, 7200.0, "town"),
+    # Key villages only (avoid blanketing every small settlement)
+    ("Kamenka", 1900.0, 3100.0, "village"),
+    ("Kamyshovo", 12400.0, 3400.0, "village"),
+    ("Pavlovo", 1700.0, 3900.0, "village"),
+    ("Myshkino", 2300.0, 7800.0, "village"),
+    ("Berezhki", 14900.0, 13800.0, "village"),
+    ("Lopatino", 2700.0, 10300.0, "village"),
+    ("Dolina", 11400.0, 6000.0, "village"),
     ("Stary Yar", 5000.0, 11800.0, "village"),
-    ("Guglovo", 8500.0, 6700.0, "village"),
-    ("Pulkovo", 4900.0, 5600.0, "village"),
+    # Northwest military
+    ("Tisy", 3100.0, 12700.0, "hot"),
 ]
 
-# Second squads only in remote military loot (never adjacent to trader hubs).
+# Extra military squads at hot loot (repelled from trader safe zones).
 HOT_EXTRA_SQUADS: list[tuple[str, float, float]] = [
-    ("NWAF Hangars", 6500.0, 10600.0),
-    ("Tisy Barracks", 2400.0, 13600.0),
-    ("Krasnostav Fields", 10800.0, 11900.0),
-    ("Pavlovo Tents", 2100.0, 3350.0),
-    ("Myshkino Camp", 2300.0, 7350.0),
+    ("NWAF East", 6200.0, 10400.0),
+    ("Krasnostav Airfield", 10900.0, 12300.0),
+    ("Tisy Barracks", 2300.0, 13900.0),
+    ("VMC Area", 4600.0, 8200.0),
 ]
+
+# Seconds before a cleared patrol can respawn (3600 = 1 hour).
+PATROL_RESPAWN_SEC = 3600.0
 
 # Expansion spawns patrols when player distance is in [MinDist, MaxDist] from waypoints.
 # Keep the ring outside trader compounds so shopping does not pull every squad in.
@@ -89,68 +85,70 @@ TRADER_CLEARANCE = 650.0  # added beyond each safe-zone radius
 
 TIER = {
     "hot": {
-        "ai": 4,
-        "ai_max": 6,
-        "radius": 750.0,
-        "spread": (50.0, 110.0),
+        "ai": 2,
+        "ai_max": 4,
+        "radius": 650.0,
+        "spread": (40.0, 90.0),
         "category": "MilitaryRoaming",
         "faction": "East",
         "loadout": "BanditLoadout",
         "formation": "Vee",
-        "formation_scale": 2.0,
-    },
-    "city": {
-        "ai": 3,
-        "ai_max": 5,
-        "radius": 650.0,
-        "spread": (40.0, 100.0),
-        "category": "Patrol",
-        "faction": "Mercenaries",
-        "loadout": "BanditLoadout",
-        "formation": "Vee",
         "formation_scale": 1.8,
     },
-    "town": {
+    "city": {
         "ai": 2,
-        "ai_max": 4,
-        "radius": 500.0,
-        "spread": (30.0, 70.0),
+        "ai_max": 3,
+        "radius": 550.0,
+        "spread": (35.0, 80.0),
         "category": "Patrol",
         "faction": "Mercenaries",
         "loadout": "BanditLoadout",
         "formation": "Vee",
         "formation_scale": 1.6,
     },
+    "town": {
+        "ai": 1,
+        "ai_max": 2,
+        "radius": 450.0,
+        "spread": (25.0, 60.0),
+        "category": "Patrol",
+        "faction": "Mercenaries",
+        "loadout": "BanditLoadout",
+        "formation": "Vee",
+        "formation_scale": 1.4,
+    },
     "village": {
         "ai": 1,
-        "ai_max": 3,
-        "radius": 400.0,
-        "spread": (20.0, 50.0),
+        "ai_max": 2,
+        "radius": 350.0,
+        "spread": (20.0, 45.0),
         "category": "Survivor",
         "faction": "Mercenaries",
         "loadout": "FreshSpawnLoadout",
         "formation": "Column",
-        "formation_scale": 1.4,
+        "formation_scale": 1.2,
     },
 }
 
-# Geographic caps — stops one player at a trader from activating every nearby definition.
+# Simultaneous patrol caps (lower = fewer AI active at once).
 REGION_LIMITS = {
-    "RegionSouth": 4,
-    "RegionEast": 4,
-    "RegionWest": 4,
-    "RegionNorth": 4,
-    "RegionCentral": 4,
+    "RegionSouth": 3,
+    "RegionEast": 3,
+    "RegionWest": 3,
+    "RegionNorth": 3,
+    "RegionCentral": 3,
 }
+
+GLOBAL_MAX_PATROLS = 12
 
 BOOST_CATEGORIES = {
     **REGION_LIMITS,
-    "MilitaryRoaming": 10,
-    "MilitaryStatic": 6,
-    "Survivor": 8,
-    "Patrol": 10,
-    "ObjectPatrol": 5,
-    "HelicopterWreck": 3,
+    "MilitaryRoaming": 4,
+    "MilitaryStatic": 4,
+    "Survivor": 4,
+    "Patrol": 5,
+    "ObjectPatrol": 3,
+    "HelicopterWreck": 2,
     "ContaminatedArea": 2,
 }
 
@@ -223,11 +221,49 @@ def ring_waypoints(cx: float, cz: float, radius: float, count: int = 4) -> list[
     return pts
 
 
-def survivor_template(patrols: list[dict]) -> dict:
+def load_source() -> tuple[Path, dict]:
+    """Prefer live mission file; fall back to last tuned output in config/."""
+    for path in (SRC_SERVER, OUT):
+        if path.is_file():
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
+            return path, data
+    raise SystemExit(
+        "Missing Expansion AI settings. Start the server once with @DayZ-Expansion-AI "
+        f"or copy AIPatrolSettings.json to {OUT}"
+    )
+
+
+def has_real_waypoints(patrol: dict) -> bool:
+    for wp in patrol.get("Waypoints") or []:
+        if len(wp) >= 3 and (abs(wp[0]) > 1.0 or abs(wp[2]) > 1.0):
+            return True
+    return False
+
+
+def patrol_template(patrols: list[dict]) -> dict:
+    """Clone an existing roaming patrol — Survivor templates are absent after first tune."""
+    for cat in TEMPLATE_CATEGORIES:
+        for p in patrols:
+            if p.get("LoadBalancingCategory") != cat:
+                continue
+            if p.get("ObjectClassName"):
+                continue
+            if not has_real_waypoints(p):
+                continue
+            behaviour = p.get("Behaviour") or ""
+            if behaviour.startswith("ROAMING") or p.get("Name"):
+                return copy.deepcopy(p)
     for p in patrols:
-        if p.get("LoadBalancingCategory") == "Survivor" and p.get("Waypoints"):
+        if p.get("ObjectClassName"):
+            continue
+        if not has_real_waypoints(p):
+            continue
+        if p.get("Name") or (p.get("Behaviour") or "").startswith("ROAMING"):
             return copy.deepcopy(p)
-    raise SystemExit("Could not find Survivor patrol template in Expansion AIPatrolSettings.json")
+    raise SystemExit(
+        "Could not find a roaming patrol template in Expansion AIPatrolSettings.json. "
+        f"Ensure {SRC_SERVER} exists (run server with Expansion AI once) or keep {OUT}."
+    )
 
 
 def is_town_patrol(p: dict) -> bool:
@@ -271,8 +307,8 @@ def build_town_patrol(
         p["LoadBalancingCategory"] = "MilitaryRoaming"
     else:
         p["LoadBalancingCategory"] = region_for(cx, cz)
-    p["Chance"] = 1.0
-    p["RespawnTime"] = 420.0
+    p["Chance"] = 0.75
+    p["RespawnTime"] = PATROL_RESPAWN_SEC
     p["MinDistRadius"] = GLOBAL_MIN_DIST
     p["MaxDistRadius"] = min(spec["radius"], GLOBAL_MAX_DIST)
     p["DespawnRadius"] = GLOBAL_DESPAWN
@@ -285,23 +321,21 @@ def build_town_patrol(
 
 
 def main() -> None:
-    if not SRC.is_file():
-        raise SystemExit(f"Missing Expansion AI template: {SRC}")
-    data = json.loads(SRC.read_text(encoding="utf-8-sig"))
+    src_path, data = load_source()
     zones = load_trader_zones()
 
     data["MinDistRadius"] = GLOBAL_MIN_DIST
     data["MaxDistRadius"] = GLOBAL_MAX_DIST
     data["DespawnRadius"] = GLOBAL_DESPAWN
-    data["RespawnTime"] = 420.0
+    data["RespawnTime"] = PATROL_RESPAWN_SEC
 
     lb = data.setdefault("LoadBalancingCategories", {})
     for cat, limit in BOOST_CATEGORIES.items():
         lb[cat] = [{"MinPlayers": 0, "MaxPlayers": 255, "MaxPatrols": limit}]
-    lb["Global"] = [{"MinPlayers": 0, "MaxPlayers": 255, "MaxPatrols": 22}]
+    lb["Global"] = [{"MinPlayers": 0, "MaxPlayers": 255, "MaxPatrols": GLOBAL_MAX_PATROLS}]
 
     patrols = data.get("Patrols", [])
-    base = survivor_template(patrols)
+    base = patrol_template(patrols)
     kept = [p for p in patrols if not is_town_patrol(p)]
 
     for name, cx, cz, tier in LOCATIONS:
@@ -312,6 +346,8 @@ def main() -> None:
 
     for p in kept:
         cat = p.get("LoadBalancingCategory", "")
+        if p.get("Name"):
+            p["RespawnTime"] = PATROL_RESPAWN_SEC
         if cat in ("MilitaryRoaming", "MilitaryStatic", "ObjectPatrol"):
             if p.get("Faction") in ("", "RANDOM"):
                 p["Faction"] = "East"
@@ -325,9 +361,8 @@ def main() -> None:
                 p["NumberOfAI"] = 2
             if p.get("NumberOfAIMax", 2) < 3:
                 p["NumberOfAIMax"] = 3
-            p["Chance"] = min(float(p.get("Chance", 1.0)), 0.85)
-            if p.get("RespawnTime", -2) < 0:
-                p["RespawnTime"] = 420.0
+            p["Chance"] = min(float(p.get("Chance", 1.0)), 0.75)
+            p["RespawnTime"] = PATROL_RESPAWN_SEC
 
     data["Patrols"] = kept
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -335,7 +370,10 @@ def main() -> None:
 
     towns = len(LOCATIONS) + len(HOT_EXTRA_SQUADS)
     hot = sum(1 for *_, tier in LOCATIONS if tier == "hot") + len(HOT_EXTRA_SQUADS)
-    print(f"Tuned AI: {towns} patrols ({hot} military), {len(zones)} trader safe zones avoided -> {OUT}")
+    print(
+        f"Tuned AI from {src_path.name}: {towns} patrols ({hot} military), "
+        f"respawn {int(PATROL_RESPAWN_SEC // 60)}m, global cap {GLOBAL_MAX_PATROLS} -> {OUT}"
+    )
 
 
 if __name__ == "__main__":
