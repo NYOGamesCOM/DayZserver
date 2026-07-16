@@ -1,6 +1,9 @@
 #include "app_core.h"
+#include "config_browser.h"
+#include "config_options.h"
 #include "manager_version.h"
 #include "steam_workshop.h"
+#include "workshop_preview.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -42,7 +45,8 @@
 #define IDC_TAB_DASH       210
 #define IDC_TAB_WORK       211
 #define IDC_TAB_SETTINGS   212
-#define IDC_TAB_LOG        213
+#define IDC_TAB_CONFIGS    213
+#define IDC_TAB_LOG        214
 #define IDC_STAT_STATUS  110
 #define IDC_STAT_PLAYERS 111
 #define IDC_STAT_MODS    112
@@ -62,6 +66,9 @@
 #define IDC_MOD_OPEN     128
 #define IDC_MOD_PRESET_SAVE 138
 #define IDC_MOD_PRESET_LOAD 139
+#define IDC_MOD_PREV_LINK   141
+#define IDC_MOD_PREV_OPEN   142
+#define IDC_MOD_PREV_REMOVE 143
 #define IDC_WS_SEARCH_EDIT 501
 #define IDC_WS_SEARCH_BTN  502
 #define IDC_WS_STEAM_BTN   503
@@ -70,6 +77,10 @@
 #define IDC_WS_CLOSE       506
 #define IDC_WS_STATUS      507
 #define IDC_WS_OPEN        508
+#define IDC_WS_PREVIEW       509
+#define IDC_WS_PREVIEW_TITLE 510
+#define IDC_WS_PREVIEW_DESC  511
+#define IDC_WS_ADD_ONE       512
 #define IDC_COPY_LOCAL   130
 #define IDC_COPY_LAN     131
 #define IDC_COPY_PUBLIC  132
@@ -106,6 +117,19 @@
 #define IDC_SET_LOOT_BTN     352
 #define IDC_SET_CLEANUP_BODY 353
 
+#define IDC_CFG_TREE         401
+#define IDC_CFG_LIST         402
+#define IDC_CFG_VALUE        403
+#define IDC_CFG_APPLY        404
+#define IDC_CFG_SAVE         405
+#define IDC_CFG_RELOAD       406
+#define IDC_CFG_DEPLOY       407
+#define IDC_CFG_OPEN         408
+#define IDC_CFG_SLIDER       409
+#define IDC_CFG_FILTER       410
+#define IDC_CFG_MIN_LBL      411
+#define IDC_CFG_MAX_LBL      412
+
 #define WM_APP_LOG       (WM_APP + 1)
 #define WM_APP_DONE      (WM_APP + 2)
 #define WM_APP_DONE_INSTALL 0
@@ -118,27 +142,40 @@
 #define WM_APP_DONE_REMOVE_BATCH 7
 #define WM_APP_REFRESH   (WM_APP + 3)
 #define WM_APP_WORKSHOP  (WM_APP + 4)
+#define WM_APP_MOD_PREVIEW (WM_APP + 5)
+#define WM_APP_WS_PREVIEW  (WM_APP + 6)
 #define WM_WS_LOCAL      0
 #define WM_WS_SEARCH     1
 #define IDT_STATUS       2001
 
-#define CLR_BG           RGB(10, 10, 10)
-#define CLR_PANEL        RGB(22, 22, 22)
-#define CLR_SURFACE      RGB(16, 16, 16)
-#define CLR_BORDER       RGB(48, 48, 48)
-#define CLR_TEXT         RGB(235, 235, 235)
-#define CLR_MUTED        RGB(140, 140, 140)
-#define CLR_ORANGE       RGB(255, 106, 0)
-#define CLR_ORANGE_DIM   RGB(200, 78, 0)
-#define CLR_ORANGE_GLOW  RGB(255, 150, 60)
-#define CLR_OK           RGB(255, 140, 40)
-#define CLR_BAD          RGB(210, 70, 55)
+#define CLR_BG           RGB(15, 17, 21)
+#define CLR_PANEL        RGB(28, 31, 38)
+#define CLR_SURFACE      RGB(20, 22, 28)
+#define CLR_BORDER       RGB(42, 46, 56)
+#define CLR_BORDER_SOFT  RGB(36, 40, 50)
+#define CLR_TEXT         RGB(232, 234, 239)
+#define CLR_MUTED        RGB(130, 136, 148)
+#define CLR_ACCENT       RGB(76, 139, 245)
+#define CLR_ACCENT_DIM   RGB(55, 110, 205)
+#define CLR_ACCENT_SOFT  RGB(32, 48, 78)
+#define CLR_OK           RGB(62, 176, 120)
+#define CLR_BAD          RGB(220, 90, 90)
+#define CLR_BAD_DIM      RGB(160, 60, 60)
+#define CLR_CARD         RGB(24, 27, 34)
+#define CLR_HOVER        RGB(34, 38, 48)
+#define CLR_TAB_ACTIVE   RGB(232, 234, 239)
+#define CLR_PRIMARY_TXT  RGB(255, 255, 255)
 
-#define CLR_CARD         RGB(18, 18, 20)
+/* Compat aliases */
+#define CLR_ORANGE       CLR_ACCENT
+#define CLR_ORANGE_DIM   CLR_ACCENT_DIM
+#define CLR_ORANGE_GLOW  CLR_ACCENT
 #define MAX_SECTION_HDRS 12
 #define MAX_SETTINGS_CTRLS 64
-#define MAX_DASH_CTRLS 32
-#define MAX_WORK_CTRLS 24
+#define MAX_DASH_CTRLS 48
+#define MAX_WORK_CTRLS 48
+#define MAX_CONFIG_CTRLS 20
+#define CFG_TREE_MIN_W    180
 #define DASH_HDR_H        22
 #define DASH_ROW_H        22
 #define DASH_STAT_STEP    26
@@ -154,6 +191,7 @@
 #define BTN_H            32
 #define BTN_GAP          10
 #define ROW_GAP          12
+#define BTN_RADIUS       8
 
 typedef struct {
     HWND hostname;
@@ -185,10 +223,11 @@ typedef struct {
 
 typedef struct {
     HWND hwnd;
-    HWND tab_btns[4];
+    HWND tab_btns[5];
     HWND tab_page;
     HWND dash_panel;
     HWND work_panel;
+    HWND configs_panel;
     HWND log_panel;
     HWND log_list;
     HWND log_clear_btn;
@@ -211,11 +250,24 @@ typedef struct {
     HWND settings_controls[MAX_SETTINGS_CTRLS];
     int settings_count;
     HWND settings_panel;
+    HWND cfg_tree;
+    HWND cfg_list;
+    HWND cfg_value_edit;
+    HWND cfg_apply_btn;
+    HWND cfg_sel_label;
+    HWND cfg_hint;
+    HWND cfg_path;
     int settings_content_h;
     int settings_scroll_y;
     int tab_page_h;
     int current_tab;
     SettingsFields set;
+    char config_root[DAYZ_MAX_PATH];
+    char repo_root[DAYZ_MAX_PATH];
+    ConfigBrowserList cfg_browser;
+    ConfigOptionList cfg_options;
+    int cfg_sel_index;
+    char cfg_sel_rel[CONFIG_BROWSER_REL_MAX];
     HWND section_hdrs[MAX_SECTION_HDRS];
     int section_hdr_count;
     HWND hint_label;
@@ -223,6 +275,18 @@ typedef struct {
     volatile LONG restart_before_start;
     bool mod_list_filling;
     bool expect_running;
+    /* Workshop preview pane */
+    HWND mod_preview_panel;
+    HWND mod_preview_bmp_ctrl;
+    HWND mod_preview_title_lbl;
+    HWND mod_preview_desc_lbl;
+    HBITMAP mod_preview_bmp;
+    /* Config editor slider */
+    HWND cfg_slider;
+    HWND cfg_filter;
+    HWND cfg_min_lbl;
+    HWND cfg_max_lbl;
+    bool cfg_slider_updating;
     bool crash_notified;
     bool stuck_notified;
     bool start_in_progress;
@@ -237,10 +301,12 @@ static HFONT g_font_bold;
 static HFONT g_font_title;
 static HFONT g_font_mono;
 static HFONT g_font_btn;
+static HFONT g_font_status;
 static HBRUSH g_brush_bg;
 static HBRUSH g_brush_surface;
 static HBRUSH g_brush_card;
 static HBRUSH g_brush_orange;
+static int g_cfg_slider_scale;
 
 static void gui_theme_control(HWND ctrl);
 
@@ -254,8 +320,22 @@ static void gui_layout_toolbar(int client_w);
 static int gui_measure_hint_height(HWND hint, int width, int max_h);
 static void gui_layout_dash_panel(int pw, int ph);
 static void gui_layout_work_panel(int pw, int ph);
+static void gui_layout_configs_panel(int pw, int ph);
 static void gui_layout_log_panel(int pw, int ph);
 static void gui_layout_settings_panel(int pw);
+static void gui_configs_scan_tree(void);
+static void gui_configs_load_file(int entry_index);
+static void gui_configs_fill_list_filtered(const char *filter);
+static void gui_configs_fill_list(void);
+static void gui_configs_apply_value(void);
+static void gui_configs_save(void);
+static void gui_configs_reload(void);
+static void gui_configs_deploy(void);
+static void gui_configs_open_folder(void);
+static void gui_configs_on_list_sel(int orig_index);
+static void gui_cfg_setup_editor(int orig_index);
+static void gui_cfg_on_slider_pos(void);
+static void gui_open_configs_tab(void);
 static void gui_layout_mod_columns(int list_w);
 static void gui_run_reset_world(void);
 static void gui_show_join_help(void);
@@ -267,11 +347,26 @@ static void gui_workshop_fill_list(HWND list, WorkshopCatalog *cat);
 static void gui_populate_mod_list(void);
 static void gui_settings_load_from_disk(void);
 static void gui_refresh_status(void);
+static void gui_fill_round_rect(HDC dc, RECT rc, int radius, COLORREF fill, COLORREF border);
+static bool gui_btn_is_primary(int id);
+static bool gui_btn_is_danger(int id);
 static void gui_draw_button(const DRAWITEMSTRUCT *dis);
+static void gui_mod_preview_clear(void);
+static void gui_mod_preview_load(const char *workshop_id);
 
 static void track_dash(HWND h) { if (g_ui.dash_count < MAX_DASH_CTRLS) g_ui.dash_controls[g_ui.dash_count++] = h; }
 static void track_work(HWND h) { if (g_ui.workshop_count < MAX_WORK_CTRLS) g_ui.workshop_controls[g_ui.workshop_count++] = h; }
 static void track_set(HWND h) { if (g_ui.settings_count < MAX_SETTINGS_CTRLS) g_ui.settings_controls[g_ui.settings_count++] = h; }
+
+static HWND g_cfg_controls[MAX_CONFIG_CTRLS];
+static int g_cfg_control_count;
+
+static void track_cfg(HWND h)
+{
+    if (g_cfg_control_count < MAX_CONFIG_CTRLS) {
+        g_cfg_controls[g_cfg_control_count++] = h;
+    }
+}
 
 static void gui_settings_set_scroll(int y)
 {
@@ -320,7 +415,7 @@ static void gui_enable_actions(int enable)
     EnableWindow(g_ui.btn_stop, enable);
     EnableWindow(g_ui.btn_open_folder, enable);
     EnableWindow(g_ui.btn_settings, enable);
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 5; i++) {
         if (g_ui.tab_btns[i]) {
             EnableWindow(g_ui.tab_btns[i], enable);
         }
@@ -459,8 +554,8 @@ static void gui_show_tab(int index)
 {
     g_ui.current_tab = index;
 
-    HWND panels[] = { g_ui.dash_panel, g_ui.work_panel, g_ui.settings_panel, g_ui.log_panel };
-    for (int i = 0; i < 4; i++) {
+    HWND panels[] = { g_ui.dash_panel, g_ui.work_panel, g_ui.settings_panel, g_ui.configs_panel, g_ui.log_panel };
+    for (int i = 0; i < 5; i++) {
         if (panels[i]) {
             ShowWindow(panels[i], SW_HIDE);
         }
@@ -478,6 +573,9 @@ static void gui_show_tab(int index)
         active = g_ui.settings_panel;
         break;
     case 3:
+        active = g_ui.configs_panel;
+        break;
+    case 4:
         active = g_ui.log_panel;
         break;
     default:
@@ -499,10 +597,10 @@ static void gui_show_tab(int index)
 
 static void gui_select_tab(int index)
 {
-    if (index < 0 || index > 3) {
+    if (index < 0 || index > 4) {
         return;
     }
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 5; i++) {
         if (g_ui.tab_btns[i]) {
             InvalidateRect(g_ui.tab_btns[i], NULL, FALSE);
         }
@@ -511,6 +609,8 @@ static void gui_select_tab(int index)
     if (index == 1) {
         gui_populate_mod_list();
         gui_refresh_status();
+    } else if (index == 3) {
+        gui_configs_scan_tree();
     }
 }
 
@@ -521,8 +621,8 @@ static void gui_resize_content(int pw, int ph)
     }
     g_ui.tab_page_h = ph;
 
-    HWND panels[] = { g_ui.dash_panel, g_ui.work_panel, g_ui.log_panel, g_ui.settings_panel };
-    for (int i = 0; i < 4; i++) {
+    HWND panels[] = { g_ui.dash_panel, g_ui.work_panel, g_ui.log_panel, g_ui.settings_panel, g_ui.configs_panel };
+    for (int i = 0; i < 5; i++) {
         if (panels[i]) {
             SetWindowPos(panels[i], NULL, 0, 0, pw, ph, SWP_NOZORDER | SWP_NOMOVE | SWP_NOACTIVATE);
         }
@@ -532,6 +632,7 @@ static void gui_resize_content(int pw, int ph)
     gui_layout_work_panel(pw, ph);
     gui_layout_log_panel(pw, ph);
     gui_layout_settings_panel(pw);
+    gui_layout_configs_panel(pw, ph);
 
     if (g_ui.current_tab == 2) {
         gui_settings_set_scroll(g_ui.settings_scroll_y);
@@ -612,61 +713,81 @@ static void gui_layout_dash_panel(int pw, int ph)
     HWND dash = g_ui.dash_panel;
     int ox = PAD;
     int cw = pw - PAD * 2;
-    const int copy_w = 72;
-    const int copy_ids[] = { IDC_COPY_LOCAL, IDC_COPY_LAN, IDC_COPY_PUBLIC };
-    int y = PAD;
 
-    if (g_ui.section_hdr_count > 0 && g_ui.section_hdrs[0]) {
-        SetWindowPos(g_ui.section_hdrs[0], NULL, ox, y, cw, DASH_HDR_H, SWP_NOZORDER);
+    /* Big status word at top */
+    if (g_ui.stats[0]) {
+        SetWindowPos(g_ui.stats[0], NULL, ox, PAD, cw, 38, SWP_NOZORDER);
     }
-    y += DASH_HDR_H;
 
-    for (int i = 0; i < 5; i++) {
+    int y = PAD + 38 + 8;
+
+    /* Two-column split: left metrics, right connect */
+    int split = (cw * 55) / 100;
+    int right_x = ox + split + 16;
+    int right_w = cw - split - 16;
+    if (right_w < 200) {
+        right_w = 200;
+        right_x = ox + cw - right_w;
+        split = cw - right_w - 16;
+    }
+    int left_w = split;
+
+    /* Left: status metrics (stats 1-4) */
+    const int metric_step = 22;
+    for (int i = 1; i <= 4; i++) {
         if (g_ui.stats[i]) {
-            SetWindowPos(g_ui.stats[i], NULL, ox, y, cw, DASH_ROW_H, SWP_NOZORDER);
+            SetWindowPos(g_ui.stats[i], NULL, ox, y + (i - 1) * metric_step, left_w, 20, SWP_NOZORDER);
         }
-        y += DASH_STAT_STEP;
     }
 
-    y += DASH_SECTION_GAP;
-    if (g_ui.section_hdr_count > 1 && g_ui.section_hdrs[1]) {
-        SetWindowPos(g_ui.section_hdrs[1], NULL, ox, y, cw, DASH_HDR_H, SWP_NOZORDER);
+    /* Right: Connect section header */
+    const int copy_w = 60;
+    const int copy_ids[] = { IDC_COPY_LOCAL, IDC_COPY_LAN, IDC_COPY_PUBLIC };
+    if (g_ui.section_hdr_count > 0 && g_ui.section_hdrs[0]) {
+        SetWindowPos(g_ui.section_hdrs[0], NULL, right_x, y, right_w, 18, SWP_NOZORDER);
     }
-    y += DASH_HDR_H;
-
+    int ry = y + 22;
     for (int i = 0; i < 3; i++) {
         if (g_ui.stats[5 + i]) {
-            SetWindowPos(g_ui.stats[5 + i], NULL, ox, y, cw - copy_w - BTN_GAP, DASH_ROW_H, SWP_NOZORDER);
+            SetWindowPos(g_ui.stats[5 + i], NULL, right_x, ry, right_w - copy_w - 6, 18, SWP_NOZORDER);
         }
         HWND copy_btn = GetDlgItem(dash, copy_ids[i]);
         if (copy_btn) {
-            SetWindowPos(copy_btn, NULL, ox + cw - copy_w, y - 2, copy_w, 26, SWP_NOZORDER);
+            SetWindowPos(copy_btn, NULL, right_x + right_w - copy_w, ry - 3, copy_w, 24, SWP_NOZORDER);
         }
-        y += DASH_CONN_STEP;
+        ry += 22;
     }
 
-    y += DASH_ROW_GAP;
+    /* Action buttons row below both columns */
+    int action_y = y + 4 * metric_step + 14;
+    if (ry + 6 > action_y) {
+        action_y = ry + 6;
+    }
+    const int play_w = 130;
+    HWND btn_play = GetDlgItem(dash, IDC_PLAY_LOCAL);
+    if (btn_play) {
+        SetWindowPos(btn_play, NULL, ox, action_y, play_w, 32, SWP_NOZORDER);
+    }
     HWND btn_reset = GetDlgItem(dash, IDC_RESET_WORLD);
     if (btn_reset) {
-        SetWindowPos(btn_reset, NULL, ox, y, 160, DASH_ACTION_BTN_H, SWP_NOZORDER);
+        SetWindowPos(btn_reset, NULL, ox + play_w + BTN_GAP, action_y, 154, 32, SWP_NOZORDER);
     }
     HWND btn_join = GetDlgItem(dash, IDC_JOIN_HELP);
     if (btn_join) {
-        SetWindowPos(btn_join, NULL, ox + 172, y, 120, DASH_ACTION_BTN_H, SWP_NOZORDER);
+        SetWindowPos(btn_join, NULL, ox + play_w + BTN_GAP + 164, action_y, 110, 32, SWP_NOZORDER);
     }
-    HWND btn_play = GetDlgItem(dash, IDC_PLAY_LOCAL);
-    if (btn_play) {
-        SetWindowPos(btn_play, NULL, ox + 300, y, 100, DASH_ACTION_BTN_H, SWP_NOZORDER);
-    }
-    y += DASH_ACTION_BTN_H + DASH_ROW_GAP;
+    int hint_y = action_y + 32 + 10;
 
+    /* One-line hint at bottom */
     if (g_ui.hint_label) {
-        int max_hint_h = ph > 0 ? (ph - PAD - y) : DASH_HINT_H;
-        if (max_hint_h < DASH_HINT_MIN_H) {
-            max_hint_h = DASH_HINT_MIN_H;
+        int hint_avail = ph > 0 ? ph - hint_y - PAD : 40;
+        if (hint_avail < 20) {
+            hint_avail = 20;
         }
-        int hint_h = gui_measure_hint_height(g_ui.hint_label, cw, max_hint_h);
-        SetWindowPos(g_ui.hint_label, NULL, ox, y, cw, hint_h, SWP_NOZORDER);
+        if (hint_avail > 40) {
+            hint_avail = 40;
+        }
+        SetWindowPos(g_ui.hint_label, NULL, ox, hint_y, cw, hint_avail, SWP_NOZORDER);
     }
 }
 
@@ -695,57 +816,111 @@ static void gui_layout_work_panel(int pw, int ph)
         return;
     }
 
+    const int preview_w = 264;
     int ox = PAD;
     int cw = pw - PAD * 2;
+
+    /* Toolbar: one row — Browse & Add | edit | Add | Link All Missing */
     int y = PAD;
-
-    if (g_ui.work_hint) {
-        int hint_h = gui_measure_hint_height(g_ui.work_hint, cw, 72);
-        SetWindowPos(g_ui.work_hint, NULL, ox, y, cw, hint_h, SWP_NOZORDER);
-        y += hint_h + 8;
-    } else {
-        y += 44;
+    const int linkall_w = 148;
+    const int browse_w = 124;
+    const int add_w = 76;
+    int edit_w = cw - browse_w - BTN_GAP - add_w - BTN_GAP - linkall_w - BTN_GAP;
+    if (edit_w < 120) {
+        edit_w = 120;
     }
-
-    if (g_ui.work_id_label) {
-        SetWindowPos(g_ui.work_id_label, NULL, ox, y, cw, 20, SWP_NOZORDER);
-    }
-    y += 24;
-
-    const int add_w = 96;
-    int edit_w = cw - add_w - BTN_GAP;
-    if (edit_w < 160) {
-        edit_w = 160;
+    HWND btn_browse = GetDlgItem(g_ui.work_panel, IDC_MOD_WORKSHOP);
+    if (btn_browse) {
+        SetWindowPos(btn_browse, NULL, ox, y, browse_w, BTN_H, SWP_NOZORDER);
     }
     if (g_ui.mod_id_edit) {
-        SetWindowPos(g_ui.mod_id_edit, NULL, ox, y, edit_w, 28, SWP_NOZORDER);
+        SetWindowPos(g_ui.mod_id_edit, NULL, ox + browse_w + BTN_GAP, y, edit_w, BTN_H, SWP_NOZORDER);
     }
     HWND btn_add = GetDlgItem(g_ui.work_panel, IDC_MOD_ADD);
     if (btn_add) {
-        SetWindowPos(btn_add, NULL, ox + edit_w + BTN_GAP, y, add_w, BTN_H, SWP_NOZORDER);
+        SetWindowPos(btn_add, NULL, ox + browse_w + BTN_GAP + edit_w + BTN_GAP, y, add_w, BTN_H, SWP_NOZORDER);
     }
-    y += BTN_H + ROW_GAP;
+    HWND btn_linkall = GetDlgItem(g_ui.work_panel, IDC_MOD_LINKALL);
+    if (btn_linkall) {
+        SetWindowPos(btn_linkall, NULL, ox + browse_w + BTN_GAP + edit_w + BTN_GAP + add_w + BTN_GAP, y, linkall_w, BTN_H, SWP_NOZORDER);
+    }
+    y += BTN_H + 8;
 
-    const int row1_ids[] = { IDC_MOD_SYNC, IDC_MOD_LINKALL, IDC_MOD_WORKSHOP };
-    const int row1_widths[] = { 112, 128, 120 };
-    y = gui_layout_button_row_end(g_ui.work_panel, ox, y, cw, BTN_H, row1_ids, row1_widths, 3) + ROW_GAP;
+    /* Second thin row: Save Preset | Load Preset */
+    const int preset_w = 130;
+    HWND btn_ps = GetDlgItem(g_ui.work_panel, IDC_MOD_PRESET_SAVE);
+    if (btn_ps) {
+        SetWindowPos(btn_ps, NULL, ox, y, preset_w, 24, SWP_NOZORDER);
+    }
+    HWND btn_pl = GetDlgItem(g_ui.work_panel, IDC_MOD_PRESET_LOAD);
+    if (btn_pl) {
+        SetWindowPos(btn_pl, NULL, ox + preset_w + BTN_GAP, y, preset_w, 24, SWP_NOZORDER);
+    }
+    y += 24 + 6;
 
-    const int row2_ids[] = { IDC_MOD_REMOVE, IDC_MOD_OPEN, IDC_MOD_APPLY };
-    const int row2_widths[] = { 128, 130, 108 };
-    y = gui_layout_button_row_end(g_ui.work_panel, ox, y, cw, BTN_H, row2_ids, row2_widths, 3) + ROW_GAP;
+    /* Hint label (compact) */
+    if (g_ui.work_hint) {
+        SetWindowPos(g_ui.work_hint, NULL, ox, y, cw, 18, SWP_NOZORDER);
+        y += 22;
+    }
 
-    const int row3_ids[] = { IDC_MOD_PRESET_SAVE, IDC_MOD_PRESET_LOAD };
-    const int row3_widths[] = { 132, 132 };
-    y = gui_layout_button_row_end(g_ui.work_panel, ox, y, cw, BTN_H, row3_ids, row3_widths, 2) + ROW_GAP;
+    /* Left: mod list | Right: preview pane */
+    int list_area_w = cw - preview_w - 12;
+    if (list_area_w < 200) {
+        list_area_w = 200;
+    }
+    int list_h = ph - y - PAD;
+    if (list_h < 120) {
+        list_h = 120;
+    }
 
     if (g_ui.mod_list) {
-        int list_h = ph - y - PAD;
-        if (list_h < 120) {
-            list_h = 120;
-        }
-        SetWindowPos(g_ui.mod_list, NULL, ox, y, cw, list_h, SWP_NOZORDER);
-        gui_layout_mod_columns(cw);
+        SetWindowPos(g_ui.mod_list, NULL, ox, y, list_area_w, list_h, SWP_NOZORDER);
+        gui_layout_mod_columns(list_area_w);
     }
+
+    /* Preview pane */
+    int px = ox + list_area_w + 12;
+    if (g_ui.mod_preview_panel) {
+        SetWindowPos(g_ui.mod_preview_panel, NULL, px, y, preview_w, list_h, SWP_NOZORDER);
+    }
+    /* Inner controls within preview panel */
+    const int img_h = 160;
+    int py = 8;
+    if (g_ui.mod_preview_bmp_ctrl) {
+        SetWindowPos(g_ui.mod_preview_bmp_ctrl, NULL, 8, py, preview_w - 16, img_h, SWP_NOZORDER);
+        py += img_h + 6;
+    }
+    if (g_ui.mod_preview_title_lbl) {
+        SetWindowPos(g_ui.mod_preview_title_lbl, NULL, 8, py, preview_w - 16, 20, SWP_NOZORDER);
+        py += 22;
+    }
+    int desc_h = list_h - py - 8 - (BTN_H + 6) * 3 - 8;
+    if (desc_h < 40) desc_h = 40;
+    if (desc_h > 160) desc_h = 160;
+    if (g_ui.mod_preview_desc_lbl) {
+        SetWindowPos(g_ui.mod_preview_desc_lbl, NULL, 8, py, preview_w - 16, desc_h, SWP_NOZORDER);
+        py += desc_h + 8;
+    }
+    /* Action buttons in preview */
+    const int act_w = preview_w - 16;
+    HWND bpl = GetDlgItem(g_ui.mod_preview_panel, IDC_MOD_PREV_LINK);
+    if (bpl) { SetWindowPos(bpl, NULL, 8, py, act_w, BTN_H, SWP_NOZORDER); py += BTN_H + 6; }
+    HWND bpo = GetDlgItem(g_ui.mod_preview_panel, IDC_MOD_PREV_OPEN);
+    if (bpo) { SetWindowPos(bpo, NULL, 8, py, act_w, BTN_H, SWP_NOZORDER); py += BTN_H + 6; }
+    HWND bpr = GetDlgItem(g_ui.mod_preview_panel, IDC_MOD_PREV_REMOVE);
+    if (bpr) { SetWindowPos(bpr, NULL, 8, py, act_w, BTN_H, SWP_NOZORDER); }
+
+    /* Hide buttons from old layout that are now in preview pane */
+    HWND btn_sync = GetDlgItem(g_ui.work_panel, IDC_MOD_SYNC);
+    if (btn_sync) { SetWindowPos(btn_sync, NULL, -9999, -9999, 0, 0, SWP_NOZORDER | SWP_NOSIZE); }
+    HWND btn_open = GetDlgItem(g_ui.work_panel, IDC_MOD_OPEN);
+    if (btn_open) { SetWindowPos(btn_open, NULL, -9999, -9999, 0, 0, SWP_NOZORDER | SWP_NOSIZE); }
+    HWND btn_rem = GetDlgItem(g_ui.work_panel, IDC_MOD_REMOVE);
+    if (btn_rem) { SetWindowPos(btn_rem, NULL, -9999, -9999, 0, 0, SWP_NOZORDER | SWP_NOSIZE); }
+    HWND btn_ref = GetDlgItem(g_ui.work_panel, IDC_MOD_APPLY);
+    if (btn_ref) { SetWindowPos(btn_ref, NULL, -9999, -9999, 0, 0, SWP_NOZORDER | SWP_NOSIZE); }
+    if (g_ui.work_id_label) { SetWindowPos(g_ui.work_id_label, NULL, -9999, -9999, 0, 0, SWP_NOZORDER | SWP_NOSIZE); }
 }
 
 static void gui_layout_log_panel(int pw, int ph)
@@ -768,14 +943,604 @@ static void gui_layout_log_panel(int pw, int ph)
     }
 }
 
+static void gui_layout_cfg_columns(int list_w)
+{
+    if (!g_ui.cfg_list || list_w < 200) {
+        return;
+    }
+    int w_val = list_w * 38 / 100;
+    if (w_val < 140) {
+        w_val = 140;
+    }
+    int w_opt = list_w - w_val - 28;
+    if (w_opt < 160) {
+        w_opt = 160;
+    }
+    ListView_SetColumnWidth(g_ui.cfg_list, 0, w_opt);
+    ListView_SetColumnWidth(g_ui.cfg_list, 1, w_val);
+}
+
+static void gui_layout_configs_panel(int pw, int ph)
+{
+    if (!g_ui.configs_panel) {
+        return;
+    }
+
+    int ox = PAD;
+    int cw = pw - PAD * 2;
+    int y = PAD;
+
+    const int toolbar_ids[] = { IDC_CFG_SAVE, IDC_CFG_RELOAD, IDC_CFG_DEPLOY, IDC_CFG_OPEN };
+    const int toolbar_widths[] = { 88, 88, 140, 110 };
+    y = gui_layout_button_row_end(g_ui.configs_panel, ox, y, cw, BTN_H, toolbar_ids, toolbar_widths, 4) + 6;
+
+    if (g_ui.cfg_path) {
+        SetWindowPos(g_ui.cfg_path, NULL, ox, y, cw, 18, SWP_NOZORDER);
+        y += 22;
+    }
+
+    int tree_w = 220;
+    if (cw < 720) {
+        tree_w = cw * 30 / 100;
+        if (tree_w < CFG_TREE_MIN_W) {
+            tree_w = CFG_TREE_MIN_W;
+        }
+    }
+    int right_x = ox + tree_w + 12;
+    int list_w = cw - tree_w - 12;
+    if (list_w < 240) {
+        list_w = 240;
+    }
+
+    /* Editor card height: label + slider row + value edit row + apply */
+    const int card_label_h = 18;
+    const int card_slider_h = 28;
+    const int card_edit_h = 30;
+    const int card_apply_h = BTN_H;
+    const int card_h = card_label_h + 4 + card_slider_h + 6 + card_edit_h + 6 + card_apply_h + PAD;
+
+    /* Filter bar above list */
+    const int filter_h = 26;
+    const int filter_gap = 6;
+
+    int list_top = y;
+    if (g_ui.cfg_filter) {
+        SetWindowPos(g_ui.cfg_filter, NULL, right_x, list_top, list_w, filter_h, SWP_NOZORDER);
+        list_top += filter_h + filter_gap;
+    }
+
+    int list_h = ph - list_top - card_h - 8;
+    if (list_h < 100) {
+        list_h = 100;
+    }
+
+    if (g_ui.cfg_tree) {
+        int tree_h = ph - y - PAD;
+        if (tree_h < 100) tree_h = 100;
+        SetWindowPos(g_ui.cfg_tree, NULL, ox, y, tree_w, tree_h, SWP_NOZORDER);
+    }
+    if (g_ui.cfg_list) {
+        SetWindowPos(g_ui.cfg_list, NULL, right_x, list_top, list_w, list_h, SWP_NOZORDER);
+        gui_layout_cfg_columns(list_w);
+    }
+
+    /* Editor card below list */
+    int card_y = list_top + list_h + 8;
+    if (g_ui.cfg_sel_label) {
+        SetWindowPos(g_ui.cfg_sel_label, NULL, right_x, card_y, list_w, card_label_h, SWP_NOZORDER);
+        card_y += card_label_h + 4;
+    }
+
+    /* Slider row: min_lbl | slider | max_lbl */
+    if (g_ui.cfg_slider) {
+        const int ml_w = 48;
+        SetWindowPos(g_ui.cfg_min_lbl, NULL, right_x, card_y + 4, ml_w, 20, SWP_NOZORDER);
+        SetWindowPos(g_ui.cfg_slider, NULL, right_x + ml_w + 4, card_y, list_w - 2 * (ml_w + 4), card_slider_h, SWP_NOZORDER);
+        SetWindowPos(g_ui.cfg_max_lbl, NULL, right_x + list_w - ml_w, card_y + 4, ml_w, 20, SWP_NOZORDER);
+        card_y += card_slider_h + 6;
+    }
+
+    /* Value edit + Apply */
+    const int apply_w = 88;
+    int edit_w = list_w - apply_w - BTN_GAP;
+    if (edit_w < 120) edit_w = 120;
+    if (g_ui.cfg_value_edit) {
+        SetWindowPos(g_ui.cfg_value_edit, NULL, right_x, card_y, edit_w, card_edit_h, SWP_NOZORDER);
+    }
+    if (g_ui.cfg_apply_btn) {
+        SetWindowPos(g_ui.cfg_apply_btn, NULL, right_x + edit_w + BTN_GAP, card_y, apply_w, card_edit_h, SWP_NOZORDER);
+    }
+
+    /* Hide old hint label */
+    if (g_ui.cfg_hint) {
+        SetWindowPos(g_ui.cfg_hint, NULL, -9999, -9999, 0, 0, SWP_NOZORDER | SWP_NOSIZE);
+    }
+}
+
+static void gui_resolve_config_roots(void)
+{
+    strncpy(g_ui.config_root, g_ui.config_path, sizeof(g_ui.config_root) - 1);
+    g_ui.config_root[sizeof(g_ui.config_root) - 1] = '\0';
+    char *slash = strrchr(g_ui.config_root, '\\');
+    if (!slash) {
+        slash = strrchr(g_ui.config_root, '/');
+    }
+    if (slash) {
+        *slash = '\0';
+    } else {
+        strncpy(g_ui.config_root, "config", sizeof(g_ui.config_root) - 1);
+        g_ui.config_root[sizeof(g_ui.config_root) - 1] = '\0';
+    }
+
+    strncpy(g_ui.repo_root, g_ui.config_root, sizeof(g_ui.repo_root) - 1);
+    g_ui.repo_root[sizeof(g_ui.repo_root) - 1] = '\0';
+    slash = strrchr(g_ui.repo_root, '\\');
+    if (!slash) {
+        slash = strrchr(g_ui.repo_root, '/');
+    }
+    if (slash) {
+        *slash = '\0';
+    } else {
+        g_ui.repo_root[0] = '\0';
+    }
+}
+
+static HTREEITEM gui_cfg_find_category(HWND tree, const char *cat)
+{
+    if (!tree || !cat) {
+        return NULL;
+    }
+    HTREEITEM item = TreeView_GetRoot(tree);
+    while (item) {
+        char buf[64];
+        TVITEMA tvi;
+        ZeroMemory(&tvi, sizeof(tvi));
+        tvi.mask = TVIF_TEXT | TVIF_HANDLE;
+        tvi.hItem = item;
+        tvi.pszText = buf;
+        tvi.cchTextMax = (int)sizeof(buf);
+        TreeView_GetItem(tree, &tvi);
+        if (_stricmp(buf, cat) == 0) {
+            return item;
+        }
+        item = TreeView_GetNextSibling(tree, item);
+    }
+    return NULL;
+}
+
+static void gui_configs_scan_tree(void)
+{
+    if (!g_ui.cfg_tree) {
+        return;
+    }
+
+    TreeView_DeleteAllItems(g_ui.cfg_tree);
+    gui_resolve_config_roots();
+    memset(&g_ui.cfg_browser, 0, sizeof(g_ui.cfg_browser));
+    if (config_browser_scan(g_ui.config_root, &g_ui.cfg_browser) != 0) {
+        gui_post_log("Failed to scan config folder", 1);
+        return;
+    }
+
+    for (int i = 0; i < g_ui.cfg_browser.count; i++) {
+        ConfigBrowserEntry *e = &g_ui.cfg_browser.entries[i];
+        HTREEITEM parent = gui_cfg_find_category(g_ui.cfg_tree, e->category);
+        if (!parent) {
+            TVINSERTSTRUCTA tvis;
+            ZeroMemory(&tvis, sizeof(tvis));
+            tvis.hParent = TVI_ROOT;
+            tvis.hInsertAfter = TVI_LAST;
+            tvis.item.mask = TVIF_TEXT | TVIF_PARAM;
+            tvis.item.pszText = e->category;
+            tvis.item.lParam = -1;
+            parent = TreeView_InsertItem(g_ui.cfg_tree, &tvis);
+        }
+
+        const char *base = strrchr(e->relative, '\\');
+        if (!base) {
+            base = strrchr(e->relative, '/');
+        }
+        if (base) {
+            base++;
+        } else {
+            base = e->relative;
+        }
+
+        TVINSERTSTRUCTA tvis;
+        ZeroMemory(&tvis, sizeof(tvis));
+        tvis.hParent = parent;
+        tvis.hInsertAfter = TVI_LAST;
+        tvis.item.mask = TVIF_TEXT | TVIF_PARAM;
+        tvis.item.pszText = (LPSTR)base;
+        tvis.item.lParam = i;
+        TreeView_InsertItem(g_ui.cfg_tree, &tvis);
+    }
+}
+
+static void gui_configs_fill_list_filtered(const char *filter)
+{
+    if (!g_ui.cfg_list) {
+        return;
+    }
+    ListView_DeleteAllItems(g_ui.cfg_list);
+    int row = 0;
+    for (int i = 0; i < g_ui.cfg_options.count; i++) {
+        ConfigOption *opt = &g_ui.cfg_options.items[i];
+
+        /* Filter */
+        if (filter && filter[0]) {
+            char key_lc[CONFIG_OPT_KEY_MAX + 96];
+            char flt_lc[128];
+            strncpy(key_lc, opt->key, sizeof(key_lc) - 1);
+            key_lc[sizeof(key_lc) - 1] = '\0';
+            strncpy(flt_lc, filter, sizeof(flt_lc) - 1);
+            flt_lc[sizeof(flt_lc) - 1] = '\0';
+            for (char *p = key_lc; *p; p++) { *p = (char)tolower((unsigned char)*p); }
+            for (char *p = flt_lc; *p; p++) { *p = (char)tolower((unsigned char)*p); }
+            if (!strstr(key_lc, flt_lc)) {
+                continue;
+            }
+        }
+
+        char label[CONFIG_OPT_KEY_MAX + 96];
+        if (opt->group[0] && strncmp(opt->key, opt->group, strlen(opt->group)) != 0) {
+            snprintf(label, sizeof(label), "%s  ·  %s", opt->group, opt->key);
+        } else {
+            strncpy(label, opt->key, sizeof(label) - 1);
+            label[sizeof(label) - 1] = '\0';
+        }
+
+        LVITEMA item;
+        ZeroMemory(&item, sizeof(item));
+        item.mask = LVIF_TEXT | LVIF_PARAM;
+        item.iItem = row;
+        item.pszText = label;
+        item.lParam = (LPARAM)i;    /* original cfg_options index */
+        ListView_InsertItem(g_ui.cfg_list, &item);
+
+        char valbuf[CONFIG_OPT_VAL_MAX + 4];
+        if (opt->dirty) {
+            snprintf(valbuf, sizeof(valbuf), "%s *", opt->value);
+        } else {
+            strncpy(valbuf, opt->value, sizeof(valbuf) - 1);
+            valbuf[sizeof(valbuf) - 1] = '\0';
+        }
+        ListView_SetItemText(g_ui.cfg_list, row, 1, valbuf);
+        row++;
+    }
+}
+
+static void gui_configs_fill_list(void)
+{
+    char filter[128] = "";
+    if (g_ui.cfg_filter) {
+        GetWindowTextA(g_ui.cfg_filter, filter, sizeof(filter));
+    }
+    gui_configs_fill_list_filtered(filter);
+}
+
+static void gui_configs_on_list_sel(int orig_index)
+{
+    if (orig_index < 0 || orig_index >= g_ui.cfg_options.count) {
+        g_ui.cfg_sel_index = -1;
+        if (g_ui.cfg_value_edit) {
+            SetWindowTextA(g_ui.cfg_value_edit, "");
+            EnableWindow(g_ui.cfg_value_edit, FALSE);
+        }
+        if (g_ui.cfg_apply_btn) {
+            EnableWindow(g_ui.cfg_apply_btn, FALSE);
+        }
+        if (g_ui.cfg_sel_label) {
+            SetWindowTextA(g_ui.cfg_sel_label, "Select an option above");
+        }
+        if (g_ui.cfg_slider) {
+            ShowWindow(g_ui.cfg_slider, SW_HIDE);
+        }
+        return;
+    }
+
+    g_ui.cfg_sel_index = orig_index;
+    ConfigOption *opt = &g_ui.cfg_options.items[orig_index];
+
+    if (g_ui.cfg_sel_label) {
+        char caption[320];
+        snprintf(caption, sizeof(caption), "%s", opt->key);
+        SetWindowTextA(g_ui.cfg_sel_label, caption);
+    }
+
+    gui_cfg_setup_editor(orig_index);
+}
+
+static void gui_cfg_setup_editor(int orig_index)
+{
+    if (orig_index < 0 || orig_index >= g_ui.cfg_options.count) {
+        return;
+    }
+    ConfigOption *opt = &g_ui.cfg_options.items[orig_index];
+    bool editable = opt->key[0] != '(';
+    const char *val = opt->value;
+
+    /* Detect numeric value */
+    char *endp = NULL;
+    double d = strtod(val, &endp);
+    bool is_number = (endp && endp != val && *endp == '\0' && val[0] != '\0');
+    bool has_dot = is_number && (strchr(val, '.') != NULL);
+
+    if (g_ui.cfg_value_edit) {
+        g_ui.cfg_slider_updating = true;
+        SetWindowTextA(g_ui.cfg_value_edit, val);
+        EnableWindow(g_ui.cfg_value_edit, editable ? TRUE : FALSE);
+        g_ui.cfg_slider_updating = false;
+    }
+    if (g_ui.cfg_apply_btn) {
+        EnableWindow(g_ui.cfg_apply_btn, editable ? TRUE : FALSE);
+    }
+
+    if (is_number && editable && g_ui.cfg_slider) {
+        double dmin, dmax;
+        int scale;
+        if (!has_dot && d >= 0.0 && d <= 1.0 && (d == 0.0 || d == 1.0)) {
+            /* bool-like */
+            dmin = 0; dmax = 1; scale = 1;
+        } else if (has_dot) {
+            scale = 100;
+            dmin = 0.0;
+            dmax = (d <= 1.0) ? 1.0 : (d * 2.0 > 10.0 ? d * 2.0 : 10.0);
+        } else {
+            scale = 1;
+            dmin = 0;
+            double hi = d * 2.0;
+            if (hi < 10.0) hi = 10.0;
+            if (hi > 10000.0) hi = 10000.0;
+            dmax = hi;
+        }
+        g_cfg_slider_scale = scale;
+        int smin = (int)(dmin * scale);
+        int smax = (int)(dmax * scale);
+        int spos = (int)(d * scale);
+        if (spos < smin) spos = smin;
+        if (spos > smax) spos = smax;
+
+        g_ui.cfg_slider_updating = true;
+        SendMessageA(g_ui.cfg_slider, TBM_SETRANGEMIN, FALSE, (LPARAM)smin);
+        SendMessageA(g_ui.cfg_slider, TBM_SETRANGEMAX, TRUE,  (LPARAM)smax);
+        SendMessageA(g_ui.cfg_slider, TBM_SETPOS,      TRUE,  (LPARAM)spos);
+        g_ui.cfg_slider_updating = false;
+
+        char mn[32], mx[32];
+        if (scale > 1) {
+            snprintf(mn, sizeof(mn), "%.2f", dmin);
+            snprintf(mx, sizeof(mx), "%.2f", dmax);
+        } else {
+            snprintf(mn, sizeof(mn), "%d", smin);
+            snprintf(mx, sizeof(mx), "%d", smax);
+        }
+        if (g_ui.cfg_min_lbl) SetWindowTextA(g_ui.cfg_min_lbl, mn);
+        if (g_ui.cfg_max_lbl) SetWindowTextA(g_ui.cfg_max_lbl, mx);
+        ShowWindow(g_ui.cfg_slider, SW_SHOW);
+        EnableWindow(g_ui.cfg_slider, TRUE);
+    } else if (g_ui.cfg_slider) {
+        ShowWindow(g_ui.cfg_slider, SW_HIDE);
+    }
+}
+
+static void gui_cfg_on_slider_pos(void)
+{
+    if (g_ui.cfg_slider_updating || !g_ui.cfg_slider || !g_ui.cfg_value_edit) {
+        return;
+    }
+    int pos = (int)SendMessageA(g_ui.cfg_slider, TBM_GETPOS, 0, 0);
+    int scale = g_cfg_slider_scale > 0 ? g_cfg_slider_scale : 1;
+    char buf[64];
+    if (scale > 1) {
+        double v = (double)pos / scale;
+        snprintf(buf, sizeof(buf), "%.2f", v);
+    } else {
+        snprintf(buf, sizeof(buf), "%d", pos);
+    }
+    g_ui.cfg_slider_updating = true;
+    SetWindowTextA(g_ui.cfg_value_edit, buf);
+    g_ui.cfg_slider_updating = false;
+
+    /* Auto-apply on slider change */
+    if (g_ui.cfg_sel_index >= 0 && g_ui.cfg_sel_index < g_ui.cfg_options.count) {
+        config_options_set(&g_ui.cfg_options, g_ui.cfg_sel_index, buf);
+        gui_configs_fill_list();
+        /* Re-select item */
+        int count = ListView_GetItemCount(g_ui.cfg_list);
+        for (int r = 0; r < count; r++) {
+            LVITEMA li;
+            ZeroMemory(&li, sizeof(li));
+            li.mask = LVIF_PARAM;
+            li.iItem = r;
+            if (ListView_GetItem(g_ui.cfg_list, &li) && (int)li.lParam == g_ui.cfg_sel_index) {
+                ListView_SetItemState(g_ui.cfg_list, r, LVIS_SELECTED, LVIS_SELECTED);
+                break;
+            }
+        }
+    }
+}
+
+static void gui_configs_load_file(int entry_index)
+{
+    if (entry_index < 0 || entry_index >= g_ui.cfg_browser.count) {
+        return;
+    }
+
+    ConfigBrowserEntry *e = &g_ui.cfg_browser.entries[entry_index];
+    char abs_path[512];
+    if (config_browser_abs_path(g_ui.config_root, e->relative, abs_path, sizeof(abs_path)) != 0) {
+        gui_post_log("Invalid config path", 1);
+        return;
+    }
+
+    config_options_clear(&g_ui.cfg_options);
+    if (config_options_load(abs_path, &g_ui.cfg_options) != 0) {
+        gui_post_log("Could not parse config options for this file", 1);
+        ListView_DeleteAllItems(g_ui.cfg_list);
+        SetWindowTextA(g_ui.cfg_value_edit, "");
+        g_ui.cfg_sel_rel[0] = '\0';
+        g_ui.cfg_sel_index = -1;
+        return;
+    }
+
+    strncpy(g_ui.cfg_sel_rel, e->relative, sizeof(g_ui.cfg_sel_rel) - 1);
+    g_ui.cfg_sel_rel[sizeof(g_ui.cfg_sel_rel) - 1] = '\0';
+    g_ui.cfg_sel_index = -1;
+    /* Reset editor state */
+    if (g_ui.cfg_slider) ShowWindow(g_ui.cfg_slider, SW_HIDE);
+    if (g_ui.cfg_sel_label) SetWindowTextA(g_ui.cfg_sel_label, "Select an option above");
+    gui_configs_fill_list();
+    if (g_ui.cfg_path) {
+        char status[640];
+        snprintf(
+            status,
+            sizeof(status),
+            "%s  ·  %d options",
+            g_ui.cfg_sel_rel[0] ? g_ui.cfg_sel_rel : "",
+            g_ui.cfg_options.count);
+        SetWindowTextA(g_ui.cfg_path, status);
+    }
+    SetWindowTextA(g_ui.cfg_value_edit, "");
+
+    char msg[320];
+    snprintf(
+        msg,
+        sizeof(msg),
+        "Loaded %d option(s) from %s (%s)",
+        g_ui.cfg_options.count,
+        e->relative,
+        config_options_format_name(g_ui.cfg_options.format));
+    gui_post_log(msg, 0);
+}
+
+static void gui_configs_apply_value(void)
+{
+    int vis_sel = ListView_GetNextItem(g_ui.cfg_list, -1, LVNI_SELECTED);
+    if (vis_sel < 0) {
+        gui_post_log("Select an option row first", 1);
+        return;
+    }
+
+    /* Get original cfg_options index from lParam */
+    LVITEMA li;
+    ZeroMemory(&li, sizeof(li));
+    li.mask = LVIF_PARAM;
+    li.iItem = vis_sel;
+    if (!ListView_GetItem(g_ui.cfg_list, &li)) {
+        return;
+    }
+    int orig = (int)li.lParam;
+    if (orig < 0 || orig >= g_ui.cfg_options.count) {
+        return;
+    }
+
+    ConfigOption *opt = &g_ui.cfg_options.items[orig];
+    if (opt->key[0] == '(') {
+        gui_post_log("This row is read-only", 1);
+        return;
+    }
+
+    char buf[CONFIG_OPT_VAL_MAX];
+    GetWindowTextA(g_ui.cfg_value_edit, buf, sizeof(buf));
+    if (config_options_set(&g_ui.cfg_options, orig, buf) != 0) {
+        gui_post_log("Failed to apply value", 1);
+        return;
+    }
+
+    gui_configs_fill_list();
+    /* Re-select visually */
+    int count = ListView_GetItemCount(g_ui.cfg_list);
+    for (int r = 0; r < count; r++) {
+        LVITEMA li2;
+        ZeroMemory(&li2, sizeof(li2));
+        li2.mask = LVIF_PARAM;
+        li2.iItem = r;
+        if (ListView_GetItem(g_ui.cfg_list, &li2) && (int)li2.lParam == orig) {
+            ListView_SetItemState(g_ui.cfg_list, r, LVIS_SELECTED, LVIS_SELECTED);
+            ListView_EnsureVisible(g_ui.cfg_list, r, FALSE);
+            break;
+        }
+    }
+    gui_post_log("Option updated — click Save to write the file", 0);
+}
+
+static void gui_configs_save(void)
+{
+    if (!g_ui.cfg_options.path[0]) {
+        gui_post_log("Select a config file first", 1);
+        return;
+    }
+    if (config_options_save(&g_ui.cfg_options) != 0) {
+        gui_post_log("Failed to save config file", 1);
+        return;
+    }
+    gui_configs_fill_list();
+    gui_post_log("Config file saved", 0);
+}
+
+static void gui_configs_reload(void)
+{
+    if (!g_ui.cfg_sel_rel[0]) {
+        config_options_clear(&g_ui.cfg_options);
+        gui_configs_scan_tree();
+        if (g_ui.cfg_list) {
+            ListView_DeleteAllItems(g_ui.cfg_list);
+        }
+        SetWindowTextA(g_ui.cfg_value_edit, "");
+        gui_post_log("Config tree refreshed", 0);
+        return;
+    }
+
+    int idx = -1;
+    for (int i = 0; i < g_ui.cfg_browser.count; i++) {
+        if (_stricmp(g_ui.cfg_browser.entries[i].relative, g_ui.cfg_sel_rel) == 0) {
+            idx = i;
+            break;
+        }
+    }
+    if (idx >= 0) {
+        gui_configs_load_file(idx);
+        gui_post_log("Config reloaded from disk", 0);
+    } else {
+        gui_configs_scan_tree();
+        gui_post_log("Selected file no longer in tree — rescanned", 0);
+    }
+}
+
+static void gui_configs_deploy(void)
+{
+    gui_resolve_config_roots();
+    if (!g_ui.repo_root[0]) {
+        gui_post_log("Could not resolve repo root for deploy", 1);
+        return;
+    }
+    gui_post_log("Deploying configs to server...", 0);
+    int rc = config_browser_deploy(g_ui.repo_root);
+    if (rc == 0) {
+        gui_post_log("Config deploy finished", 0);
+    } else {
+        gui_post_log("Config deploy failed — see Activity Log", 1);
+    }
+}
+
+static void gui_configs_open_folder(void)
+{
+    gui_resolve_config_roots();
+    if (g_ui.config_root[0]) {
+        ShellExecuteA(NULL, "open", g_ui.config_root, NULL, NULL, SW_SHOW);
+    }
+}
+
 static void gui_layout_settings_panel(int pw)
 {
     if (!g_ui.settings_panel) {
         return;
     }
 
+    /* Stretch the mission field and MOTD fields to fill available width */
     const int lx = 16;
-    const int lw = 125;
+    const int lw = 130;
     const int ex = lx + lw + 6;
     int field_w = pw - ex - 16;
     if (field_w < 120) {
@@ -789,7 +1554,7 @@ static void gui_layout_settings_panel(int pw)
         SetWindowPos(g_ui.set.mission, NULL, rc.left, rc.top, field_w, rc.bottom - rc.top, SWP_NOZORDER);
     }
 
-    int motd_w = pw - (lx + 60) - 16;
+    int motd_w = pw - lx - 68 - 16;
     if (motd_w < 120) {
         motd_w = 120;
     }
@@ -809,22 +1574,16 @@ static void gui_layout_mod_columns(int list_w)
     if (!g_ui.mod_list || list_w < 200) {
         return;
     }
-    int w_id = 100;
-    int w_status = 76;
-    int w_type = 76;
-    int w_mod = list_w * 24 / 100;
+    /* 3 columns: Mod | Status | Type */
+    int w_status = 80;
+    int w_type = 80;
+    int w_mod = list_w - w_status - w_type - 26;
     if (w_mod < 140) {
         w_mod = 140;
     }
-    int w_desc = list_w - w_mod - w_id - w_status - w_type - 24;
-    if (w_desc < 120) {
-        w_desc = 120;
-    }
     ListView_SetColumnWidth(g_ui.mod_list, 0, w_mod);
-    ListView_SetColumnWidth(g_ui.mod_list, 1, w_id);
-    ListView_SetColumnWidth(g_ui.mod_list, 2, w_desc);
-    ListView_SetColumnWidth(g_ui.mod_list, 3, w_status);
-    ListView_SetColumnWidth(g_ui.mod_list, 4, w_type);
+    ListView_SetColumnWidth(g_ui.mod_list, 1, w_status);
+    ListView_SetColumnWidth(g_ui.mod_list, 2, w_type);
 }
 
 static void gui_resize_window(int client_w, int client_h)
@@ -842,11 +1601,11 @@ static void gui_resize_window(int client_w, int client_h)
         inner_w = 320;
     }
 
-    int tab_btn_w = (inner_w - tab_gap * 3) / 4;
-    if (tab_btn_w < 80) {
-        tab_btn_w = 80;
+    int tab_btn_w = (inner_w - tab_gap * 4) / 5;
+    if (tab_btn_w < 72) {
+        tab_btn_w = 72;
     }
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 5; i++) {
         if (g_ui.tab_btns[i]) {
             SetWindowPos(
                 g_ui.tab_btns[i],
@@ -908,9 +1667,7 @@ static void gui_populate_mod_list(void)
         item.pszText = (LPSTR)m->folder;
         ListView_InsertItem(g_ui.mod_list, &item);
 
-        ListView_SetItemText(g_ui.mod_list, i, 1, m->workshop_id);
-        ListView_SetItemText(g_ui.mod_list, i, 2, m->description);
-
+        /* 3-column layout: Mod | Status | Type */
         char tmp[DAYZ_MAX_PATH];
         const char *st;
         if (m->installed) {
@@ -920,8 +1677,8 @@ static void gui_populate_mod_list(void)
         } else {
             st = "Missing";
         }
-        ListView_SetItemText(g_ui.mod_list, i, 3, (LPSTR)st);
-        ListView_SetItemText(g_ui.mod_list, i, 4, m->custom ? "Custom" : (m->required ? "Required" : "Built-in"));
+        ListView_SetItemText(g_ui.mod_list, i, 1, (LPSTR)st);
+        ListView_SetItemText(g_ui.mod_list, i, 2, m->custom ? "Custom" : (m->required ? "Required" : "Built-in"));
         ListView_SetCheckState(g_ui.mod_list, i, m->enabled);
     }
     g_ui.mod_list_filling = false;
@@ -949,15 +1706,21 @@ static void gui_refresh_status(void)
     gui_check_startup_crash(&st);
     gui_check_save_stuck(&st);
 
+    /* Big status word — short, uppercase, for g_font_status display */
     char buf[256];
+    char status_word[64];
     if (st.running) {
         if (st.save_load_stuck) {
+            snprintf(status_word, sizeof(status_word), "STUCK");
             snprintf(buf, sizeof(buf), "Server: STUCK (corrupt save)");
         } else if (st.mission_ready) {
+            snprintf(status_word, sizeof(status_word), "ONLINE");
             snprintf(buf, sizeof(buf), "Server: JOINABLE");
         } else if (st.loading_slow) {
+            snprintf(status_word, sizeof(status_word), "LOADING");
             snprintf(buf, sizeof(buf), "Server: LOADING (slow — reduce loot)");
         } else if (st.fresh_world_loading) {
+            snprintf(status_word, sizeof(status_word), "BOOTING");
             if (strcmp(st.boot_phase, "finalizing") == 0) {
                 snprintf(buf, sizeof(buf), "Server: FINALIZING (almost joinable)");
             } else if (strcmp(st.boot_phase, "loading_map_first_boot") == 0) {
@@ -966,23 +1729,29 @@ static void gui_refresh_status(void)
                 snprintf(buf, sizeof(buf), "Server: BUILDING WORLD (first boot)");
             }
         } else if (strcmp(st.boot_phase, "finalizing") == 0) {
+            snprintf(status_word, sizeof(status_word), "FINALIZING");
             snprintf(buf, sizeof(buf), "Server: FINALIZING (almost joinable)");
         } else {
             int online = 0;
             int max_q = 0;
             bool query_ok = server_query_players(st.port, st.query_port, &online, &max_q) == 0;
             if (query_ok && max_q > 0) {
+                snprintf(status_word, sizeof(status_word), "ONLINE");
                 snprintf(buf, sizeof(buf), "Server: ONLINE (loading mission)");
             } else {
+                snprintf(status_word, sizeof(status_word), "LOADING");
                 snprintf(buf, sizeof(buf), "Server: LOADING");
             }
         }
     } else if (g_ui.start_in_progress) {
+        snprintf(status_word, sizeof(status_word), "STARTING...");
         snprintf(buf, sizeof(buf), "Server: STARTING...");
     } else {
+        snprintf(status_word, sizeof(status_word), "OFFLINE");
         snprintf(buf, sizeof(buf), "Server: OFFLINE");
     }
-    gui_set_stat(g_ui.stats[0], buf);
+    gui_set_stat(g_ui.stats[0], status_word);
+    (void)buf;
 
     snprintf(buf, sizeof(buf), "Players: %d / %d", st.players_online, st.max_players);
     gui_set_stat(g_ui.stats[1], buf);
@@ -1507,6 +2276,61 @@ static void gui_run_link_all_missing(void)
     } else {
         InterlockedExchange(&g_ui.busy, 0);
         gui_enable_actions(TRUE);
+    }
+}
+
+/* ---- Workshop mod preview ---- */
+typedef struct {
+    char workshop_id[32];
+    WorkshopItemDetails details;
+    HBITMAP bmp;
+} ModPreviewResult;
+
+static unsigned __stdcall worker_load_mod_preview(void *arg)
+{
+    ModPreviewResult *r = (ModPreviewResult *)arg;
+    r->bmp = workshop_preview_load_for_id(r->workshop_id, 248, 156, &r->details);
+    PostMessageA(g_ui.hwnd, WM_APP_MOD_PREVIEW, 0, (LPARAM)r);
+    return 0;
+}
+
+static void gui_mod_preview_clear(void)
+{
+    if (g_ui.mod_preview_bmp_ctrl) {
+        HBITMAP old = (HBITMAP)SendMessageA(g_ui.mod_preview_bmp_ctrl, STM_SETIMAGE, IMAGE_BITMAP, (LPARAM)NULL);
+        if (old && old != g_ui.mod_preview_bmp) {
+            DeleteObject(old);
+        }
+        ShowWindow(g_ui.mod_preview_bmp_ctrl, SW_HIDE);
+    }
+    if (g_ui.mod_preview_bmp) {
+        DeleteObject(g_ui.mod_preview_bmp);
+        g_ui.mod_preview_bmp = NULL;
+    }
+    if (g_ui.mod_preview_title_lbl) {
+        SetWindowTextA(g_ui.mod_preview_title_lbl, "");
+    }
+    if (g_ui.mod_preview_desc_lbl) {
+        SetWindowTextA(g_ui.mod_preview_desc_lbl, "");
+    }
+}
+
+static void gui_mod_preview_load(const char *workshop_id)
+{
+    gui_mod_preview_clear();
+    if (!workshop_id || !workshop_id[0]) {
+        return;
+    }
+    ModPreviewResult *r = (ModPreviewResult *)calloc(1, sizeof(ModPreviewResult));
+    if (!r) {
+        return;
+    }
+    strncpy(r->workshop_id, workshop_id, sizeof(r->workshop_id) - 1);
+    uintptr_t h = _beginthreadex(NULL, 0, worker_load_mod_preview, r, 0, NULL);
+    if (h) {
+        CloseHandle((HANDLE)h);
+    } else {
+        free(r);
     }
 }
 
@@ -2048,9 +2872,9 @@ static void gui_settings_apply_loot(void)
     }
 }
 
-static void gui_open_settings_tab(void)
+static void gui_open_configs_tab(void)
 {
-    gui_select_tab(2);
+    gui_select_tab(3);
 }
 
 typedef struct {
@@ -2059,8 +2883,13 @@ typedef struct {
     HWND list;
     HWND search_edit;
     HWND status;
+    HWND preview_bmp_ctrl;
+    HWND preview_title;
+    HWND preview_desc;
+    HBITMAP preview_bmp;
     WorkshopCatalog *catalog;
     volatile LONG busy;
+    volatile LONG preview_busy;
 } WorkshopDlgUi;
 
 static WorkshopDlgUi g_ws_dlg;
@@ -2261,6 +3090,73 @@ static void gui_workshop_add_one(int index)
     gui_workshop_add_indices(&index, 1);
 }
 
+/* --- Browse dialog preview --- */
+typedef struct {
+    char workshop_id[32];
+    WorkshopItemDetails details;
+    HBITMAP bmp;
+} WsDlgPreviewResult;
+
+static unsigned __stdcall worker_ws_preview(void *arg)
+{
+    WsDlgPreviewResult *r = (WsDlgPreviewResult *)arg;
+    r->bmp = workshop_preview_load_for_id(r->workshop_id, 360, 225, &r->details);
+    if (g_ws_dlg.dlg) {
+        PostMessageA(g_ws_dlg.dlg, WM_APP_WS_PREVIEW, 0, (LPARAM)r);
+    } else {
+        if (r->bmp) {
+            DeleteObject(r->bmp);
+        }
+        free(r);
+    }
+    InterlockedExchange(&g_ws_dlg.preview_busy, 0);
+    return 0;
+}
+
+static void gui_ws_preview_load(const char *workshop_id, const char *title, const char *desc)
+{
+    /* Set placeholder text immediately */
+    if (g_ws_dlg.preview_title) {
+        SetWindowTextA(g_ws_dlg.preview_title, (title && title[0]) ? title : (workshop_id ? workshop_id : ""));
+    }
+    if (g_ws_dlg.preview_desc) {
+        SetWindowTextA(g_ws_dlg.preview_desc, (desc && desc[0]) ? desc : "Loading preview...");
+    }
+    /* Clear old bitmap */
+    if (g_ws_dlg.preview_bmp_ctrl) {
+        HBITMAP old = (HBITMAP)SendMessageA(g_ws_dlg.preview_bmp_ctrl, STM_SETIMAGE, IMAGE_BITMAP, (LPARAM)NULL);
+        if (old && old != g_ws_dlg.preview_bmp) {
+            DeleteObject(old);
+        }
+        ShowWindow(g_ws_dlg.preview_bmp_ctrl, SW_HIDE);
+    }
+    if (g_ws_dlg.preview_bmp) {
+        DeleteObject(g_ws_dlg.preview_bmp);
+        g_ws_dlg.preview_bmp = NULL;
+    }
+
+    if (!workshop_id || !workshop_id[0]) {
+        return;
+    }
+    if (InterlockedCompareExchange(&g_ws_dlg.preview_busy, 1, 0) != 0) {
+        return;
+    }
+    WsDlgPreviewResult *r = (WsDlgPreviewResult *)calloc(1, sizeof(WsDlgPreviewResult));
+    if (!r) {
+        InterlockedExchange(&g_ws_dlg.preview_busy, 0);
+        return;
+    }
+    strncpy(r->workshop_id, workshop_id, sizeof(r->workshop_id) - 1);
+
+    uintptr_t h = _beginthreadex(NULL, 0, worker_ws_preview, r, 0, NULL);
+    if (h) {
+        CloseHandle((HANDLE)h);
+    } else {
+        free(r);
+        InterlockedExchange(&g_ws_dlg.preview_busy, 0);
+    }
+}
+
 static void gui_workshop_open_selected(void)
 {
     int sel = ListView_GetNextItem(g_ws_dlg.list, -1, LVNI_SELECTED);
@@ -2276,11 +3172,24 @@ static void gui_workshop_open_selected(void)
 static LRESULT CALLBACK workshop_dlg_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
     switch (msg) {
-    case WM_CTLCOLORSTATIC:
-        SetBkMode((HDC)wparam, OPAQUE);
-        SetBkColor((HDC)wparam, CLR_BG);
-        SetTextColor((HDC)wparam, CLR_MUTED);
+    case WM_CTLCOLORSTATIC: {
+        HDC dc = (HDC)wparam;
+        HWND ctrl = (HWND)lparam;
+        SetBkMode(dc, OPAQUE);
+        if (ctrl == g_ws_dlg.preview_title) {
+            SetBkColor(dc, CLR_CARD);
+            SetTextColor(dc, CLR_TEXT);
+            return (LRESULT)g_brush_card;
+        }
+        if (ctrl == g_ws_dlg.preview_desc) {
+            SetBkColor(dc, CLR_CARD);
+            SetTextColor(dc, CLR_MUTED);
+            return (LRESULT)g_brush_card;
+        }
+        SetBkColor(dc, CLR_BG);
+        SetTextColor(dc, CLR_MUTED);
         return (LRESULT)g_brush_bg;
+    }
 
     case WM_CTLCOLOREDIT:
         return gui_on_ctlcolor_edit((HDC)wparam);
@@ -2298,21 +3207,75 @@ static LRESULT CALLBACK workshop_dlg_proc(HWND hwnd, UINT msg, WPARAM wparam, LP
         gui_workshop_fill_list(g_ws_dlg.list, g_ws_dlg.catalog);
         if (g_ws_dlg.status) {
             if (wparam) {
-                char msg[128];
+                char status_msg[128];
                 snprintf(
-                    msg,
-                    sizeof(msg),
-                    "%d mod(s) — check rows (or Ctrl+click), then Add Selected.",
+                    status_msg,
+                    sizeof(status_msg),
+                    "%d mod(s) - check rows (or Ctrl+click), then Add Selected.",
                     workshop_catalog_count(g_ws_dlg.catalog));
-                SetWindowTextA(g_ws_dlg.status, msg);
+                SetWindowTextA(g_ws_dlg.status, status_msg);
             } else {
                 SetWindowTextA(
                     g_ws_dlg.status,
                     lparam == WM_WS_LOCAL
                         ? "No DayZ workshop mods found in Steam. Subscribe in the DayZ Launcher first."
-                        : "No results — try another search term.");
+                        : "No results - try another search term.");
             }
         }
+        /* Clear preview on new catalog load */
+        gui_ws_preview_load(NULL, NULL, NULL);
+        if (g_ws_dlg.preview_title) {
+            SetWindowTextA(g_ws_dlg.preview_title, "Select a mod from the list");
+        }
+        return 0;
+    }
+
+    case WM_APP_WS_PREVIEW: {
+        WsDlgPreviewResult *r = (WsDlgPreviewResult *)lparam;
+        if (!r) return 0;
+        if (g_ws_dlg.preview_bmp) {
+            DeleteObject(g_ws_dlg.preview_bmp);
+            g_ws_dlg.preview_bmp = NULL;
+        }
+        if (r->bmp) {
+            g_ws_dlg.preview_bmp = r->bmp;
+            HBITMAP old = (HBITMAP)SendMessageA(
+                g_ws_dlg.preview_bmp_ctrl, STM_SETIMAGE, IMAGE_BITMAP, (LPARAM)r->bmp);
+            if (old) DeleteObject(old);
+            ShowWindow(g_ws_dlg.preview_bmp_ctrl, SW_SHOW);
+            /* Reposition title/desc/buttons below the image */
+            if (g_ws_dlg.preview_bmp_ctrl && g_ws_dlg.preview_title) {
+                RECT ir;
+                GetWindowRect(g_ws_dlg.preview_bmp_ctrl, &ir);
+                MapWindowPoints(HWND_DESKTOP, hwnd, (POINT *)&ir, 2);
+                int below = ir.bottom + 4;
+                RECT tr;
+                GetWindowRect(g_ws_dlg.preview_title, &tr);
+                MapWindowPoints(HWND_DESKTOP, hwnd, (POINT *)&tr, 2);
+                int tw = tr.right - tr.left;
+                SetWindowPos(g_ws_dlg.preview_title, NULL, ir.left, below, tw, tr.bottom - tr.top, SWP_NOZORDER);
+                below += (tr.bottom - tr.top) + 4;
+                if (g_ws_dlg.preview_desc) {
+                    RECT dr;
+                    GetWindowRect(g_ws_dlg.preview_desc, &dr);
+                    MapWindowPoints(HWND_DESKTOP, hwnd, (POINT *)&dr, 2);
+                    /* Keep description height, just shift y */
+                    SetWindowPos(g_ws_dlg.preview_desc, NULL, dr.left, below, dr.right - dr.left, dr.bottom - dr.top, SWP_NOZORDER);
+                }
+            }
+        }
+        /* Update title/desc with fetched details if richer than placeholder */
+        if (r->details.title[0] && g_ws_dlg.preview_title) {
+            SetWindowTextA(g_ws_dlg.preview_title, r->details.title);
+        }
+        if (r->details.description[0] && g_ws_dlg.preview_desc) {
+            char short_desc[512];
+            strncpy(short_desc, r->details.description, sizeof(short_desc) - 1);
+            short_desc[sizeof(short_desc) - 1] = '\0';
+            SetWindowTextA(g_ws_dlg.preview_desc, short_desc);
+        }
+        InvalidateRect(hwnd, NULL, FALSE);
+        free(r);
         return 0;
     }
 
@@ -2321,6 +3284,36 @@ static LRESULT CALLBACK workshop_dlg_proc(HWND hwnd, UINT msg, WPARAM wparam, LP
         if (hdr->idFrom == IDC_WS_LIST && hdr->code == NM_DBLCLK) {
             const NMITEMACTIVATE *ia = (const NMITEMACTIVATE *)lparam;
             gui_workshop_add_one(ia->iItem);
+            return 0;
+        }
+        if (hdr->idFrom == IDC_WS_LIST && hdr->code == LVN_ITEMCHANGED) {
+            NMLISTVIEW *lv = (NMLISTVIEW *)lparam;
+            if ((lv->uNewState & LVIS_SELECTED) && !(lv->uOldState & LVIS_SELECTED)) {
+                int sel = lv->iItem;
+                if (sel >= 0 && g_ws_dlg.catalog) {
+                    const char *wid   = workshop_catalog_id(g_ws_dlg.catalog, sel);
+                    const char *title = workshop_catalog_title(g_ws_dlg.catalog, sel);
+                    const char *desc  = workshop_catalog_description(g_ws_dlg.catalog, sel);
+                    gui_ws_preview_load(wid, title, desc);
+                }
+            }
+            return 0;
+        }
+        if (hdr->idFrom == IDC_WS_LIST && hdr->code == NM_CUSTOMDRAW) {
+            NMLVCUSTOMDRAW *lv = (NMLVCUSTOMDRAW *)lparam;
+            switch (lv->nmcd.dwDrawStage) {
+            case CDDS_PREPAINT:
+                return CDRF_NOTIFYITEMDRAW;
+            case CDDS_ITEMPREPAINT: {
+                bool selected = (lv->nmcd.uItemState & CDIS_SELECTED) != 0;
+                lv->clrText = CLR_TEXT;
+                lv->clrTextBk = selected ? CLR_ACCENT_SOFT : CLR_CARD;
+                lv->nmcd.uItemState &= ~(CDIS_SELECTED | CDIS_FOCUS);
+                return CDRF_NEWFONT;
+            }
+            default:
+                break;
+            }
             return 0;
         }
         break;
@@ -2344,6 +3337,11 @@ static LRESULT CALLBACK workshop_dlg_proc(HWND hwnd, UINT msg, WPARAM wparam, LP
         case IDC_WS_ADD:
             gui_workshop_add_selected();
             break;
+        case IDC_WS_ADD_ONE: {
+            int sel = ListView_GetNextItem(g_ws_dlg.list, -1, LVNI_SELECTED);
+            gui_workshop_add_one(sel);
+            break;
+        }
         case IDC_WS_OPEN:
             gui_workshop_open_selected();
             break;
@@ -2358,6 +3356,10 @@ static LRESULT CALLBACK workshop_dlg_proc(HWND hwnd, UINT msg, WPARAM wparam, LP
         return 0;
 
     case WM_DESTROY:
+        if (g_ws_dlg.preview_bmp) {
+            DeleteObject(g_ws_dlg.preview_bmp);
+            g_ws_dlg.preview_bmp = NULL;
+        }
         if (g_ws_dlg.catalog) {
             workshop_catalog_destroy(g_ws_dlg.catalog);
             g_ws_dlg.catalog = NULL;
@@ -2393,8 +3395,8 @@ static void gui_show_workshop_browser(void)
 
     RECT pr;
     GetWindowRect(g_ui.hwnd, &pr);
-    int w = 700;
-    int h = 560;
+    int w = 980;
+    int h = 640;
     int x = pr.left + ((pr.right - pr.left) - w) / 2;
     int y = pr.top + ((pr.bottom - pr.top) - h) / 2;
 
@@ -2403,14 +3405,8 @@ static void gui_show_workshop_browser(void)
         "DayZWorkshopDlg",
         "Browse Steam Workshop Mods",
         WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU,
-        x,
-        y,
-        w,
-        h,
-        g_ui.hwnd,
-        NULL,
-        GetModuleHandle(NULL),
-        NULL);
+        x, y, w, h,
+        g_ui.hwnd, NULL, GetModuleHandle(NULL), NULL);
     if (!dlg) {
         return;
     }
@@ -2424,67 +3420,108 @@ static void gui_show_workshop_browser(void)
     int cw = cr.right;
     int ch = cr.bottom;
     const int pad = 14;
-    const int status_h = 24;
-    const int btn_row = ch - pad - BTN_H;
-    const int status_y = btn_row - status_h - 10;
-    const int list_top = pad + 78;
-    int list_h = status_y - list_top - 8;
-    if (list_h < 140) {
-        list_h = 140;
+    const int status_h = 22;
+
+    /* Search row */
+    const int search_h = 28;
+    const int search_btn_w = 80;
+    const int library_btn_w = 110;
+    int search_edit_w = cw - pad * 2 - search_btn_w - BTN_GAP - library_btn_w - BTN_GAP;
+    if (search_edit_w < 200) {
+        search_edit_w = 200;
     }
+    int search_row_y = pad;
+
+    /* Hint + list/preview area */
+    int hint_y = search_row_y + search_h + 6;
+    int list_top = hint_y + 20 + 6;
+
+    /* Bottom row */
+    int btn_row_y = ch - pad - BTN_H;
+    int status_y = btn_row_y - status_h - 8;
+    int list_h = status_y - list_top - 6;
+    if (list_h < 200) {
+        list_h = 200;
+    }
+
+    /* 60/40 split */
+    int content_w = cw - pad * 2;
+    int list_w = content_w * 60 / 100;
+    int prev_w = content_w - list_w - 12;
+    int prev_x = pad + list_w + 12;
+
+    /* Search row controls */
+    g_ws_dlg.search_edit = gui_make_edit(dlg, pad, search_row_y, search_edit_w, search_h, IDC_WS_SEARCH_EDIT);
+    gui_make_btn(dlg, "Search", pad + search_edit_w + BTN_GAP, search_row_y, search_btn_w, BTN_H, IDC_WS_SEARCH_BTN);
+    gui_make_btn(dlg, "My Library", pad + search_edit_w + BTN_GAP + search_btn_w + BTN_GAP, search_row_y, library_btn_w, BTN_H, IDC_WS_STEAM_BTN);
 
     g_ws_dlg.hint = gui_make_label(
         dlg,
-        "Check mods to add multiple, or Ctrl+click rows. Double-click adds one mod.",
-        pad,
-        pad,
-        cw - pad * 2,
-        32,
-        false);
+        "Check mods to add multiple, or Ctrl+click. Double-click adds one mod directly.",
+        pad, hint_y, cw - pad * 2, 18, false);
 
-    g_ws_dlg.search_edit = gui_make_edit(dlg, pad, pad + 36, cw - 268, 28, IDC_WS_SEARCH_EDIT);
-    gui_make_btn(dlg, "Search", cw - 248, pad + 34, 96, BTN_H, IDC_WS_SEARCH_BTN);
-    gui_make_btn(dlg, "My Steam Library", cw - 144, pad + 34, 130, BTN_H, IDC_WS_STEAM_BTN);
-
+    /* Mod list */
     g_ws_dlg.list = CreateWindowExA(
-        0,
-        WC_LISTVIEWA,
-        "",
+        0, WC_LISTVIEWA, "",
         WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SHOWSELALWAYS | WS_CLIPSIBLINGS,
-        pad,
-        list_top,
-        cw - pad * 2,
-        list_h,
-        dlg,
-        (HMENU)IDC_WS_LIST,
-        NULL,
-        NULL);
+        pad, list_top, list_w, list_h,
+        dlg, (HMENU)IDC_WS_LIST, NULL, NULL);
     ListView_SetExtendedListViewStyle(g_ws_dlg.list, LVS_EX_CHECKBOXES | LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER);
     SendMessageA(g_ws_dlg.list, WM_SETFONT, (WPARAM)g_font, TRUE);
     gui_theme_control(g_ws_dlg.list);
     gui_apply_dark_listview(g_ws_dlg.list);
 
-    LVCOLUMNA col;
-    ZeroMemory(&col, sizeof(col));
-    col.mask = LVCF_TEXT | LVCF_WIDTH;
-    col.pszText = "Mod Name";
-    col.cx = cw - 180;
-    ListView_InsertColumn(g_ws_dlg.list, 0, &col);
-    col.pszText = "Workshop ID";
-    col.cx = 120;
-    ListView_InsertColumn(g_ws_dlg.list, 1, &col);
+    {
+        LVCOLUMNA col;
+        ZeroMemory(&col, sizeof(col));
+        col.mask = LVCF_TEXT | LVCF_WIDTH;
+        col.pszText = "Mod Name";
+        col.cx = list_w - 130;
+        ListView_InsertColumn(g_ws_dlg.list, 0, &col);
+        col.pszText = "Workshop ID";
+        col.cx = 120;
+        ListView_InsertColumn(g_ws_dlg.list, 1, &col);
+    }
 
+    /* Preview pane — image control occupies top slot (hidden until loaded) */
+    const int prev_img_h = 200;
+    const int prev_title_h = 22;
+    int prev_btn_y = list_top + list_h - (BTN_H + 6) * 2;
+
+    g_ws_dlg.preview_bmp_ctrl = CreateWindowExA(
+        0, "STATIC", "",
+        WS_CHILD | SS_BITMAP | SS_CENTERIMAGE,
+        prev_x, list_top, prev_w, prev_img_h,
+        dlg, (HMENU)IDC_WS_PREVIEW, NULL, NULL);
+
+    g_ws_dlg.preview_title = CreateWindowExA(
+        0, "STATIC", "Select a mod from the list",
+        WS_CHILD | WS_VISIBLE | SS_LEFT | SS_ENDELLIPSIS | SS_NOPREFIX,
+        prev_x, list_top, prev_w, prev_title_h,
+        dlg, (HMENU)IDC_WS_PREVIEW_TITLE, NULL, NULL);
+    SendMessageA(g_ws_dlg.preview_title, WM_SETFONT, (WPARAM)g_font_bold, TRUE);
+    gui_theme_control(g_ws_dlg.preview_title);
+
+    int prev_desc_top = list_top + prev_title_h + 4;
+    int prev_desc_h = prev_btn_y - prev_desc_top - 8;
+    if (prev_desc_h < 60) {
+        prev_desc_h = 60;
+    }
+    g_ws_dlg.preview_desc = CreateWindowExA(
+        0, "STATIC", "",
+        WS_CHILD | WS_VISIBLE | SS_LEFT | SS_NOPREFIX | SS_WORDBREAK,
+        prev_x, prev_desc_top, prev_w, prev_desc_h,
+        dlg, (HMENU)IDC_WS_PREVIEW_DESC, NULL, NULL);
+    SendMessageA(g_ws_dlg.preview_desc, WM_SETFONT, (WPARAM)g_font, TRUE);
+    gui_theme_control(g_ws_dlg.preview_desc);
+
+    gui_make_btn(dlg, "Add this mod", prev_x, prev_btn_y, prev_w, BTN_H, IDC_WS_ADD_ONE);
+    gui_make_btn(dlg, "Open in Steam", prev_x, prev_btn_y + BTN_H + 6, prev_w, BTN_H, IDC_WS_OPEN);
+
+    /* Status + bottom buttons */
     g_ws_dlg.status = gui_make_label(dlg, "Loading your Steam library...", pad, status_y, cw - pad * 2, status_h, false);
-
-    HWND btn_add = gui_make_btn(dlg, "Add Selected", pad, btn_row, 120, BTN_H, IDC_WS_ADD);
-    HWND btn_open = gui_make_btn(dlg, "Open in Steam", pad + 130, btn_row, 120, BTN_H, IDC_WS_OPEN);
-    HWND btn_close = gui_make_btn(dlg, "Close", cw - pad - 88, btn_row, 88, BTN_H, IDC_WS_CLOSE);
-
-    SetWindowPos(g_ws_dlg.hint, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
-    SetWindowPos(g_ws_dlg.status, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
-    SetWindowPos(btn_add, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
-    SetWindowPos(btn_open, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
-    SetWindowPos(btn_close, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+    gui_make_btn(dlg, "Add Selected", pad, btn_row_y, 120, BTN_H, IDC_WS_ADD);
+    gui_make_btn(dlg, "Close", cw - pad - 88, btn_row_y, 88, BTN_H, IDC_WS_CLOSE);
 
     EnableWindow(g_ui.hwnd, FALSE);
     ShowWindow(dlg, SW_SHOW);
@@ -2492,72 +3529,113 @@ static void gui_show_workshop_browser(void)
     gui_workshop_start_fetch(WM_WS_LOCAL, NULL);
 }
 
+static void gui_fill_round_rect(HDC dc, RECT rc, int radius, COLORREF fill, COLORREF border)
+{
+    HBRUSH br = CreateSolidBrush(fill);
+    HPEN pen = CreatePen(PS_SOLID, 1, border);
+    HGDIOBJ old_br = SelectObject(dc, br);
+    HGDIOBJ old_pen = SelectObject(dc, pen);
+    RoundRect(dc, rc.left, rc.top, rc.right, rc.bottom, radius * 2, radius * 2);
+    SelectObject(dc, old_br);
+    SelectObject(dc, old_pen);
+    DeleteObject(br);
+    DeleteObject(pen);
+}
+
+static bool gui_btn_is_primary(int id)
+{
+    return id == IDC_START || id == IDC_SET_SAVE || id == IDC_CFG_SAVE || id == IDC_CFG_DEPLOY ||
+           id == IDC_WS_ADD || id == IDC_WS_ADD_ONE || id == IDC_MOD_ADD || id == IDC_MOD_WORKSHOP ||
+           id == IDC_INSTALL || id == IDC_PLAY_LOCAL || id == IDC_MOD_PREV_LINK;
+}
+
+static bool gui_btn_is_danger(int id)
+{
+    return id == IDC_STOP || id == IDC_RESET_WORLD || id == IDC_MOD_REMOVE || id == IDC_MOD_PREV_REMOVE;
+}
+
 static void gui_draw_button(const DRAWITEMSTRUCT *dis)
 {
     bool pressed = (dis->itemState & ODS_SELECTED) != 0;
     bool disabled = (dis->itemState & ODS_DISABLED) != 0;
-    bool primary = (dis->CtlID == IDC_START);
     bool is_tab = dis->CtlID >= IDC_TAB_DASH && dis->CtlID <= IDC_TAB_LOG;
     bool tab_active = is_tab && (dis->CtlID - IDC_TAB_DASH == g_ui.current_tab);
+    bool primary = gui_btn_is_primary((int)dis->CtlID);
+    bool danger = gui_btn_is_danger((int)dis->CtlID);
+
+    /* Clear to parent background so rounded corners blend properly */
+    {
+        HWND btn_parent = GetParent(dis->hwndItem);
+        HBRUSH bg = (btn_parent == g_ui.mod_preview_panel) ? g_brush_card
+                  : (is_tab ? g_brush_surface : g_brush_bg);
+        FillRect(dis->hDC, &dis->rcItem, bg);
+    }
 
     COLORREF fill;
-    COLORREF border = CLR_ORANGE;
+    COLORREF border;
     COLORREF text;
 
-    if (disabled) {
-        fill = CLR_PANEL;
-        border = CLR_BORDER;
-        text = CLR_MUTED;
-    } else if (tab_active) {
+    if (is_tab) {
         fill = CLR_SURFACE;
-        border = CLR_ORANGE;
-        text = CLR_ORANGE;
-    } else if (is_tab) {
+        border = CLR_SURFACE;
+        text = tab_active ? CLR_TAB_ACTIVE : CLR_MUTED;
+    } else if (disabled) {
         fill = CLR_PANEL;
-        border = CLR_BORDER;
-        text = CLR_TEXT;
+        border = CLR_BORDER_SOFT;
+        text = CLR_MUTED;
     } else if (primary) {
-        fill = pressed ? CLR_ORANGE_DIM : CLR_ORANGE;
-        text = RGB(12, 12, 12);
+        fill = pressed ? CLR_ACCENT_DIM : CLR_ACCENT;
+        border = fill;
+        text = CLR_PRIMARY_TXT;
+    } else if (danger) {
+        fill = pressed ? CLR_BAD_DIM : CLR_PANEL;
+        border = CLR_BAD;
+        text = pressed ? CLR_PRIMARY_TXT : CLR_BAD;
     } else if (pressed) {
-        fill = CLR_ORANGE_DIM;
+        fill = CLR_HOVER;
+        border = CLR_BORDER;
         text = CLR_TEXT;
     } else {
         fill = CLR_PANEL;
-        text = CLR_ORANGE_GLOW;
+        border = CLR_BORDER;
+        text = CLR_TEXT;
     }
 
-    HBRUSH fill_br = CreateSolidBrush(fill);
-    FillRect(dis->hDC, &dis->rcItem, fill_br);
-    DeleteObject(fill_br);
-
-    HPEN pen = CreatePen(PS_SOLID, primary ? 2 : 1, border);
-    HPEN old_pen = SelectObject(dis->hDC, pen);
-    HBRUSH old_br = (HBRUSH)SelectObject(dis->hDC, GetStockObject(NULL_BRUSH));
-    RoundRect(
-        dis->hDC,
-        dis->rcItem.left + 1,
-        dis->rcItem.top + 1,
-        dis->rcItem.right - 1,
-        dis->rcItem.bottom - 1,
-        10,
-        10);
-    SelectObject(dis->hDC, old_br);
-    SelectObject(dis->hDC, old_pen);
-    DeleteObject(pen);
+    RECT btn_rc = dis->rcItem;
+    if (!is_tab) {
+        InflateRect(&btn_rc, -1, -1);
+        gui_fill_round_rect(dis->hDC, btn_rc, BTN_RADIUS, fill, border);
+    }
 
     char text_buf[96];
     GetWindowTextA(dis->hwndItem, text_buf, sizeof(text_buf));
     SetBkMode(dis->hDC, TRANSPARENT);
     SetTextColor(dis->hDC, text);
 
-    int btn_w = dis->rcItem.right - dis->rcItem.left;
-    HFONT use_font = (btn_w < 118 || is_tab) ? g_font_btn : g_font;
-    SelectObject(dis->hDC, use_font);
+    HFONT use_font = is_tab ? g_font_btn : (primary ? g_font_bold : g_font_btn);
+    HFONT old_font = (HFONT)SelectObject(dis->hDC, use_font);
 
     RECT text_rc = dis->rcItem;
-    InflateRect(&text_rc, -6, 0);
+    if (is_tab) {
+        InflateRect(&text_rc, -4, 0);
+        text_rc.bottom -= 4;
+    } else {
+        InflateRect(&text_rc, -8, 0);
+    }
     DrawTextA(dis->hDC, text_buf, -1, &text_rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+
+    if (is_tab && tab_active) {
+        HPEN pen = CreatePen(PS_SOLID, 2, CLR_ACCENT);
+        HPEN old_pen = (HPEN)SelectObject(dis->hDC, pen);
+        int y = dis->rcItem.bottom - 3;
+        int inset = 12;
+        MoveToEx(dis->hDC, dis->rcItem.left + inset, y, NULL);
+        LineTo(dis->hDC, dis->rcItem.right - inset, y);
+        SelectObject(dis->hDC, old_pen);
+        DeleteObject(pen);
+    }
+
+    SelectObject(dis->hDC, old_font);
 }
 
 static void gui_theme_control(HWND ctrl)
@@ -2615,6 +3693,42 @@ static HWND gui_create_tab_page(HWND main_hwnd, int x, int y, int w, int h)
     return page;
 }
 
+/* WndProc for the mod preview panel — fills CLR_CARD so static labels match. */
+static LRESULT CALLBACK preview_panel_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
+{
+    switch (msg) {
+    case WM_ERASEBKGND: {
+        RECT rc;
+        GetClientRect(hwnd, &rc);
+        FillRect((HDC)wparam, &rc, g_brush_card);
+        return 1;
+    }
+    case WM_CTLCOLORSTATIC: {
+        HDC dc = (HDC)wparam;
+        HWND ctrl = (HWND)lparam;
+        SetBkMode(dc, OPAQUE);
+        SetBkColor(dc, CLR_CARD);
+        if (ctrl == g_ui.mod_preview_title_lbl) {
+            SetTextColor(dc, CLR_TEXT);
+        } else {
+            SetTextColor(dc, CLR_MUTED);
+        }
+        return (LRESULT)g_brush_card;
+    }
+    case WM_CTLCOLORBTN:
+        return (LRESULT)g_brush_card;
+    case WM_DRAWITEM:
+        return SendMessageA(GetParent(hwnd), WM_DRAWITEM, wparam, lparam);
+    case WM_COMMAND:
+        return SendMessageA(GetParent(hwnd), WM_COMMAND, wparam, lparam);
+    case WM_NOTIFY:
+        return SendMessageA(GetParent(hwnd), WM_NOTIFY, wparam, lparam);
+    default:
+        break;
+    }
+    return DefWindowProcA(hwnd, msg, wparam, lparam);
+}
+
 static LRESULT CALLBACK tab_subpanel_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 {
     HWND tab_page = GetParent(hwnd);
@@ -2638,6 +3752,8 @@ static LRESULT CALLBACK tab_subpanel_proc(HWND hwnd, UINT msg, WPARAM wparam, LP
         return SendMessageA(tab_page, WM_COMMAND, wparam, lparam);
     case WM_NOTIFY:
         return SendMessageA(tab_page, WM_NOTIFY, wparam, lparam);
+    case WM_HSCROLL:
+        return SendMessageA(tab_page, WM_HSCROLL, wparam, lparam);
     default:
         break;
     }
@@ -2751,6 +3867,14 @@ static LRESULT CALLBACK tab_page_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM
         return SendMessageA(GetParent(hwnd), WM_COMMAND, wparam, lparam);
     case WM_NOTIFY:
         return SendMessageA(GetParent(hwnd), WM_NOTIFY, wparam, lparam);
+    case WM_HSCROLL: {
+        /* Trackbar (config slider) sends WM_HSCROLL to its parent */
+        HWND ctrl = (HWND)lparam;
+        if (ctrl && ctrl == g_ui.cfg_slider) {
+            gui_cfg_on_slider_pos();
+        }
+        return 0;
+    }
     default:
         break;
     }
@@ -2767,11 +3891,15 @@ static void gui_create_controls(HWND hwnd)
     g_ui.hint_label = NULL;
     g_ui.mod_list_filling = false;
 
-    g_font = CreateFontA(-15, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI");
-    g_font_bold = CreateFontA(-15, 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI Semibold");
-    g_font_title = CreateFontA(-22, 0, 0, 0, FW_BOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI");
-    g_font_mono = CreateFontA(-14, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, FIXED_PITCH | FF_MODERN, "Consolas");
-    g_font_btn = CreateFontA(-13, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI");
+    g_font = CreateFontA(-14, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI");
+    g_font_bold = CreateFontA(-14, 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI Semibold");
+    g_font_title = CreateFontA(-20, 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI Semibold");
+    g_font_status = CreateFontA(-28, 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI Semibold");
+    g_font_mono = CreateFontA(-13, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, FIXED_PITCH | FF_MODERN, "Cascadia Mono");
+    if (!g_font_mono) {
+        g_font_mono = CreateFontA(-13, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, FIXED_PITCH | FF_MODERN, "Consolas");
+    }
+    g_font_btn = CreateFontA(-13, 0, 0, 0, FW_MEDIUM, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_SWISS, "Segoe UI");
     g_brush_bg = CreateSolidBrush(CLR_BG);
     g_brush_surface = CreateSolidBrush(CLR_SURFACE);
     g_brush_card = CreateSolidBrush(CLR_CARD);
@@ -2801,15 +3929,16 @@ static void gui_create_controls(HWND hwnd)
     g_ui.btn_start = gui_make_btn(hwnd, "Start Server", 160, 50, 118, BTN_H, IDC_START);
     g_ui.btn_stop = gui_make_btn(hwnd, "Stop Server", 288, 50, 118, BTN_H, IDC_STOP);
     g_ui.btn_open_folder = gui_make_btn(hwnd, "Open Folder", 416, 50, 112, BTN_H, IDC_OPENFOLDER);
-    g_ui.btn_settings = gui_make_btn(hwnd, "Settings", 538, 50, 100, BTN_H, IDC_EDITCONFIG);
+    g_ui.btn_settings = gui_make_btn(hwnd, "Configs", 538, 50, 100, BTN_H, IDC_EDITCONFIG);
 
     static const char *tab_labels[] = {
         "Dashboard",
-        "Steam Workshop",
+        "Workshop",
         "Server Settings",
+        "Configs",
         "Activity Log",
     };
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 5; i++) {
         g_ui.tab_btns[i] = gui_make_btn(hwnd, tab_labels[i], 12, 88, 220, 34, IDC_TAB_DASH + i);
     }
 
@@ -2829,69 +3958,67 @@ static void gui_create_controls(HWND hwnd)
 
     g_ui.dash_panel = gui_create_subpanel(page, pw, ph);
     g_ui.work_panel = gui_create_subpanel(page, pw, ph);
+    g_ui.configs_panel = gui_create_subpanel(page, pw, ph);
     g_ui.log_panel = gui_create_subpanel(page, pw, ph);
     ShowWindow(g_ui.work_panel, SW_HIDE);
+    ShowWindow(g_ui.configs_panel, SW_HIDE);
     ShowWindow(g_ui.log_panel, SW_HIDE);
 
     HWND dash = g_ui.dash_panel;
     HWND work = g_ui.work_panel;
+    HWND cfgp = g_ui.configs_panel;
     HWND logp = g_ui.log_panel;
 
-    track_dash(gui_make_section_hdr(dash, "SERVER STATUS", ox, oy, 240, 22));
-    g_ui.stats[0] = gui_make_label(dash, "Server: —", ox, oy + 28, content_w, 22, false);
-    g_ui.stats[1] = gui_make_label(dash, "Players: —", ox, oy + 54, content_w, 22, false);
-    g_ui.stats[2] = gui_make_label(dash, "Mods: —", ox, oy + 80, content_w, 22, false);
-    g_ui.stats[3] = gui_make_label(dash, "Loot: —", ox, oy + 106, content_w, 22, false);
-    g_ui.stats[4] = gui_make_label(dash, "Hostname: —", ox, oy + 132, content_w, 22, false);
+    /* Dashboard: big status word */
+    g_ui.stats[0] = gui_make_label(dash, "OFFLINE", ox, oy, content_w, 38, false);
+    SendMessageA(g_ui.stats[0], WM_SETFONT, (WPARAM)g_font_status, TRUE);
     track_dash(g_ui.stats[0]);
+
+    /* Left column: metrics (stats 1-4) */
+    g_ui.stats[1] = gui_make_label(dash, "Players: —", ox, oy + 46, content_w / 2, 20, false);
+    g_ui.stats[2] = gui_make_label(dash, "Mods: —", ox, oy + 68, content_w / 2, 20, false);
+    g_ui.stats[3] = gui_make_label(dash, "Loot: —", ox, oy + 90, content_w / 2, 20, false);
+    g_ui.stats[4] = gui_make_label(dash, "Hostname: —", ox, oy + 112, content_w / 2, 20, false);
     track_dash(g_ui.stats[1]);
     track_dash(g_ui.stats[2]);
     track_dash(g_ui.stats[3]);
     track_dash(g_ui.stats[4]);
 
-    track_dash(gui_make_section_hdr(dash, "CONNECT", ox, oy + 168, 240, 22));
-    g_ui.stats[5] = gui_make_label(dash, "Local:  —", ox, oy + 194, content_w - 80, 22, false);
+    /* Right column: Connect section header + IPs */
+    track_dash(gui_make_section_hdr(dash, "Connect", ox + content_w / 2 + 16, oy + 46, 200, 18));
+    g_ui.stats[5] = gui_make_label(dash, "Local:  —", ox + content_w / 2 + 16, oy + 68, content_w / 2 - 80, 18, false);
     track_dash(g_ui.stats[5]);
-    track_dash(gui_make_btn(dash, "Copy", ox + content_w - 64, oy + 190, 64, 26, IDC_COPY_LOCAL));
-    g_ui.stats[6] = gui_make_label(dash, "LAN:    —", ox, oy + 222, content_w - 80, 22, false);
+    track_dash(gui_make_btn(dash, "Copy", ox + content_w - 64, oy + 65, 60, 24, IDC_COPY_LOCAL));
+    g_ui.stats[6] = gui_make_label(dash, "LAN:    —", ox + content_w / 2 + 16, oy + 90, content_w / 2 - 80, 18, false);
     track_dash(g_ui.stats[6]);
-    track_dash(gui_make_btn(dash, "Copy", ox + content_w - 64, oy + 218, 64, 28, IDC_COPY_LAN));
-    g_ui.stats[7] = gui_make_label(dash, "Public: —", ox, oy + 250, content_w - 80, 22, false);
+    track_dash(gui_make_btn(dash, "Copy", ox + content_w - 64, oy + 87, 60, 24, IDC_COPY_LAN));
+    g_ui.stats[7] = gui_make_label(dash, "Public: —", ox + content_w / 2 + 16, oy + 112, content_w / 2 - 80, 18, false);
     track_dash(g_ui.stats[7]);
-    track_dash(gui_make_btn(dash, "Copy", ox + content_w - 64, oy + 246, 64, 28, IDC_COPY_PUBLIC));
+    track_dash(gui_make_btn(dash, "Copy", ox + content_w - 64, oy + 109, 60, 24, IDC_COPY_PUBLIC));
 
-    track_dash(gui_make_btn(dash, "Reset World Storage", ox, oy + 290, 160, 28, IDC_RESET_WORLD));
-    track_dash(gui_make_btn(dash, "How to Join", ox + 172, oy + 290, 120, 28, IDC_JOIN_HELP));
-    track_dash(gui_make_btn(dash, "Play Local", ox + 300, oy + 290, 100, 28, IDC_PLAY_LOCAL));
+    /* Action buttons row: Play Local (primary) | Reset World | How to Join */
+    track_dash(gui_make_btn(dash, "Play Local (PLAY_LOCAL.bat)", ox, oy + 148, 220, 32, IDC_PLAY_LOCAL));
+    track_dash(gui_make_btn(dash, "Reset World Storage", ox + 230, oy + 148, 154, 32, IDC_RESET_WORLD));
+    track_dash(gui_make_btn(dash, "How to Join", ox + 394, oy + 148, 110, 32, IDC_JOIN_HELP));
 
+    /* One-line hint */
     g_ui.hint_label = gui_make_hint_label(
         dash,
-        "Do NOT use the DayZ Launcher LAN or Direct Connect tabs. Click Play Local or run PLAY_LOCAL.bat.",
+        "Use Play Local (PLAY_LOCAL.bat) — NOT Launcher Direct Connect with heavy mod lists.",
         ox,
-        oy + 324,
+        oy + 188,
         content_w,
-        DASH_HINT_H);
+        20);
     track_dash(g_ui.hint_label);
 
-    track_work(g_ui.work_hint = gui_make_label(
-        work,
-        "Check = on/off server. Ctrl+click rows to multi-select. Double-click a row to link. "
-        "Use Browse & Add to search Steam or import from your library.",
-        ox,
-        oy,
-        content_w,
-        32,
-        false));
-    track_work(g_ui.work_id_label = gui_make_label(work, "Workshop ID or URL:", ox, oy + 40, content_w, 20, false));
+    /* Workshop toolbar: Browse & Add | ID edit | Add | Link All Missing */
+    track_work(gui_make_btn(work, "Browse && Add", ox, oy, 124, BTN_H, IDC_MOD_WORKSHOP));
     g_ui.mod_id_edit = CreateWindowExA(
         0,
         "EDIT",
         "",
         WS_CHILD | WS_VISIBLE | WS_BORDER | ES_AUTOHSCROLL,
-        ox,
-        oy + 64,
-        content_w - 106,
-        28,
+        ox + 134, oy, content_w - 134 - 76 - BTN_GAP - 148 - BTN_GAP, BTN_H,
         work,
         (HMENU)IDC_MOD_ID,
         NULL,
@@ -2899,24 +4026,39 @@ static void gui_create_controls(HWND hwnd)
     SendMessageA(g_ui.mod_id_edit, WM_SETFONT, (WPARAM)g_font, TRUE);
     gui_theme_control(g_ui.mod_id_edit);
     track_work(g_ui.mod_id_edit);
-    track_work(gui_make_btn(work, "Add Mod", ox + content_w - 106, oy + 64, 96, BTN_H, IDC_MOD_ADD));
-    track_work(gui_make_btn(work, "Link Selected", ox, oy + 108, 112, BTN_H, IDC_MOD_SYNC));
-    track_work(gui_make_btn(work, "Link All Missing", ox + 122, oy + 108, 128, BTN_H, IDC_MOD_LINKALL));
-    track_work(gui_make_btn(work, "Browse && Add", ox + 260, oy + 108, 120, BTN_H, IDC_MOD_WORKSHOP));
-    track_work(gui_make_btn(work, "Remove Selected", ox, oy + 150, 128, BTN_H, IDC_MOD_REMOVE));
-    track_work(gui_make_btn(work, "Open in Steam", ox + 138, oy + 150, 130, BTN_H, IDC_MOD_OPEN));
-    track_work(gui_make_btn(work, "Refresh List", ox + 296, oy + 150, 108, BTN_H, IDC_MOD_APPLY));
-    track_work(gui_make_btn(work, "Save Mod Preset", ox, oy + 192, 132, BTN_H, IDC_MOD_PRESET_SAVE));
-    track_work(gui_make_btn(work, "Load Mod Preset", ox + 142, oy + 192, 132, BTN_H, IDC_MOD_PRESET_LOAD));
+    track_work(gui_make_btn(work, "Add", ox + content_w - 148 - BTN_GAP - 76, oy, 76, BTN_H, IDC_MOD_ADD));
+    track_work(gui_make_btn(work, "Link All Missing", ox + content_w - 148, oy, 148, BTN_H, IDC_MOD_LINKALL));
 
+    /* Second thin row: preset buttons (demoted) */
+    track_work(gui_make_btn(work, "Save Preset", ox, oy + BTN_H + 8, 130, 24, IDC_MOD_PRESET_SAVE));
+    track_work(gui_make_btn(work, "Load Preset", ox + 140, oy + BTN_H + 8, 130, 24, IDC_MOD_PRESET_LOAD));
+
+    /* These old buttons go off-screen; moved to preview pane */
+    track_work(g_ui.work_id_label = gui_make_label(work, "", -9999, -9999, 10, 10, false));
+    track_work(gui_make_btn(work, "Link Selected", -9999, -9999, 112, BTN_H, IDC_MOD_SYNC));
+    track_work(gui_make_btn(work, "Remove Selected", -9999, -9999, 128, BTN_H, IDC_MOD_REMOVE));
+    track_work(gui_make_btn(work, "Open in Steam", -9999, -9999, 130, BTN_H, IDC_MOD_OPEN));
+    track_work(gui_make_btn(work, "Refresh", -9999, -9999, 108, BTN_H, IDC_MOD_APPLY));
+
+    /* Compact hint */
+    track_work(g_ui.work_hint = gui_make_label(
+        work,
+        "Check = enabled. Double-click = link. Select row to see preview.",
+        ox,
+        oy + BTN_H + 8 + 24 + 6,
+        content_w,
+        18,
+        false));
+
+    /* Mod list — 3 columns */
     g_ui.mod_list = CreateWindowExA(
         0,
         WC_LISTVIEWA,
         "",
         WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SHOWSELALWAYS,
         ox,
-        oy + 198,
-        content_w,
+        oy + BTN_H + 8 + 24 + 6 + 22,
+        content_w - 276,
         180,
         work,
         (HMENU)IDC_MOD_LIST,
@@ -2928,24 +4070,224 @@ static void gui_create_controls(HWND hwnd)
     gui_apply_dark_listview(g_ui.mod_list);
     track_work(g_ui.mod_list);
 
-    LVCOLUMNA col;
-    ZeroMemory(&col, sizeof(col));
-    col.mask = LVCF_TEXT | LVCF_WIDTH;
-    col.pszText = "Mod";
-    col.cx = 180;
-    ListView_InsertColumn(g_ui.mod_list, 0, &col);
-    col.pszText = "Workshop ID";
-    col.cx = 110;
-    ListView_InsertColumn(g_ui.mod_list, 1, &col);
-    col.pszText = "Description";
-    col.cx = 300;
-    ListView_InsertColumn(g_ui.mod_list, 2, &col);
-    col.pszText = "Status";
-    col.cx = 80;
-    ListView_InsertColumn(g_ui.mod_list, 3, &col);
-    col.pszText = "Type";
-    col.cx = 72;
-    ListView_InsertColumn(g_ui.mod_list, 4, &col);
+    {
+        LVCOLUMNA col;
+        ZeroMemory(&col, sizeof(col));
+        col.mask = LVCF_TEXT | LVCF_WIDTH;
+        col.pszText = "Mod";
+        col.cx = 200;
+        ListView_InsertColumn(g_ui.mod_list, 0, &col);
+        col.pszText = "Status";
+        col.cx = 80;
+        ListView_InsertColumn(g_ui.mod_list, 1, &col);
+        col.pszText = "Type";
+        col.cx = 80;
+        ListView_InsertColumn(g_ui.mod_list, 2, &col);
+    }
+
+    /* Preview pane (right of list) — uses preview_panel_proc for CLR_CARD bg */
+    {
+        static bool prev_panel_registered = false;
+        if (!prev_panel_registered) {
+            WNDCLASSA wc_prev;
+            ZeroMemory(&wc_prev, sizeof(wc_prev));
+            wc_prev.lpfnWndProc = preview_panel_proc;
+            wc_prev.hInstance = GetModuleHandle(NULL);
+            wc_prev.lpszClassName = "DayZPreviewPanel";
+            wc_prev.hbrBackground = NULL;
+            RegisterClassA(&wc_prev);
+            prev_panel_registered = true;
+        }
+    }
+    g_ui.mod_preview_panel = CreateWindowExA(
+        WS_EX_CLIENTEDGE,
+        "DayZPreviewPanel",
+        "",
+        WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN,
+        ox + content_w - 264,
+        oy + BTN_H + 8 + 24 + 6 + 22,
+        264,
+        200,
+        work,
+        NULL,
+        GetModuleHandle(NULL),
+        NULL);
+    HWND prev = g_ui.mod_preview_panel;
+    g_ui.mod_preview_bmp_ctrl = CreateWindowExA(
+        0,
+        "STATIC",
+        "",
+        WS_CHILD | WS_VISIBLE | SS_BITMAP | SS_CENTERIMAGE,
+        8, 8, 248, 156,
+        prev,
+        NULL, NULL, NULL);
+    ShowWindow(g_ui.mod_preview_bmp_ctrl, SW_HIDE);
+    g_ui.mod_preview_title_lbl = CreateWindowExA(
+        0,
+        "STATIC",
+        "Select a mod to preview",
+        WS_CHILD | WS_VISIBLE | SS_LEFT | SS_ENDELLIPSIS | SS_NOPREFIX,
+        8, 8, 248, 20,
+        prev,
+        NULL, NULL, NULL);
+    SendMessageA(g_ui.mod_preview_title_lbl, WM_SETFONT, (WPARAM)g_font_bold, TRUE);
+    g_ui.mod_preview_desc_lbl = CreateWindowExA(
+        0,
+        "STATIC",
+        "",
+        WS_CHILD | WS_VISIBLE | SS_LEFT | SS_NOPREFIX | SS_WORDBREAK,
+        8, 30, 248, 60,
+        prev,
+        NULL, NULL, NULL);
+    SendMessageA(g_ui.mod_preview_desc_lbl, WM_SETFONT, (WPARAM)g_font, TRUE);
+    gui_make_btn(prev, "Link", 8, 100, 248, BTN_H, IDC_MOD_PREV_LINK);
+    gui_make_btn(prev, "Open in Steam", 8, 100 + BTN_H + 6, 248, BTN_H, IDC_MOD_PREV_OPEN);
+    gui_make_btn(prev, "Remove", 8, 100 + (BTN_H + 6) * 2, 248, BTN_H, IDC_MOD_PREV_REMOVE);
+    g_ui.mod_preview_bmp = NULL;
+
+    track_cfg(g_ui.cfg_hint = gui_make_label(
+        cfgp,
+        "",
+        -9999,
+        -9999,
+        10,
+        10,
+        false));
+    track_cfg(gui_make_btn(cfgp, "Save", ox, oy, 88, BTN_H, IDC_CFG_SAVE));
+    track_cfg(gui_make_btn(cfgp, "Reload", ox + 98, oy, 88, BTN_H, IDC_CFG_RELOAD));
+    track_cfg(gui_make_btn(cfgp, "Deploy to Server", ox + 196, oy, 140, BTN_H, IDC_CFG_DEPLOY));
+    track_cfg(gui_make_btn(cfgp, "Open Folder", ox + 346, oy, 110, BTN_H, IDC_CFG_OPEN));
+
+    g_ui.cfg_path = gui_make_label(cfgp, "Select a file...", ox, oy + BTN_H + 6, content_w, 18, false);
+    track_cfg(g_ui.cfg_path);
+
+    int cfg_tree_y = oy + BTN_H + 6 + 22;
+    g_ui.cfg_tree = CreateWindowExA(
+        WS_EX_CLIENTEDGE,
+        WC_TREEVIEWA,
+        "",
+        WS_CHILD | WS_VISIBLE | TVS_HASLINES | TVS_LINESATROOT | TVS_HASBUTTONS | TVS_SHOWSELALWAYS,
+        ox,
+        cfg_tree_y,
+        220,
+        260,
+        cfgp,
+        (HMENU)IDC_CFG_TREE,
+        NULL,
+        NULL);
+    SendMessageA(g_ui.cfg_tree, WM_SETFONT, (WPARAM)g_font, TRUE);
+    gui_theme_control(g_ui.cfg_tree);
+    TreeView_SetBkColor(g_ui.cfg_tree, CLR_CARD);
+    TreeView_SetTextColor(g_ui.cfg_tree, CLR_TEXT);
+    track_cfg(g_ui.cfg_tree);
+
+    /* Filter edit above list */
+    g_ui.cfg_filter = CreateWindowExA(
+        WS_EX_CLIENTEDGE,
+        "EDIT",
+        "",
+        WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL,
+        ox + 234,
+        cfg_tree_y,
+        content_w - 234,
+        26,
+        cfgp,
+        (HMENU)IDC_CFG_FILTER,
+        NULL,
+        NULL);
+    SendMessageA(g_ui.cfg_filter, WM_SETFONT, (WPARAM)g_font, TRUE);
+    gui_theme_control(g_ui.cfg_filter);
+    SendMessageA(g_ui.cfg_filter, EM_SETCUEBANNER, TRUE, (LPARAM)L"Filter options...");
+    track_cfg(g_ui.cfg_filter);
+
+    g_ui.cfg_list = CreateWindowExA(
+        WS_EX_CLIENTEDGE,
+        WC_LISTVIEWA,
+        "",
+        WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS,
+        ox + 234,
+        cfg_tree_y + 32,
+        content_w - 234,
+        220,
+        cfgp,
+        (HMENU)IDC_CFG_LIST,
+        NULL,
+        NULL);
+    ListView_SetExtendedListViewStyle(
+        g_ui.cfg_list,
+        LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER | LVS_EX_LABELTIP);
+    SendMessageA(g_ui.cfg_list, WM_SETFONT, (WPARAM)g_font, TRUE);
+    gui_theme_control(g_ui.cfg_list);
+    gui_apply_dark_listview(g_ui.cfg_list);
+    track_cfg(g_ui.cfg_list);
+
+    {
+        LVCOLUMNA col;
+        ZeroMemory(&col, sizeof(col));
+        col.mask = LVCF_TEXT | LVCF_WIDTH;
+        col.pszText = "Setting";
+        col.cx = 340;
+        ListView_InsertColumn(g_ui.cfg_list, 0, &col);
+        col.pszText = "Value";
+        col.cx = 180;
+        ListView_InsertColumn(g_ui.cfg_list, 1, &col);
+    }
+
+    /* Editor card: label, slider, value edit, apply */
+    g_ui.cfg_sel_label = gui_make_label(cfgp, "Select an option above", ox + 234, cfg_tree_y + 32 + 220 + 8, content_w - 234, 18, false);
+    track_cfg(g_ui.cfg_sel_label);
+
+    /* Min/max labels flanking slider */
+    g_ui.cfg_min_lbl = gui_make_label(cfgp, "0", ox + 234, cfg_tree_y + 32 + 220 + 8 + 22, 48, 20, false);
+    track_cfg(g_ui.cfg_min_lbl);
+
+    g_ui.cfg_slider = CreateWindowExA(
+        0,
+        TRACKBAR_CLASSA,
+        "",
+        WS_CHILD | TBS_HORZ | TBS_NOTICKS | TBS_BOTH,
+        ox + 234 + 52,
+        cfg_tree_y + 32 + 220 + 8 + 18,
+        content_w - 234 - 104,
+        28,
+        cfgp,
+        (HMENU)IDC_CFG_SLIDER,
+        NULL,
+        NULL);
+    SendMessageA(g_ui.cfg_slider, TBM_SETRANGEMIN, FALSE, 0);
+    SendMessageA(g_ui.cfg_slider, TBM_SETRANGEMAX, TRUE, 100);
+    ShowWindow(g_ui.cfg_slider, SW_HIDE);
+    track_cfg(g_ui.cfg_slider);
+
+    g_ui.cfg_max_lbl = gui_make_label(cfgp, "100", ox + content_w - 48, cfg_tree_y + 32 + 220 + 8 + 22, 48, 20, false);
+    track_cfg(g_ui.cfg_max_lbl);
+
+    g_ui.cfg_value_edit = CreateWindowExA(
+        WS_EX_CLIENTEDGE,
+        "EDIT",
+        "",
+        WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL,
+        ox + 234,
+        cfg_tree_y + 32 + 220 + 8 + 22 + 28 + 6,
+        content_w - 234 - 100,
+        30,
+        cfgp,
+        (HMENU)IDC_CFG_VALUE,
+        NULL,
+        NULL);
+    SendMessageA(g_ui.cfg_value_edit, WM_SETFONT, (WPARAM)g_font, TRUE);
+    gui_theme_control(g_ui.cfg_value_edit);
+    EnableWindow(g_ui.cfg_value_edit, FALSE);
+    track_cfg(g_ui.cfg_value_edit);
+
+    g_ui.cfg_apply_btn = gui_make_btn(cfgp, "Apply", ox + content_w - 88, cfg_tree_y + 32 + 220 + 8 + 22 + 28 + 6, 88, 30, IDC_CFG_APPLY);
+    EnableWindow(g_ui.cfg_apply_btn, FALSE);
+    track_cfg(g_ui.cfg_apply_btn);
+
+    g_ui.cfg_sel_index = -1;
+    g_ui.cfg_sel_rel[0] = '\\0';
+    memset(&g_ui.cfg_browser, 0, sizeof(g_ui.cfg_browser));
+    memset(&g_ui.cfg_options, 0, sizeof(g_ui.cfg_options));
 
     g_ui.log_title = gui_make_label(logp, "Activity Log", PAD, PAD + 4, 200, 22, true);
     g_ui.log_clear_btn = gui_make_btn(logp, "Clear", pw - PAD - 88, PAD, 88, 28, IDC_LOG_CLEAR);
@@ -2999,118 +4341,119 @@ static void gui_create_controls(HWND hwnd)
     HWND set_page = g_ui.settings_panel;
     int sy = 0;
     int lx = 16;
-    int lw = 125;
+    int lw = 130;
     int ex = lx + lw + 6;
-    int lx2 = lx + 384;
-    int ex2 = lx2 + 110;
-    int lx3 = lx + 594;
-    int ex3 = lx3 + 70;
-    const int row = 28;
-    const int hdr = 24;
-    const int gap = 10;
+    int lx2 = lx + 356;
+    int ex2 = lx2 + 115;
+    int lx3 = lx + 570;
+    int ex3 = lx3 + 72;
+    const int row = 36;        /* taller rows */
+    const int edit_h = 28;     /* taller edits */
+    const int hdr = 26;
+    const int gap = 12;
 
-    track_set(gui_make_section_hdr(set_page, "GENERAL", lx, sy, 200, 22));
+    track_set(gui_make_section_hdr(set_page, "General", lx, sy, 200, 22));
     sy += hdr;
     track_set(gui_make_label(set_page, "Hostname:", lx, sy, lw, 22, false));
-    g_ui.set.hostname = gui_make_edit(set_page, ex, sy - 2, 240, 24, IDC_SET_HOSTNAME);
+    g_ui.set.hostname = gui_make_edit(set_page, ex, sy - 2, 240, edit_h, IDC_SET_HOSTNAME);
     track_set(g_ui.set.hostname);
     track_set(gui_make_label(set_page, "Max players:", lx2, sy, 100, 22, false));
-    g_ui.set.max_players = gui_make_edit(set_page, ex2, sy - 2, 60, 24, IDC_SET_MAXPLAYERS);
+    g_ui.set.max_players = gui_make_edit(set_page, ex2, sy - 2, 70, edit_h, IDC_SET_MAXPLAYERS);
     track_set(g_ui.set.max_players);
     sy += row;
     track_set(gui_make_label(set_page, "Password:", lx, sy, lw, 22, false));
-    g_ui.set.password = gui_make_edit(set_page, ex, sy - 2, 240, 24, IDC_SET_PASSWORD);
+    g_ui.set.password = gui_make_edit(set_page, ex, sy - 2, 240, edit_h, IDC_SET_PASSWORD);
     track_set(g_ui.set.password);
     track_set(gui_make_label(set_page, "Admin password:", lx2, sy, 110, 22, false));
-    g_ui.set.admin_password = gui_make_edit(set_page, ex2, sy - 2, 180, 24, IDC_SET_ADMIN);
+    g_ui.set.admin_password = gui_make_edit(set_page, ex2, sy - 2, 200, edit_h, IDC_SET_ADMIN);
     track_set(g_ui.set.admin_password);
     sy += row + gap;
 
-    track_set(gui_make_section_hdr(set_page, "NETWORK", lx, sy, 200, 22));
+    track_set(gui_make_section_hdr(set_page, "Network", lx, sy, 200, 22));
     sy += hdr;
     track_set(gui_make_label(set_page, "Game port:", lx, sy, lw, 22, false));
-    g_ui.set.port = gui_make_edit(set_page, ex, sy - 2, 80, 24, IDC_SET_PORT);
+    g_ui.set.port = gui_make_edit(set_page, ex, sy - 2, 90, edit_h, IDC_SET_PORT);
     track_set(g_ui.set.port);
     track_set(gui_make_label(set_page, "Query port:", lx2, sy, 100, 22, false));
-    g_ui.set.query_port = gui_make_edit(set_page, ex2, sy - 2, 80, 24, IDC_SET_QUERY);
+    g_ui.set.query_port = gui_make_edit(set_page, ex2, sy - 2, 90, edit_h, IDC_SET_QUERY);
     track_set(g_ui.set.query_port);
     track_set(gui_make_label(set_page, "CPU cores:", lx3, sy, 80, 22, false));
-    g_ui.set.cpu_count = gui_make_edit(set_page, ex3, sy - 2, 60, 24, IDC_SET_CPU);
+    g_ui.set.cpu_count = gui_make_edit(set_page, ex3, sy - 2, 70, edit_h, IDC_SET_CPU);
     track_set(g_ui.set.cpu_count);
     sy += row + gap;
 
-    track_set(gui_make_section_hdr(set_page, "LOOT & ECONOMY", lx, sy, 240, 22));
+    track_set(gui_make_section_hdr(set_page, "Loot & economy", lx, sy, 240, 22));
     sy += hdr;
     track_set(gui_make_label(set_page, "Loot multiplier:", lx, sy, lw, 22, false));
-    g_ui.set.loot_mult = gui_make_edit(set_page, ex, sy - 2, 80, 24, IDC_SET_LOOT);
+    g_ui.set.loot_mult = gui_make_edit(set_page, ex, sy - 2, 90, edit_h, IDC_SET_LOOT);
     track_set(g_ui.set.loot_mult);
-    track_set(gui_make_label(set_page, "Cleanup default:", lx2, sy, 110, 22, false));
-    g_ui.set.cleanup_default = gui_make_edit(set_page, ex2, sy - 2, 60, 24, IDC_SET_CLEANUP_DEF);
+    track_set(gui_make_label(set_page, "Cleanup (sec):", lx2, sy, 110, 22, false));
+    g_ui.set.cleanup_default = gui_make_edit(set_page, ex2, sy - 2, 80, edit_h, IDC_SET_CLEANUP_DEF);
     track_set(g_ui.set.cleanup_default);
     track_set(gui_make_label(set_page, "Body lifetime:", lx3, sy, 90, 22, false));
-    g_ui.set.cleanup_dead_player = gui_make_edit(set_page, ex3, sy - 2, 80, 24, IDC_SET_CLEANUP_BODY);
+    g_ui.set.cleanup_dead_player = gui_make_edit(set_page, ex3, sy - 2, 90, edit_h, IDC_SET_CLEANUP_BODY);
     track_set(g_ui.set.cleanup_dead_player);
     g_ui.set.cleanup_limit = NULL;
     sy += row;
     track_set(gui_make_btn(set_page, "Apply Loot to types.xml", lx, sy, 200, BTN_H, IDC_SET_LOOT_BTN));
     sy += row + gap;
 
-    track_set(gui_make_section_hdr(set_page, "TIME & MISSION", lx, sy, 240, 22));
+    track_set(gui_make_section_hdr(set_page, "Time & mission", lx, sy, 240, 22));
     sy += hdr;
-    track_set(gui_make_label(set_page, "Day acceleration:", lx, sy, lw, 22, false));
-    g_ui.set.day_accel = gui_make_edit(set_page, ex, sy - 2, 80, 24, IDC_SET_DAY_ACCEL);
+    track_set(gui_make_label(set_page, "Day accel:", lx, sy, lw, 22, false));
+    g_ui.set.day_accel = gui_make_edit(set_page, ex, sy - 2, 90, edit_h, IDC_SET_DAY_ACCEL);
     track_set(g_ui.set.day_accel);
-    track_set(gui_make_label(set_page, "Night acceleration:", lx2, sy, 120, 22, false));
-    g_ui.set.night_accel = gui_make_edit(set_page, ex2, sy - 2, 80, 24, IDC_SET_NIGHT_ACCEL);
+    track_set(gui_make_label(set_page, "Night accel:", lx2, sy, 100, 22, false));
+    g_ui.set.night_accel = gui_make_edit(set_page, ex2, sy - 2, 90, edit_h, IDC_SET_NIGHT_ACCEL);
     track_set(g_ui.set.night_accel);
+    track_set(gui_make_label(set_page, "Server time:", lx3, sy, 90, 22, false));
+    g_ui.set.server_time = gui_make_edit(set_page, ex3, sy - 2, 120, edit_h, IDC_SET_SERVER_TIME);
+    track_set(g_ui.set.server_time);
     sy += row;
     track_set(gui_make_label(set_page, "Mission template:", lx, sy, lw, 22, false));
-    g_ui.set.mission = gui_make_edit(set_page, ex, sy - 2, pw - ex - 16, 24, IDC_SET_MISSION);
+    g_ui.set.mission = gui_make_edit(set_page, ex, sy - 2, pw - ex - 16, edit_h, IDC_SET_MISSION);
     track_set(g_ui.set.mission);
-    sy += row;
-    track_set(gui_make_label(set_page, "Server time:", lx, sy, lw, 22, false));
-    g_ui.set.server_time = gui_make_edit(set_page, ex, sy - 2, 180, 24, IDC_SET_SERVER_TIME);
-    track_set(g_ui.set.server_time);
-    g_ui.set.chk_persistent = gui_make_check(set_page, "Persistent time", lx2, sy - 2, 160, 24, IDC_SET_CHK_PERSIST);
+    g_ui.set.chk_persistent = gui_make_check(set_page, "Persistent time", lx2, sy - 2 + (edit_h - 22) / 2, 160, 22, IDC_SET_CHK_PERSIST);
     track_set(g_ui.set.chk_persistent);
     sy += row + gap;
 
-    track_set(gui_make_section_hdr(set_page, "GAMEPLAY", lx, sy, 200, 22));
+    track_set(gui_make_section_hdr(set_page, "Gameplay", lx, sy, 200, 22));
     sy += hdr;
-    g_ui.set.chk_no3rd = gui_make_check(set_page, "Disable 3rd person", lx, sy, 170, 24, IDC_SET_CHK_3RD);
+    g_ui.set.chk_no3rd = gui_make_check(set_page, "Disable 3rd person", lx, sy, 180, 24, IDC_SET_CHK_3RD);
     track_set(g_ui.set.chk_no3rd);
-    g_ui.set.chk_nocross = gui_make_check(set_page, "Disable crosshair", lx + 180, sy, 170, 24, IDC_SET_CHK_CROSS);
+    g_ui.set.chk_nocross = gui_make_check(set_page, "Disable crosshair", lx + 190, sy, 180, 24, IDC_SET_CHK_CROSS);
     track_set(g_ui.set.chk_nocross);
-    g_ui.set.chk_novon = gui_make_check(set_page, "Disable VoN", lx + 360, sy, 140, 24, IDC_SET_CHK_VON);
+    g_ui.set.chk_novon = gui_make_check(set_page, "Disable VoN", lx + 380, sy, 150, 24, IDC_SET_CHK_VON);
     track_set(g_ui.set.chk_novon);
     sy += row;
-    g_ui.set.chk_nolight = gui_make_check(set_page, "Disable personal light", lx, sy, 190, 24, IDC_SET_CHK_LIGHT);
+    g_ui.set.chk_nolight = gui_make_check(set_page, "Disable personal light", lx, sy, 200, 24, IDC_SET_CHK_LIGHT);
     track_set(g_ui.set.chk_nolight);
-    g_ui.set.chk_force_build = gui_make_check(set_page, "Force same game build", lx + 200, sy, 190, 24, IDC_SET_CHK_FORCE);
+    g_ui.set.chk_force_build = gui_make_check(set_page, "Force same game build", lx + 210, sy, 210, 24, IDC_SET_CHK_FORCE);
     track_set(g_ui.set.chk_force_build);
     sy += row;
-    track_set(gui_make_label(set_page, "Verify signatures (0-2):", lx, sy, 160, 22, false));
-    g_ui.set.verify_sigs = gui_make_edit(set_page, ex, sy - 2, 40, 24, IDC_SET_VERIFY);
+    track_set(gui_make_label(set_page, "Verify signatures:", lx, sy, 140, 22, false));
+    g_ui.set.verify_sigs = gui_make_edit(set_page, ex, sy - 2, 50, edit_h, IDC_SET_VERIFY);
     track_set(g_ui.set.verify_sigs);
+    track_set(gui_make_label(set_page, "(0=off  1=warn  2=kick)", lx + 284, sy + 3, 200, 20, false));
     sy += row + gap;
 
     track_set(gui_make_section_hdr(set_page, "MOTD (join messages)", lx, sy, 260, 22));
     sy += hdr;
     track_set(gui_make_label(set_page, "Line 1:", lx, sy, 60, 22, false));
-    g_ui.set.motd1 = gui_make_edit(set_page, lx + 60, sy - 2, pw - 76, 24, IDC_SET_MOTD1);
+    g_ui.set.motd1 = gui_make_edit(set_page, lx + 64, sy - 2, pw - lx - 80, edit_h, IDC_SET_MOTD1);
     track_set(g_ui.set.motd1);
     sy += row;
     track_set(gui_make_label(set_page, "Line 2:", lx, sy, 60, 22, false));
-    g_ui.set.motd2 = gui_make_edit(set_page, lx + 60, sy - 2, pw - 76, 24, IDC_SET_MOTD2);
+    g_ui.set.motd2 = gui_make_edit(set_page, lx + 64, sy - 2, pw - lx - 80, edit_h, IDC_SET_MOTD2);
     track_set(g_ui.set.motd2);
     sy += row;
     track_set(gui_make_label(set_page, "Line 3:", lx, sy, 60, 22, false));
-    g_ui.set.motd3 = gui_make_edit(set_page, lx + 60, sy - 2, pw - 76, 24, IDC_SET_MOTD3);
+    g_ui.set.motd3 = gui_make_edit(set_page, lx + 64, sy - 2, pw - lx - 80, edit_h, IDC_SET_MOTD3);
     track_set(g_ui.set.motd3);
-    sy += row + 12;
-    track_set(gui_make_btn(set_page, "Save && Apply Settings", lx, sy, 180, BTN_H, IDC_SET_SAVE));
-    track_set(gui_make_btn(set_page, "Reload from Config", lx + 190, sy, 160, BTN_H, IDC_SET_RELOAD));
-    sy += row + 16;
+    sy += row + 14;
+    track_set(gui_make_btn(set_page, "Save && Apply Settings", lx, sy, 190, BTN_H, IDC_SET_SAVE));
+    track_set(gui_make_btn(set_page, "Reload from Config", lx + 200, sy, 165, BTN_H, IDC_SET_RELOAD));
+    sy += BTN_H + 20;
 
     g_ui.settings_content_h = sy;
     SetWindowPos(g_ui.settings_panel, NULL, 0, 0, pw, g_ui.settings_content_h, SWP_NOZORDER | SWP_NOMOVE | SWP_NOACTIVATE);
@@ -3138,10 +4481,31 @@ static LRESULT gui_on_ctlcolor_static(HDC dc, HWND ctrl)
         return (LRESULT)GetStockObject(HOLLOW_BRUSH);
     }
 
+    /* Preview panel labels are handled by preview_panel_proc; these come from other parents */
+    if (ctrl == g_ui.mod_preview_title_lbl || ctrl == g_ui.mod_preview_desc_lbl) {
+        SetBkMode(dc, OPAQUE);
+        SetBkColor(dc, CLR_CARD);
+        SetTextColor(dc, ctrl == g_ui.mod_preview_title_lbl ? CLR_TEXT : CLR_MUTED);
+        return (LRESULT)g_brush_card;
+    }
+
     SetBkMode(dc, OPAQUE);
     SetBkColor(dc, CLR_BG);
-    if (ctrl == g_ui.hint_label || ctrl == g_ui.work_hint || ctrl == g_ui.version_label) {
+    if (ctrl == g_ui.hint_label || ctrl == g_ui.work_hint || ctrl == g_ui.cfg_hint ||
+        ctrl == g_ui.cfg_path || ctrl == g_ui.cfg_sel_label || ctrl == g_ui.version_label ||
+        ctrl == g_ui.cfg_min_lbl || ctrl == g_ui.cfg_max_lbl) {
         SetTextColor(dc, CLR_MUTED);
+    } else if (ctrl == g_ui.stats[0]) {
+        /* Big status word — color based on content */
+        char buf[32];
+        GetWindowTextA(ctrl, buf, sizeof(buf));
+        if (strstr(buf, "ONLINE") || strstr(buf, "JOINABLE")) {
+            SetTextColor(dc, CLR_OK);
+        } else if (strstr(buf, "OFFLINE")) {
+            SetTextColor(dc, CLR_MUTED);
+        } else {
+            SetTextColor(dc, CLR_ACCENT);
+        }
     } else {
         SetTextColor(dc, CLR_TEXT);
     }
@@ -3188,7 +4552,7 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpar
         GetClientRect(hwnd, &r);
         RECT header = { 0, 0, r.right, 86 };
         FillRect(dc, &header, g_brush_surface);
-        RECT accent = { 0, 84, r.right, 88 };
+        RECT accent = { 0, 84, r.right, 86 };
         FillRect(dc, &accent, g_brush_orange);
         EndPaint(hwnd, &ps);
         return 0;
@@ -3228,6 +4592,24 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpar
                 if (old_check != new_check && new_check >= 0) {
                     gui_mod_on_check_changed(lv->iItem, new_check == 1);
                 }
+                /* Load preview on selection change */
+                if ((lv->uNewState & LVIS_SELECTED) && !g_ui.mod_list_filling) {
+                    int sel = lv->iItem;
+                    if (sel >= 0 && sel < g_ui.mod_cache.count) {
+                        ModEntry *me = &g_ui.mod_cache.entries[sel];
+                        /* Start async load (clears current preview first) */
+                        gui_mod_preview_load(me->workshop_id);
+                        /* Immediately show mod identity while image loads */
+                        if (g_ui.mod_preview_title_lbl) {
+                            SetWindowTextA(g_ui.mod_preview_title_lbl,
+                                me->folder[0] ? me->folder : me->workshop_id);
+                        }
+                        if (g_ui.mod_preview_desc_lbl) {
+                            SetWindowTextA(g_ui.mod_preview_desc_lbl,
+                                me->description[0] ? me->description : "Loading preview...");
+                        }
+                    }
+                }
             }
             return 0;
         }
@@ -3243,7 +4625,9 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpar
             case CDDS_ITEMPREPAINT: {
                 bool selected = (lv->nmcd.uItemState & CDIS_SELECTED) != 0;
                 lv->clrText = CLR_TEXT;
-                lv->clrTextBk = selected ? CLR_ORANGE_DIM : CLR_CARD;
+                lv->clrTextBk = selected ? CLR_ACCENT_SOFT : CLR_CARD;
+                /* Prevent system highlight painting over our colors */
+                lv->nmcd.uItemState &= ~(CDIS_SELECTED | CDIS_FOCUS);
                 return CDRF_NEWFONT;
             }
             default:
@@ -3251,6 +4635,122 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpar
             }
             return 0;
         }
+        if (hdr->idFrom == IDC_CFG_LIST && hdr->code == LVN_ITEMCHANGED) {
+            NMLISTVIEW *lv = (NMLISTVIEW *)lparam;
+            if ((lv->uChanged & LVIF_STATE) && (lv->uNewState & LVIS_SELECTED)) {
+                /* Read original cfg_options index from lParam */
+                LVITEMA li;
+                ZeroMemory(&li, sizeof(li));
+                li.mask = LVIF_PARAM;
+                li.iItem = lv->iItem;
+                if (ListView_GetItem(g_ui.cfg_list, &li)) {
+                    gui_configs_on_list_sel((int)li.lParam);
+                }
+            }
+            return 0;
+        }
+        if (hdr->idFrom == IDC_CFG_LIST && hdr->code == NM_CUSTOMDRAW) {
+            NMLVCUSTOMDRAW *lv = (NMLVCUSTOMDRAW *)lparam;
+            switch (lv->nmcd.dwDrawStage) {
+            case CDDS_PREPAINT:
+                return CDRF_NOTIFYITEMDRAW;
+            case CDDS_ITEMPREPAINT: {
+                bool selected = (lv->nmcd.uItemState & CDIS_SELECTED) != 0;
+                lv->clrText = CLR_TEXT;
+                lv->clrTextBk = selected ? CLR_ACCENT_SOFT : CLR_CARD;
+                /* Prevent system highlight painting over our colors */
+                lv->nmcd.uItemState &= ~(CDIS_SELECTED | CDIS_FOCUS);
+                return CDRF_NEWFONT;
+            }
+            default:
+                break;
+            }
+            return 0;
+        }
+        if (hdr->idFrom == IDC_CFG_TREE && hdr->code == TVN_SELCHANGEDA) {
+            NMTREEVIEWA *tv = (NMTREEVIEWA *)lparam;
+            TVITEMA tvi;
+            ZeroMemory(&tvi, sizeof(tvi));
+            tvi.mask = TVIF_PARAM;
+            tvi.hItem = tv->itemNew.hItem;
+            if (TreeView_GetItem(g_ui.cfg_tree, &tvi) && tvi.lParam >= 0) {
+                gui_configs_load_file((int)tvi.lParam);
+            }
+            return 0;
+        }
+        return 0;
+    }
+
+    case WM_APP_MOD_PREVIEW: {
+        ModPreviewResult *r = (ModPreviewResult *)lparam;
+        if (!r) return 0;
+
+        /* Delete old preview bitmap */
+        if (g_ui.mod_preview_bmp) {
+            DeleteObject(g_ui.mod_preview_bmp);
+            g_ui.mod_preview_bmp = NULL;
+        }
+
+        if (r->bmp) {
+            g_ui.mod_preview_bmp = r->bmp;
+            HBITMAP old = (HBITMAP)SendMessageA(
+                g_ui.mod_preview_bmp_ctrl, STM_SETIMAGE, IMAGE_BITMAP, (LPARAM)r->bmp);
+            if (old) DeleteObject(old);
+            ShowWindow(g_ui.mod_preview_bmp_ctrl, SW_SHOW);
+        } else {
+            ShowWindow(g_ui.mod_preview_bmp_ctrl, SW_HIDE);
+        }
+        /* Always show title + description under (or instead of) the image */
+        if (g_ui.mod_preview_title_lbl) {
+            ShowWindow(g_ui.mod_preview_title_lbl, SW_SHOW);
+        }
+        if (g_ui.mod_preview_desc_lbl) {
+            ShowWindow(g_ui.mod_preview_desc_lbl, SW_SHOW);
+        }
+
+        const char *title = r->details.title[0] ? r->details.title : r->workshop_id;
+        if (g_ui.mod_preview_title_lbl) {
+            SetWindowTextA(g_ui.mod_preview_title_lbl, title);
+        }
+        if (g_ui.mod_preview_desc_lbl) {
+            /* Truncate desc for display */
+            char short_desc[512];
+            strncpy(short_desc, r->details.description, sizeof(short_desc) - 1);
+            short_desc[sizeof(short_desc) - 1] = '\0';
+            SetWindowTextA(g_ui.mod_preview_desc_lbl, short_desc);
+        }
+
+        if (g_ui.mod_preview_panel) {
+            RECT pr;
+            GetClientRect(g_ui.mod_preview_panel, &pr);
+            int pw_in = pr.right - pr.left;
+            int ph_in = pr.bottom - pr.top;
+            const int img_h = 160;
+            int py = 8;
+            if (g_ui.mod_preview_bmp_ctrl && r->bmp) {
+                SetWindowPos(g_ui.mod_preview_bmp_ctrl, NULL, 8, py, pw_in - 16, img_h, SWP_NOZORDER);
+                py += img_h + 6;
+            }
+            if (g_ui.mod_preview_title_lbl) {
+                SetWindowPos(g_ui.mod_preview_title_lbl, NULL, 8, py, pw_in - 16, 20, SWP_NOZORDER);
+                py += 22;
+            }
+            int desc_h = ph_in - py - 8 - (BTN_H + 6) * 3 - 8;
+            if (desc_h < 30) desc_h = 30;
+            if (g_ui.mod_preview_desc_lbl) {
+                SetWindowPos(g_ui.mod_preview_desc_lbl, NULL, 8, py, pw_in - 16, desc_h, SWP_NOZORDER);
+                py += desc_h + 8;
+            }
+            HWND bpl = GetDlgItem(g_ui.mod_preview_panel, IDC_MOD_PREV_LINK);
+            if (bpl) { SetWindowPos(bpl, NULL, 8, py, pw_in - 16, BTN_H, SWP_NOZORDER); py += BTN_H + 6; }
+            HWND bpo = GetDlgItem(g_ui.mod_preview_panel, IDC_MOD_PREV_OPEN);
+            if (bpo) { SetWindowPos(bpo, NULL, 8, py, pw_in - 16, BTN_H, SWP_NOZORDER); py += BTN_H + 6; }
+            HWND bpr = GetDlgItem(g_ui.mod_preview_panel, IDC_MOD_PREV_REMOVE);
+            if (bpr) { SetWindowPos(bpr, NULL, 8, py, pw_in - 16, BTN_H, SWP_NOZORDER); }
+            InvalidateRect(g_ui.mod_preview_panel, NULL, TRUE);
+        }
+
+        free(r);
         return 0;
     }
 
@@ -3419,7 +4919,7 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpar
             break;
         }
         case IDC_EDITCONFIG:
-            gui_open_settings_tab();
+            gui_open_configs_tab();
             break;
         case IDC_COPY_LOCAL: {
             AppStatus st;
@@ -3460,6 +4960,15 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpar
         case IDC_MOD_WORKSHOP:
             gui_show_workshop_browser();
             break;
+        case IDC_MOD_PREV_LINK:
+            gui_run_sync_selected();
+            break;
+        case IDC_MOD_PREV_OPEN:
+            gui_open_selected_workshop();
+            break;
+        case IDC_MOD_PREV_REMOVE:
+            gui_run_remove_selected();
+            break;
         case IDC_MOD_APPLY:
             gui_populate_mod_list();
             gui_refresh_status();
@@ -3484,14 +4993,60 @@ static LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpar
         case IDC_SET_LOOT_BTN:
             gui_settings_apply_loot();
             break;
+        case IDC_CFG_SAVE:
+            gui_configs_save();
+            break;
+        case IDC_CFG_RELOAD:
+            gui_configs_reload();
+            break;
+        case IDC_CFG_DEPLOY:
+            gui_configs_deploy();
+            break;
+        case IDC_CFG_OPEN:
+            gui_configs_open_folder();
+            break;
+        case IDC_CFG_APPLY:
+            gui_configs_apply_value();
+            break;
+        case IDC_CFG_FILTER:
+            if (HIWORD(wparam) == EN_CHANGE) {
+                gui_configs_fill_list();
+            }
+            break;
+        case IDC_CFG_VALUE:
+            if (HIWORD(wparam) == EN_CHANGE && !g_ui.cfg_slider_updating && g_ui.cfg_slider) {
+                /* Update slider to match manually typed value */
+                char buf[64];
+                GetWindowTextA(g_ui.cfg_value_edit, buf, sizeof(buf));
+                char *ep = NULL;
+                double d = strtod(buf, &ep);
+                if (ep && ep != buf && *ep == '\0') {
+                    int scale = g_cfg_slider_scale > 0 ? g_cfg_slider_scale : 1;
+                    int smin = (int)SendMessageA(g_ui.cfg_slider, TBM_GETRANGEMIN, 0, 0);
+                    int smax = (int)SendMessageA(g_ui.cfg_slider, TBM_GETRANGEMAX, 0, 0);
+                    int pos = (int)(d * scale);
+                    if (pos < smin) pos = smin;
+                    if (pos > smax) pos = smax;
+                    g_ui.cfg_slider_updating = true;
+                    SendMessageA(g_ui.cfg_slider, TBM_SETPOS, TRUE, (LPARAM)pos);
+                    g_ui.cfg_slider_updating = false;
+                }
+            }
+            break;
         }
         return 0;
 
     case WM_DESTROY:
         KillTimer(hwnd, IDT_STATUS);
+        config_options_clear(&g_ui.cfg_options);
+        if (g_ui.mod_preview_bmp) {
+            DeleteObject(g_ui.mod_preview_bmp);
+            g_ui.mod_preview_bmp = NULL;
+        }
         DeleteObject(g_font);
         DeleteObject(g_font_bold);
         DeleteObject(g_font_title);
+        DeleteObject(g_font_status);
         DeleteObject(g_font_mono);
         DeleteObject(g_font_btn);
         DeleteObject(g_brush_bg);
@@ -3541,7 +5096,7 @@ int APIENTRY WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmdline, int show)
 
     (void)cmdline;
 
-    INITCOMMONCONTROLSEX icc = { sizeof(icc), ICC_TAB_CLASSES | ICC_LISTVIEW_CLASSES | ICC_STANDARD_CLASSES };
+    INITCOMMONCONTROLSEX icc = { sizeof(icc), ICC_TAB_CLASSES | ICC_LISTVIEW_CLASSES | ICC_TREEVIEW_CLASSES | ICC_STANDARD_CLASSES | ICC_BAR_CLASSES };
     InitCommonControlsEx(&icc);
 
     WNDCLASSA wc;

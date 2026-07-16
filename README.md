@@ -1,20 +1,32 @@
 # DayZ Modded Server Manager (C)
 
-A **C language** server manager that installs a DayZ dedicated server on Windows with popular Steam Workshop mods and boosted loot across Chernarus.
+A **native Windows C** server manager that installs a DayZ dedicated server with Steam Workshop mods, roleplay configs, and a modern dark UI — no command line required.
 
-**Download:** [Latest release](https://github.com/NYOGamesCOM/DayZserver/releases/latest) · **Source:** [github.com/NYOGamesCOM/DayZserver](https://github.com/NYOGamesCOM/DayZserver) · **Landing page:** enable GitHub Pages from the `landing/` folder (see below)
+**Download:** [Latest release](https://github.com/NYOGamesCOM/DayZserver/releases/latest) · **Source:** [github.com/NYOGamesCOM/DayZserver](https://github.com/NYOGamesCOM/DayZserver) · **Landing:** enable GitHub Pages from [`landing/`](landing/) (see below)
 
-Install location: `C:\workplace\dayz\server` (default when run from the repo)
+Default install path: `server\` next to the manager (e.g. `C:\workplace\dayz\server`).
 
 ## Quick Start
 
-Double-click **`DayZServerManager.exe`** (or `dayz_server.exe`) — no command line needed.
+Double-click **`DayZServerManager.exe`** (or `dayz_server.exe`).
 
-1. Click **Install / Update** (first time only)
-2. Click **Start Server**
-3. Join in DayZ Launcher: Direct Connect → `127.0.0.1:2302`
+1. **Install / Update** (first time only)
+2. **Start Server**
+3. Join with **Play Local** on the Dashboard (or run `PLAY_LOCAL.bat`) — not DayZ Launcher Direct Connect for heavy mod lists
 
-Use **Settings** to edit hostname, port, and loot multiplier in `config\server.conf`.
+## Manager UI
+
+| Tab | What it does |
+|-----|----------------|
+| **Dashboard** | Large ONLINE/OFFLINE status, players/mods/loot, Local/LAN/Public connect + Copy, Play Local |
+| **Workshop** | Enable/link mods, Steam preview pane, Browse & Add dialog with search + library + previews |
+| **Server Settings** | Hostname, ports, loot, time, gameplay toggles, MOTD — save applies into `config\server.conf` |
+| **Configs** | Browse every tracked file under `config/`; edit **options** (filter, value field, sliders for numbers); Save then **Deploy to Server** |
+| **Activity Log** | Install / sync / deploy output |
+
+Toolbar: Install / Update · Start · Stop · Open Folder · Configs (jumps to the Configs tab).
+
+**Local join:** prefer **Play Local** / `PLAY_LOCAL.bat` so the full `-mod=` list is passed correctly.
 
 ## Releases
 
@@ -37,17 +49,17 @@ One-time repo setup: **Settings → Pages → Build and deployment → GitHub Ac
 
 ## Screenshots
 
-Real UI captures (also in [`landing/assets/`](landing/assets/)):
+Captures in [`landing/assets/`](landing/assets/) (also used by the GitHub Pages landing site):
 
 | Dashboard | Workshop |
 |-----------|----------|
 | ![Dashboard](landing/assets/screenshot-dashboard.png) | ![Workshop](landing/assets/screenshot-workshop.png) |
 
-| Settings | Activity Log |
-|----------|----------------|
+| Server Settings | Activity Log |
+|-----------------|----------------|
 | ![Settings](landing/assets/screenshot-settings.png) | ![Activity Log](landing/assets/screenshot-activity-log.png) |
 
-Full gallery and download links: open [`landing/index.html`](landing/index.html) locally or the GitHub Pages site after deploy.
+Full gallery: [`landing/index.html`](landing/index.html) or the Pages site after deploy.
 
 ## Commands
 
@@ -140,20 +152,24 @@ If Steam Guard is enabled, use a [Steam game server login token](https://steamco
 
 ```
 dayz/
-├── include/dayz_server.h   # Shared headers
-├── src/                    # C source (main, config, mods, loot, steamcmd, server)
-├── config/server.conf      # Server settings
-├── landing/assets/         # App screenshots (PNG) for README + GitHub Pages
-├── build.bat               # Build script
-├── CLAUDE.md               # Guide for Claude Code / AI assistants
-├── dayz_server.exe         # Built manager (after build.bat)
-├── steamcmd/               # SteamCMD (gitignored, created by install)
-└── server/                 # DayZ server files (gitignored, created by install)
-    ├── DayZServer_x64.exe
-    ├── @CF/ @BaseBuildingPlus/ ... (mods)
-    ├── start_server.bat
-    └── serverDZ.cfg
+├── include/                # Public headers (dayz_server, workshop, config browser/options)
+├── src/                    # C sources — GUI, server lifecycle, mods, Steam, config tools
+├── config/                 # Tracked server + roleplay/mod configs (deployed into server/)
+│   ├── server.conf
+│   ├── mods_extra.conf / mods_disabled.conf
+│   ├── roleplay/ traderplus/ vpp/ pvez/ mission/ ...
+│   └── mod-presets/
+├── scripts/                # Deploy, replicate, loading-screen build, tuning helpers
+├── landing/                # Marketing site + screenshots (GitHub Pages)
+├── mods/MarkSoft-RP-Loading/  # Custom loading screen (pack with DayZ Tools)
+├── build.bat / CMakeLists.txt
+├── CLAUDE.md / AGENTS.md   # Notes for AI assistants
+├── DayZServerManager.exe   # Built manager (after build.bat; not committed)
+├── steamcmd/               # gitignored — SteamCMD
+└── server/                 # gitignored — live DayZ install + @mods
 ```
+
+Tracked configs are edited in the **Configs** tab (or under `config/`), then pushed live with **Deploy to Server** (`scripts/deploy-roleplay-config.ps1`).
 
 ## Building from Source
 
@@ -171,14 +187,15 @@ cmake --build . --config Release
 
 ## Notes
 
-- First `install` downloads the full DayZ server (~5 GB) plus mods — allow 20–40 minutes.
-- Set `admin_password` in config before going public.
-- For DayZ Expansion (helicopters, traders, missions), add Expansion modules manually — they require a custom mission template (`Expansion.ChernarusPlus`).
+- First **Install / Update** downloads the DayZ server (~5 GB) plus mods — allow 20–40 minutes.
+- Set `admin_password` (and VPP password if used) in config before going public — do not commit real credentials.
+- Heavy mod lists: always join via **Play Local** / `PLAY_LOCAL.bat`, not Launcher Direct Connect.
+- New machine / disaster recovery: see [`CLAUDE.md`](CLAUDE.md) (`export-roleplay-config.ps1`, `new-machine-setup.ps1`, `replicate-setup.ps1`).
 
 ## Credits
 
 | | |
 |---|---|
 | **Author** | [MarkSoft](https://github.com/NYOGamesCOM) |
-| **Code helper** | [Claude Code](https://claude.ai/code) — AI-assisted development (manager features, roleplay deploy, landing page, docs) |
+| **Code helper** | [Claude Code](https://claude.ai/code) / Cursor — AI-assisted development |
 | **License** | See repository license; not affiliated with Bohemia Interactive |

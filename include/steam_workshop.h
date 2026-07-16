@@ -8,6 +8,8 @@
 typedef struct {
     char workshop_id[32];
     char title[128];
+    char preview_url[512];
+    char description[512];
 } WorkshopCatalogEntry;
 
 typedef struct {
@@ -20,6 +22,13 @@ void workshop_catalog_destroy(WorkshopCatalog *cat);
 int workshop_catalog_count(const WorkshopCatalog *cat);
 const char *workshop_catalog_id(const WorkshopCatalog *cat, int index);
 const char *workshop_catalog_title(const WorkshopCatalog *cat, int index);
+const char *workshop_catalog_preview_url(const WorkshopCatalog *cat, int index);
+const char *workshop_catalog_description(const WorkshopCatalog *cat, int index);
+void workshop_catalog_set_preview(
+    WorkshopCatalog *cat,
+    int index,
+    const char *preview_url,
+    const char *description);
 
 int steam_workshop_list_local(WorkshopCatalog *cat);
 int steam_workshop_search(const char *query, WorkshopCatalog *cat);

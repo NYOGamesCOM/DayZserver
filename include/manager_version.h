@@ -3,7 +3,7 @@
 #define MANAGER_VERSION_H
 
 #define MANAGER_VERSION_STRING "1.1.0"
-#define MANAGER_GIT_HASH "05d6c9b+"
+#define MANAGER_GIT_HASH "950a673+"
 
 void manager_version_format(char *buf, size_t buf_size);
 void manager_version_window_title(char *buf, size_t buf_size);

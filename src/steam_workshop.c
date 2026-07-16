@@ -24,7 +24,11 @@ static bool catalog_has_id(const WorkshopCatalog *cat, const char *workshop_id)
     return false;
 }
 
-static int catalog_add(WorkshopCatalog *cat, const char *workshop_id, const char *title)
+static int catalog_add(
+    WorkshopCatalog *cat,
+    const char *workshop_id,
+    const char *title,
+    const char *preview_url)
 {
     if (cat->count >= WORKSHOP_CATALOG_MAX) {
         return -1;
@@ -33,9 +37,13 @@ static int catalog_add(WorkshopCatalog *cat, const char *workshop_id, const char
         return 0;
     }
     WorkshopCatalogEntry *e = &cat->items[cat->count++];
+    memset(e, 0, sizeof(*e));
     strncpy(e->workshop_id, workshop_id, sizeof(e->workshop_id) - 1);
     strncpy(e->title, title, sizeof(e->title) - 1);
     e->title[sizeof(e->title) - 1] = '\0';
+    if (preview_url && preview_url[0]) {
+        strncpy(e->preview_url, preview_url, sizeof(e->preview_url) - 1);
+    }
     return 0;
 }
 
@@ -217,7 +225,7 @@ static void scan_workshop_root(const char *workshop_root, WorkshopCatalog *cat)
         if (read_meta_title(mod_dir, title, sizeof(title)) != 0) {
             snprintf(title, sizeof(title), "Workshop %s", fd.cFileName);
         }
-        catalog_add(cat, fd.cFileName, title);
+        catalog_add(cat, fd.cFileName, title, NULL);
     } while (FindNextFileA(h, &fd));
 
     FindClose(h);
@@ -350,6 +358,55 @@ static int extract_title_after(const char *html, const char *pos, char *title, s
     return -1;
 }
 
+static int extract_preview_near(const char *html, const char *id_pos, char *url, size_t url_size)
+{
+    /* Search backwards from the publishedfileid for a preview image src. */
+    const char *start = id_pos > html + 2500 ? id_pos - 2500 : html;
+    const char *needles[] = {
+        "workshopItemPreviewImage",
+        "class=\"workshopItemPreviewImageEnlargeable\"",
+        "shared.akamai.steamstatic.com",
+        "images.steamusercontent.com",
+        "steamuserimages-a.akamaihd.net",
+    };
+    url[0] = '\0';
+    for (size_t n = 0; n < sizeof(needles) / sizeof(needles[0]); n++) {
+        const char *p = start;
+        const char *best = NULL;
+        while (p < id_pos) {
+            const char *hit = strstr(p, needles[n]);
+            if (!hit || hit >= id_pos) {
+                break;
+            }
+            best = hit;
+            p = hit + 1;
+        }
+        if (!best) {
+            continue;
+        }
+        const char *src = strstr(best > start + 200 ? best - 200 : start, "src=\"");
+        if (!src || src > best + 120) {
+            src = strstr(best, "src=\"");
+        }
+        if (!src || src > id_pos) {
+            continue;
+        }
+        src += 5;
+        const char *end = strchr(src, '"');
+        if (!end || end - src >= (int)url_size || end - src < 12) {
+            continue;
+        }
+        size_t len = (size_t)(end - src);
+        memcpy(url, src, len);
+        url[len] = '\0';
+        html_entity_decode(url);
+        if (strncmp(url, "http", 4) == 0) {
+            return 0;
+        }
+    }
+    return -1;
+}
+
 int steam_workshop_search(const char *query, WorkshopCatalog *cat)
 {
     if (!cat || !query || query[0] == '\0') {
@@ -378,6 +435,7 @@ int steam_workshop_search(const char *query, WorkshopCatalog *cat)
     const char *needle = "data-publishedfileid=\"";
     const char *p = html;
     while ((p = strstr(p, needle)) != NULL && cat->count < WORKSHOP_CATALOG_MAX) {
+        const char *id_attr = p;
         p += strlen(needle);
         char id[32];
         int i = 0;
@@ -393,7 +451,11 @@ int steam_workshop_search(const char *query, WorkshopCatalog *cat)
         if (extract_title_after(html, p, title, sizeof(title)) != 0) {
             snprintf(title, sizeof(title), "Workshop %s", id);
         }
-        catalog_add(cat, id, title);
+        char preview[512];
+        if (extract_preview_near(html, id_attr, preview, sizeof(preview)) != 0) {
+            preview[0] = '\0';
+        }
+        catalog_add(cat, id, title, preview[0] ? preview : NULL);
     }
 
     free(html);
@@ -425,6 +487,41 @@ const char *workshop_catalog_title(const WorkshopCatalog *cat, int index)
         return "";
     }
     return cat->items[index].title;
+}
+
+const char *workshop_catalog_preview_url(const WorkshopCatalog *cat, int index)
+{
+    if (!cat || index < 0 || index >= cat->count) {
+        return "";
+    }
+    return cat->items[index].preview_url;
+}
+
+const char *workshop_catalog_description(const WorkshopCatalog *cat, int index)
+{
+    if (!cat || index < 0 || index >= cat->count) {
+        return "";
+    }
+    return cat->items[index].description;
+}
+
+void workshop_catalog_set_preview(
+    WorkshopCatalog *cat,
+    int index,
+    const char *preview_url,
+    const char *description)
+{
+    if (!cat || index < 0 || index >= cat->count) {
+        return;
+    }
+    if (preview_url) {
+        strncpy(cat->items[index].preview_url, preview_url, sizeof(cat->items[index].preview_url) - 1);
+        cat->items[index].preview_url[sizeof(cat->items[index].preview_url) - 1] = '\0';
+    }
+    if (description) {
+        strncpy(cat->items[index].description, description, sizeof(cat->items[index].description) - 1);
+        cat->items[index].description[sizeof(cat->items[index].description) - 1] = '\0';
+    }
 }
 
 WorkshopCatalog *workshop_catalog_create(void)
